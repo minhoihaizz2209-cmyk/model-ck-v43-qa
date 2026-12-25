@@ -1,0 +1,23 @@
+{
+  "database": "data/platform.db",
+  "knowledge_state": "data/knowledge_workflow_state.json",
+  "jobs": [
+    {
+      "name": "knowledge_sync",
+      "type": "daily",
+      "not_before": "07:00",
+      "timeout_minutes": 15,
+      "cmd": ["python3", "runner.py", "--knowledge-sync"]
+    },
+    {
+      "name": "market_cycle",
+      "type": "slot",
+      "days": [1, 2, 3, 4, 5],
+      "skip_dates": [],
+      "window": "08:00-15:00",
+      "interval_minutes": 30,
+      "timeout_minutes": 15,
+      "cmd": ["python3", "runner.py", "--economy", "--with-ai-radar", "--vn-monitor", "--audit-table"]
+    }
+  ]
+}

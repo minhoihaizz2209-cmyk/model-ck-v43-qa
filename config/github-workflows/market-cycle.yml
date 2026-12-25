@@ -1,0 +1,76 @@
+# Đặt tại .github/workflows/market-cycle.yml trên nhánh mặc định của repo PRIVATE.
+# Dữ liệu (data/, reports/, logs/) được giữ ở nhánh "state", chỉ có 1 commit nên repo không phình.
+name: market-cycle
+
+on:
+  schedule:
+    - cron: "7,37 8-14 * * 1-5"
+      timezone: "Asia/Ho_Chi_Minh"
+    - cron: "7 15 * * 1-5"
+      timezone: "Asia/Ho_Chi_Minh"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-cycle
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Lấy dữ liệu của lượt trước
+        run: |
+          set -euo pipefail
+          refs=$(git ls-remote --heads "$REMOTE" state)
+          if [ -n "$refs" ]; then
+            git clone -q --depth 1 --branch state "$REMOTE" /tmp/state_in
+            for d in data reports logs; do
+              if [ -d "/tmp/state_in/$d" ]; then mkdir -p "$d"; cp -a "/tmp/state_in/$d/." "$d/"; fi
+            done
+          else
+            echo "Chưa có nhánh state, dùng dữ liệu trong repo."
+          fi
+
+      - name: Chạy lượt đang đến hạn
+        id: cycle
+        run: python automation_guard.py once --only market_cycle
+
+      - name: Lưu dữ liệu
+        if: always() && steps.cycle.outcome != 'skipped'
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/state_out
+          for d in data reports logs; do
+            if [ -d "$d" ]; then cp -a "$d" /tmp/state_out/; fi
+          done
+          rm -rf /tmp/state_out/data/backup_* /tmp/state_out/data/automation.lock
+          cd /tmp/state_out
+          git init -q -b state
+          git config user.name "market-cycle"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A -f
+          git commit -q -m "state $(TZ=Asia/Ho_Chi_Minh date '+%F %H:%M')"
+          git push -q --force "$REMOTE" state
+
+      - name: Tóm tắt
+        if: always()
+        run: |
+          python automation_guard.py status | tee -a "$GITHUB_STEP_SUMMARY"
+          tail -n 40 logs/automation_*.log 2>/dev/null || true

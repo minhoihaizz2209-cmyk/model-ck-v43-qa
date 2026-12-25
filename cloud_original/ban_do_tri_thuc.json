@@ -1,0 +1,1131 @@
+{
+ "phien_ban": "2026-12-25",
+ "nhanh": [
+  {
+   "nhanh": "00_CORE_REASONING/Critical_Thinking",
+   "thu_tu": 1,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 14,
+   "tien_quyet": [],
+   "cot_loi": [
+    "luận điểm và bằng chứng",
+    "ngụy biện thường gặp",
+    "tần suất nền",
+    "đếm trùng bằng chứng"
+   ],
+   "nang_cao": [
+    "phân tích giả thuyết cạnh tranh",
+    "thiên kiến nhận thức trong đầu tư"
+   ],
+   "bai_tap": "Chỉ ra lỗi lập luận trong một báo cáo phân tích",
+   "nguon": [
+    "CORE-01",
+    "CORE-02"
+   ]
+  },
+  {
+   "nhanh": "00_CORE_REASONING/Problem_Solving",
+   "thu_tu": 2,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "00_CORE_REASONING/Critical_Thinking"
+   ],
+   "cot_loi": [
+    "tách vấn đề",
+    "ước lượng Fermi",
+    "lập bảng quyết định",
+    "lý thuyết trò chơi cơ bản"
+   ],
+   "nang_cao": [
+    "tối ưu có ràng buộc",
+    "phân tích độ nhạy"
+   ],
+   "bai_tap": "Ước lượng quy mô một thị trường kèm khoảng sai số",
+   "nguon": [
+    "CORE-03",
+    "CORE-06",
+    "CORE-07"
+   ]
+  },
+  {
+   "nhanh": "00_CORE_REASONING/Verification",
+   "thu_tu": 3,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "00_CORE_REASONING/Critical_Thinking"
+   ],
+   "cot_loi": [
+    "xếp hạng nguồn",
+    "kiểm tra số",
+    "ngày hiệu lực",
+    "dự báo bác bỏ được"
+   ],
+   "nang_cao": [
+    "đối chiếu nguồn tự động",
+    "hiệu chuẩn xác suất"
+   ],
+   "bai_tap": "Phát hiện văn bản đã hết hiệu lực trong một câu trả lời",
+   "nguon": [
+    "CORE-04",
+    "CORE-05"
+   ]
+  },
+  {
+   "nhanh": "01_FINANCIAL_KNOWLEDGE/Accounting",
+   "thu_tu": 4,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 14,
+   "tien_quyet": [
+    "00_CORE_REASONING/Verification"
+   ],
+   "cot_loi": [
+    "phương trình kế toán",
+    "dồn tích và tiền mặt",
+    "ba báo cáo liên kết",
+    "ghi nhận doanh thu",
+    "khấu hao",
+    "Thông tư 99"
+   ],
+   "nang_cao": [
+    "khác biệt VAS và IFRS",
+    "hợp nhất",
+    "IFRS 18",
+    "thuế hoãn lại"
+   ],
+   "bai_tap": "Truy tác động một bút toán lên cả ba báo cáo",
+   "nguon": [
+    "ACC-01",
+    "ACC-02",
+    "ACC-03",
+    "ACC-04",
+    "ACC-05",
+    "ACC-06"
+   ]
+  },
+  {
+   "nhanh": "01_FINANCIAL_KNOWLEDGE/Corporate_Finance",
+   "thu_tu": 5,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 10,
+   "tien_quyet": [
+    "01_FINANCIAL_KNOWLEDGE/Accounting"
+   ],
+   "cot_loi": [
+    "giá trị thời gian của tiền",
+    "NPV, IRR",
+    "WACC",
+    "cơ cấu vốn",
+    "vốn lưu động"
+   ],
+   "nang_cao": [
+    "quyền chọn thực",
+    "M&A",
+    "chi phí đại diện"
+   ],
+   "bai_tap": "So sánh hai dự án có quy mô và thời hạn khác nhau",
+   "nguon": [
+    "COR-01",
+    "COR-02",
+    "COR-03",
+    "COR-04"
+   ]
+  },
+  {
+   "nhanh": "01_FINANCIAL_KNOWLEDGE/Financial_Analysis",
+   "thu_tu": 6,
+   "phuc_vu": "anti",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 12,
+   "tien_quyet": [
+    "01_FINANCIAL_KNOWLEDGE/Accounting"
+   ],
+   "cot_loi": [
+    "tỷ số thanh khoản, đòn bẩy, sinh lời",
+    "DuPont",
+    "chất lượng lợi nhuận",
+    "dòng tiền so với lợi nhuận"
+   ],
+   "nang_cao": [
+    "dấu hiệu làm đẹp báo cáo",
+    "điều chỉnh khoản bất thường",
+    "phân tích ngân hàng"
+   ],
+   "bai_tap": "Giải thích vì sao lợi nhuận tăng mà dòng tiền âm",
+   "nguon": [
+    "FIN-01",
+    "FIN-02"
+   ]
+  },
+  {
+   "nhanh": "01_FINANCIAL_KNOWLEDGE/Valuation",
+   "thu_tu": 7,
+   "phuc_vu": "anti",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 10,
+   "tien_quyet": [
+    "01_FINANCIAL_KNOWLEDGE/Corporate_Finance",
+    "01_FINANCIAL_KNOWLEDGE/Financial_Analysis"
+   ],
+   "cot_loi": [
+    "DCF",
+    "giá trị cuối kỳ",
+    "bội số so sánh",
+    "phần bù rủi ro"
+   ],
+   "nang_cao": [
+    "định giá ngân hàng",
+    "định giá theo kịch bản",
+    "suy ngược kỳ vọng từ giá"
+   ],
+   "bai_tap": "Lập DCF và bảng độ nhạy WACC với tốc độ tăng",
+   "nguon": [
+    "VAL-01",
+    "VAL-02"
+   ]
+  },
+  {
+   "nhanh": "03_DATA_SCIENCE/Statistics",
+   "thu_tu": 8,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 14,
+   "tien_quyet": [
+    "00_CORE_REASONING/Critical_Thinking"
+   ],
+   "cot_loi": [
+    "phân phối",
+    "ước lượng khoảng",
+    "kiểm định",
+    "cỡ mẫu",
+    "Bayes"
+   ],
+   "nang_cao": [
+    "bootstrap",
+    "kiểm định bội",
+    "ước lượng vững"
+   ],
+   "bai_tap": "Quyết định đủ hay chưa đủ bằng chứng từ một mẫu nhỏ",
+   "nguon": [
+    "STA-01",
+    "STA-02"
+   ]
+  },
+  {
+   "nhanh": "04_DATA_ENGINEERING/Python",
+   "thu_tu": 9,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 10,
+   "tien_quyet": [
+    "00_CORE_REASONING/Problem_Solving"
+   ],
+   "cot_loi": [
+    "kiểu dữ liệu",
+    "pandas",
+    "xử lý ngày giờ",
+    "kiểm thử",
+    "số thập phân cho tiền"
+   ],
+   "nang_cao": [
+    "tính toán vector",
+    "đóng gói",
+    "kiểu tĩnh"
+   ],
+   "bai_tap": "Viết hàm có kiểm thử, chạy qua bộ test ẩn",
+   "nguon": [
+    "PY-01",
+    "PY-02"
+   ]
+  },
+  {
+   "nhanh": "04_DATA_ENGINEERING/SQL",
+   "thu_tu": 10,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 12,
+   "tien_quyet": [
+    "00_CORE_REASONING/Problem_Solving"
+   ],
+   "cot_loi": [
+    "join",
+    "gộp nhóm",
+    "hàm cửa sổ",
+    "NULL",
+    "nhân dòng khi join"
+   ],
+   "nang_cao": [
+    "tối ưu truy vấn",
+    "dữ liệu theo thời điểm",
+    "kiểm thử truy vấn"
+   ],
+   "bai_tap": "Viết và chạy truy vấn trên Chinook, khớp đáp án",
+   "nguon": [
+    "SQL-01",
+    "SQL-02",
+    "SQL-03",
+    "SQL-04"
+   ]
+  },
+  {
+   "nhanh": "06_INVESTMENT/Equity",
+   "thu_tu": 11,
+   "phuc_vu": "anti",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 10,
+   "tien_quyet": [
+    "01_FINANCIAL_KNOWLEDGE/Financial_Analysis",
+    "01_FINANCIAL_KNOWLEDGE/Valuation"
+   ],
+   "cot_loi": [
+    "phân tích ngành",
+    "luật giao dịch theo sàn và ngày",
+    "thanh khoản",
+    "sự kiện doanh nghiệp"
+   ],
+   "nang_cao": [
+    "nhân tố",
+    "vi cấu trúc thị trường",
+    "chuyển sàn HNX sang HOSE"
+   ],
+   "bai_tap": "Tính giá trần, sàn đúng ngày hiệu lực",
+   "nguon": [
+    "EQ-01",
+    "EQ-02"
+   ]
+  },
+  {
+   "nhanh": "06_INVESTMENT/Portfolio",
+   "thu_tu": 12,
+   "phuc_vu": "anti",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 12,
+   "tien_quyet": [
+    "03_DATA_SCIENCE/Statistics",
+    "06_INVESTMENT/Equity"
+   ],
+   "cot_loi": [
+    "đa dạng hóa",
+    "Sharpe",
+    "sụt giảm",
+    "cỡ lệnh",
+    "chi phí"
+   ],
+   "nang_cao": [
+    "VaR và ES",
+    "Sharpe khấu trừ",
+    "ràng buộc thanh khoản"
+   ],
+   "bai_tap": "Quyết định cho hay không cho một chiến lược phát khuyến nghị",
+   "nguon": [
+    "PF-01",
+    "PF-02",
+    "PF-03",
+    "PF-04"
+   ]
+  },
+  {
+   "nhanh": "07_AI_SYSTEMS/RAG",
+   "thu_tu": 13,
+   "phuc_vu": "anti",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 10,
+   "tien_quyet": [
+    "00_CORE_REASONING/Verification"
+   ],
+   "cot_loi": [
+    "cắt đoạn",
+    "tìm lai",
+    "xếp hạng lại",
+    "lọc metadata",
+    "trích dẫn"
+   ],
+   "nang_cao": [
+    "truy xuất nhiều bước",
+    "đồ thị tri thức",
+    "tài liệu theo ngày hiệu lực"
+   ],
+   "bai_tap": "Tìm nguyên nhân một câu trả lời sai: do tìm hay do đọc",
+   "nguon": [
+    "RAG-01",
+    "RAG-02"
+   ]
+  },
+  {
+   "nhanh": "07_AI_SYSTEMS/Evaluation",
+   "thu_tu": 14,
+   "phuc_vu": "anti",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 10,
+   "tien_quyet": [
+    "07_AI_SYSTEMS/RAG",
+    "03_DATA_SCIENCE/Statistics"
+   ],
+   "cot_loi": [
+    "tỷ lệ truy xuất trúng",
+    "mức có căn cứ",
+    "từ chối đúng",
+    "tập giữ kín"
+   ],
+   "nang_cao": [
+    "chấm mù",
+    "khoảng tin cậy",
+    "phát hiện lộ đề"
+   ],
+   "bai_tap": "Kết luận có cải thiện hay không từ hai lần chạy",
+   "nguon": [
+    "EVA-01",
+    "EVA-02",
+    "EVA-03",
+    "EVA-04",
+    "EVA-05"
+   ]
+  },
+  {
+   "nhanh": "08_GOVERNANCE/Security",
+   "thu_tu": 15,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 1,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "00_CORE_REASONING/Verification"
+   ],
+   "cot_loi": [
+    "chèn lệnh",
+    "lộ dữ liệu",
+    "quyền quá mức",
+    "quản lý khóa"
+   ],
+   "nang_cao": [
+    "chuỗi cung ứng",
+    "kiểm thử tấn công",
+    "quyền của tác tử"
+   ],
+   "bai_tap": "Đánh giá rủi ro một luồng RAG đọc diễn đàn",
+   "nguon": [
+    "SEC-01",
+    "SEC-02"
+   ]
+  },
+  {
+   "nhanh": "02_BANKING_RISK/Credit_Risk",
+   "thu_tu": 16,
+   "phuc_vu": "hoc",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 12,
+   "tien_quyet": [
+    "03_DATA_SCIENCE/Statistics",
+    "01_FINANCIAL_KNOWLEDGE/Financial_Analysis"
+   ],
+   "cot_loi": [
+    "PD, LGD, EAD",
+    "phân loại nợ",
+    "xếp hạng tín dụng",
+    "tổn thất dự kiến"
+   ],
+   "nang_cao": [
+    "mô hình chấm điểm",
+    "kiểm định mô hình theo SR 26-2",
+    "tổn thất ngoài dự kiến"
+   ],
+   "bai_tap": "Tính tổn thất dự kiến và đánh giá một bảng điểm tín dụng",
+   "nguon": [
+    "CRD-01",
+    "CRD-02",
+    "CRD-03",
+    "CRD-04",
+    "CRD-05",
+    "CRD-06"
+   ]
+  },
+  {
+   "nhanh": "02_BANKING_RISK/Basel",
+   "thu_tu": 17,
+   "phuc_vu": "hoc",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "02_BANKING_RISK/Credit_Risk"
+   ],
+   "cot_loi": [
+    "ba trụ cột",
+    "CAR",
+    "tài sản có rủi ro",
+    "bộ đệm vốn",
+    "LCR, NSFR"
+   ],
+   "nang_cao": [
+    "phương pháp nội bộ",
+    "Thông tư 14/2025 và lộ trình",
+    "rủi ro lãi suất sổ ngân hàng"
+   ],
+   "bai_tap": "Tính CAR và nêu văn bản áp dụng tại ngày cho trước",
+   "nguon": [
+    "BAS-01",
+    "BAS-02",
+    "BAS-03"
+   ]
+  },
+  {
+   "nhanh": "02_BANKING_RISK/IFRS9",
+   "thu_tu": 18,
+   "phuc_vu": "hoc",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "01_FINANCIAL_KNOWLEDGE/Accounting",
+    "02_BANKING_RISK/Credit_Risk"
+   ],
+   "cot_loi": [
+    "phân loại và đo lường",
+    "ba giai đoạn",
+    "tổn thất tín dụng dự kiến",
+    "SICR"
+   ],
+   "nang_cao": [
+    "thông tin hướng tới tương lai",
+    "kịch bản có trọng số",
+    "kế toán phòng ngừa"
+   ],
+   "bai_tap": "Tính ECL 12 tháng và toàn thời hạn cho một khoản vay",
+   "nguon": [
+    "IFR-01",
+    "IFR-02"
+   ]
+  },
+  {
+   "nhanh": "03_DATA_SCIENCE/Econometrics",
+   "thu_tu": 19,
+   "phuc_vu": "anti",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 10,
+   "tien_quyet": [
+    "03_DATA_SCIENCE/Statistics"
+   ],
+   "cot_loi": [
+    "hồi quy",
+    "biến gây nhiễu",
+    "dữ liệu bảng",
+    "chuỗi thời gian dừng"
+   ],
+   "nang_cao": [
+    "khác biệt trong khác biệt",
+    "biến công cụ",
+    "GARCH",
+    "đồng tích hợp"
+   ],
+   "bai_tap": "Đánh giá tác động của một thay đổi quy định",
+   "nguon": [
+    "ECO-01",
+    "ECO-02",
+    "ECO-03",
+    "ECO-04",
+    "ECO-05",
+    "ECO-06"
+   ]
+  },
+  {
+   "nhanh": "03_DATA_SCIENCE/Forecasting",
+   "thu_tu": 20,
+   "phuc_vu": "anti",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "03_DATA_SCIENCE/Statistics",
+    "04_DATA_ENGINEERING/Python"
+   ],
+   "cot_loi": [
+    "mốc dự báo đơn giản",
+    "mùa vụ",
+    "kiểm định cuốn chiếu",
+    "khoảng dự báo"
+   ],
+   "nang_cao": [
+    "dự báo phân cấp",
+    "mô hình nền tảng",
+    "kết hợp dự báo"
+   ],
+   "bai_tap": "So một mô hình với mốc ngây thơ trên dữ liệu ngoài mẫu",
+   "nguon": [
+    "FOR-01",
+    "FOR-02"
+   ]
+  },
+  {
+   "nhanh": "03_DATA_SCIENCE/Machine_Learning",
+   "thu_tu": 21,
+   "phuc_vu": "anti",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 14,
+   "tien_quyet": [
+    "03_DATA_SCIENCE/Statistics",
+    "04_DATA_ENGINEERING/Python"
+   ],
+   "cot_loi": [
+    "thiên lệch và phương sai",
+    "kiểm định chéo",
+    "rò rỉ dữ liệu",
+    "đánh giá phân loại"
+   ],
+   "nang_cao": [
+    "kiểm định loại chồng lấn",
+    "giải thích mô hình",
+    "trôi dữ liệu"
+   ],
+   "bai_tap": "Tìm lỗi rò rỉ trong một quy trình huấn luyện",
+   "nguon": [
+    "ML-01",
+    "ML-02",
+    "ML-03",
+    "ML-04"
+   ]
+  },
+  {
+   "nhanh": "07_AI_SYSTEMS/AI_Agents",
+   "thu_tu": 22,
+   "phuc_vu": "anti",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "07_AI_SYSTEMS/RAG"
+   ],
+   "cot_loi": [
+    "gọi công cụ",
+    "phân quyền",
+    "giới hạn bước",
+    "người duyệt"
+   ],
+   "nang_cao": [
+    "nhiều tác tử",
+    "bộ nhớ",
+    "MCP"
+   ],
+   "bai_tap": "Thiết kế quyền tối thiểu cho một tác tử đọc tin tức",
+   "nguon": [
+    "AGT-01",
+    "AGT-02"
+   ]
+  },
+  {
+   "nhanh": "07_AI_SYSTEMS/Orchestration",
+   "thu_tu": 23,
+   "phuc_vu": "anti",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "07_AI_SYSTEMS/AI_Agents"
+   ],
+   "cot_loi": [
+    "lịch chạy",
+    "idempotent",
+    "thử lại",
+    "quan sát"
+   ],
+   "nang_cao": [
+    "khôi phục sau gián đoạn",
+    "ngân sách token"
+   ],
+   "bai_tap": "Xử lý lượt chạy bị lỡ do máy ngủ",
+   "nguon": [
+    "ORC-01",
+    "ORC-02"
+   ]
+  },
+  {
+   "nhanh": "08_GOVERNANCE/Audit_Trail",
+   "thu_tu": 24,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "08_GOVERNANCE/Security"
+   ],
+   "cot_loi": [
+    "nhật ký không sửa được",
+    "nguồn gốc dữ liệu",
+    "phiên bản mô hình"
+   ],
+   "nang_cao": [
+    "BCBS 239",
+    "tái lập kết quả"
+   ],
+   "bai_tap": "Truy ngược một con số trong báo cáo về bản ghi gốc",
+   "nguon": [
+    "AUD-01",
+    "AUD-02"
+   ]
+  },
+  {
+   "nhanh": "08_GOVERNANCE/Compliance",
+   "thu_tu": 25,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "00_CORE_REASONING/Verification"
+   ],
+   "cot_loi": [
+    "dữ liệu cá nhân",
+    "Luật AI",
+    "phân loại rủi ro",
+    "quyền tác giả"
+   ],
+   "nang_cao": [
+    "đánh giá tác động",
+    "chuyển tiếp 18 tháng cho hệ thống tài chính"
+   ],
+   "bai_tap": "Xác định nghĩa vụ áp dụng cho một hệ thống giả định",
+   "nguon": [
+    "CMP-01",
+    "CMP-02",
+    "CMP-03"
+   ]
+  },
+  {
+   "nhanh": "09_CASE_STUDIES/Corporate",
+   "thu_tu": 26,
+   "phuc_vu": "ca_hai",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 6,
+   "tien_quyet": [
+    "01_FINANCIAL_KNOWLEDGE/Financial_Analysis",
+    "01_FINANCIAL_KNOWLEDGE/Valuation"
+   ],
+   "cot_loi": [
+    "gian lận doanh thu",
+    "dòng tiền bất thường"
+   ],
+   "nang_cao": [
+    "giao dịch bên liên quan"
+   ],
+   "bai_tap": "Tìm dấu hiệu cảnh báo trong hồ sơ công khai",
+   "nguon": [
+    "CS-02"
+   ]
+  },
+  {
+   "nhanh": "09_CASE_STUDIES/Investment",
+   "thu_tu": 27,
+   "phuc_vu": "anti",
+   "uu_tien": 2,
+   "muc_tieu_ban_ghi": 6,
+   "tien_quyet": [
+    "06_INVESTMENT/Portfolio",
+    "06_INVESTMENT/Equity"
+   ],
+   "cot_loi": [
+    "quá khớp backtest",
+    "gãy cấu trúc",
+    "thanh khoản"
+   ],
+   "nang_cao": [
+    "đánh giá sau giao dịch"
+   ],
+   "bai_tap": "Mổ xẻ một chiến lược đẹp trong mẫu, lỗ ngoài mẫu",
+   "nguon": [
+    "CS-03"
+   ]
+  },
+  {
+   "nhanh": "02_BANKING_RISK/AML_KYC",
+   "thu_tu": 28,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "02_BANKING_RISK/Credit_Risk"
+   ],
+   "cot_loi": [
+    "nhận biết khách hàng",
+    "tiếp cận dựa trên rủi ro",
+    "chủ sở hữu hưởng lợi",
+    "báo cáo giao dịch"
+   ],
+   "nang_cao": [
+    "giám sát giao dịch",
+    "giảm cảnh báo nhầm",
+    "quản trị mô hình"
+   ],
+   "bai_tap": "Xếp loại rủi ro hồ sơ khách hàng giả định theo quy định hiện hành",
+   "nguon": [
+    "AML-01",
+    "AML-02",
+    "AML-03",
+    "AML-04"
+   ]
+  },
+  {
+   "nhanh": "04_DATA_ENGINEERING/Data_Warehouse",
+   "thu_tu": 29,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "04_DATA_ENGINEERING/SQL"
+   ],
+   "cot_loi": [
+    "mô hình sao",
+    "bảng dữ kiện và chiều",
+    "độ mịn",
+    "chiều thay đổi chậm"
+   ],
+   "nang_cao": [
+    "data vault",
+    "lakehouse",
+    "lớp ngữ nghĩa"
+   ],
+   "bai_tap": "Chọn độ mịn và thiết kế bảng cho bài toán doanh thu",
+   "nguon": [
+    "DWH-01",
+    "DWH-02",
+    "DWH-03"
+   ]
+  },
+  {
+   "nhanh": "04_DATA_ENGINEERING/ETL_ELT",
+   "thu_tu": 30,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "04_DATA_ENGINEERING/SQL",
+    "04_DATA_ENGINEERING/Python"
+   ],
+   "cot_loi": [
+    "trích xuất tăng dần",
+    "idempotent",
+    "kiểm tra chất lượng",
+    "ghi nhận lịch sử thay đổi"
+   ],
+   "nang_cao": [
+    "luồng gần thời gian thực",
+    "hợp đồng dữ liệu",
+    "dbt 2.x"
+   ],
+   "bai_tap": "Thiết kế luồng nạp lại được mà không nhân đôi dữ liệu",
+   "nguon": [
+    "ETL-01",
+    "ETL-02"
+   ]
+  },
+  {
+   "nhanh": "05_BUSINESS_INTELLIGENCE/Dashboard_Design",
+   "thu_tu": 31,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "04_DATA_ENGINEERING/Data_Warehouse"
+   ],
+   "cot_loi": [
+    "chọn biểu đồ theo câu hỏi",
+    "định nghĩa chỉ số",
+    "thứ bậc thông tin"
+   ],
+   "nang_cao": [
+    "chuẩn trình bày IBCS",
+    "khả năng tiếp cận",
+    "kể chuyện bằng dữ liệu"
+   ],
+   "bai_tap": "Phê bình một dashboard và đề xuất ba sửa đổi",
+   "nguon": [
+    "DSH-01",
+    "DSH-02"
+   ]
+  },
+  {
+   "nhanh": "05_BUSINESS_INTELLIGENCE/Excel",
+   "thu_tu": 32,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "00_CORE_REASONING/Problem_Solving"
+   ],
+   "cot_loi": [
+    "bảng có cấu trúc",
+    "tra cứu",
+    "PivotTable",
+    "tách đầu vào, tính toán, đầu ra"
+   ],
+   "nang_cao": [
+    "Power Query",
+    "mảng động",
+    "kiểm soát lỗi mô hình"
+   ],
+   "bai_tap": "Rà soát mô hình tài chính có lỗi cài sẵn",
+   "nguon": [
+    "XLS-01",
+    "XLS-02"
+   ]
+  },
+  {
+   "nhanh": "05_BUSINESS_INTELLIGENCE/PowerBI",
+   "thu_tu": 33,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "04_DATA_ENGINEERING/Data_Warehouse"
+   ],
+   "cot_loi": [
+    "Power Query",
+    "quan hệ",
+    "mô hình ngữ nghĩa",
+    "phân quyền theo dòng"
+   ],
+   "nang_cao": [
+    "Fabric, Direct Lake",
+    "triển khai",
+    "tối ưu hiệu năng"
+   ],
+   "bai_tap": "Sửa một mô hình có quan hệ nhiều-nhiều gây sai số",
+   "nguon": [
+    "BI-01",
+    "BI-02"
+   ]
+  },
+  {
+   "nhanh": "05_BUSINESS_INTELLIGENCE/DAX",
+   "thu_tu": 34,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "05_BUSINESS_INTELLIGENCE/PowerBI"
+   ],
+   "cot_loi": [
+    "ngữ cảnh dòng và ngữ cảnh lọc",
+    "CALCULATE",
+    "tổng sai của tỷ lệ",
+    "thời gian thông minh"
+   ],
+   "nang_cao": [
+    "nhóm tính toán",
+    "tối ưu DAX",
+    "phép tính trực quan"
+   ],
+   "bai_tap": "Viết measure biên lợi nhuận đúng ở mọi mức tổng",
+   "nguon": [
+    "DAX-01",
+    "DAX-02",
+    "DAX-03"
+   ]
+  },
+  {
+   "nhanh": "06_INVESTMENT/CFA",
+   "thu_tu": 35,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "01_FINANCIAL_KNOWLEDGE/Accounting",
+    "03_DATA_SCIENCE/Statistics"
+   ],
+   "cot_loi": [
+    "bản đồ chủ đề 2027",
+    "đạo đức nghề nghiệp",
+    "cách học theo mục tiêu"
+   ],
+   "nang_cao": [
+    "liên kết giữa các cấp độ"
+   ],
+   "bai_tap": "Tự viết câu hỏi theo chủ đề, không chép đề hoặc giáo trình CFA",
+   "nguon": [
+    "CFA-01",
+    "CFA-02"
+   ]
+  },
+  {
+   "nhanh": "06_INVESTMENT/Fixed_Income",
+   "thu_tu": 36,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 8,
+   "tien_quyet": [
+    "01_FINANCIAL_KNOWLEDGE/Corporate_Finance"
+   ],
+   "cot_loi": [
+    "giá và lợi suất",
+    "thời hạn",
+    "độ lồi",
+    "đường cong lợi suất"
+   ],
+   "nang_cao": [
+    "chênh lệch tín dụng",
+    "trái phiếu doanh nghiệp Việt Nam",
+    "quyền chọn kèm theo"
+   ],
+   "bai_tap": "Ước lượng thay đổi giá khi lãi suất tăng 1 điểm phần trăm",
+   "nguon": [
+    "FI-01",
+    "FI-02",
+    "FI-03"
+   ]
+  },
+  {
+   "nhanh": "09_CASE_STUDIES/BI_Projects",
+   "thu_tu": 37,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 6,
+   "tien_quyet": [
+    "05_BUSINESS_INTELLIGENCE/PowerBI",
+    "05_BUSINESS_INTELLIGENCE/DAX",
+    "05_BUSINESS_INTELLIGENCE/Dashboard_Design",
+    "04_DATA_ENGINEERING/ETL_ELT"
+   ],
+   "cot_loi": [
+    "từ câu hỏi kinh doanh đến dashboard",
+    "kiểm tra số liệu"
+   ],
+   "nang_cao": [
+    "vận hành và bàn giao"
+   ],
+   "bai_tap": "Dựng báo cáo doanh thu từ Chinook, khớp tổng với SQL",
+   "nguon": [
+    "CS-04"
+   ]
+  },
+  {
+   "nhanh": "09_CASE_STUDIES/Banking",
+   "thu_tu": 38,
+   "phuc_vu": "hoc",
+   "uu_tien": 3,
+   "muc_tieu_ban_ghi": 6,
+   "tien_quyet": [
+    "02_BANKING_RISK/Basel",
+    "02_BANKING_RISK/IFRS9"
+   ],
+   "cot_loi": [
+    "rủi ro thanh khoản và lãi suất",
+    "tập trung tiền gửi"
+   ],
+   "nang_cao": [
+    "kiểm tra sức chịu đựng"
+   ],
+   "bai_tap": "Phân tích nguyên nhân một ngân hàng đổ vỡ từ báo cáo chính thức",
+   "nguon": [
+    "CS-01"
+   ]
+  }
+ ],
+ "anh_xa_ban_ghi_cu": [
+  [
+   "^D1-",
+   "00_CORE_REASONING/Critical_Thinking"
+  ],
+  [
+   "^D2-BAYES-004$",
+   "00_CORE_REASONING/Critical_Thinking"
+  ],
+  [
+   "^D2-",
+   "03_DATA_SCIENCE/Statistics"
+  ],
+  [
+   "^D3-CAUSAL-",
+   "03_DATA_SCIENCE/Econometrics"
+  ],
+  [
+   "^D3-GAME-",
+   "00_CORE_REASONING/Problem_Solving"
+  ],
+  [
+   "^D4-",
+   "06_INVESTMENT/Portfolio"
+  ],
+  [
+   "^D5-FML-003$",
+   "03_DATA_SCIENCE/Forecasting"
+  ],
+  [
+   "^D5-FML-008$",
+   "09_CASE_STUDIES/Investment"
+  ],
+  [
+   "^D5-",
+   "03_DATA_SCIENCE/Machine_Learning"
+  ],
+  [
+   "^D6-EV-00[237]$",
+   "07_AI_SYSTEMS/Evaluation"
+  ],
+  [
+   "^D6-EV-006$",
+   "08_GOVERNANCE/Security"
+  ],
+  [
+   "^D6-",
+   "00_CORE_REASONING/Verification"
+  ]
+ ],
+ "noi_dung_loi_thoi": [
+  {
+   "canh_bao": "Thông tư 200/2014 đã bị thay từ 01/01/2026",
+   "mau_cu": "(Thông tư|TT)\\s*(số\\s*)?200(/2014)?\\b",
+   "phai_kem": "(Thông tư|TT)\\s*(số\\s*)?99(/2025)?\\b"
+  },
+  {
+   "canh_bao": "IAS 1 được thay bằng IFRS 18 từ 01/01/2027",
+   "mau_cu": "\\bIAS 1\\b",
+   "phai_kem": "\\bIFRS 18\\b"
+  },
+  {
+   "canh_bao": "IAS 39 đã được thay bằng IFRS 9 (trừ lựa chọn kế toán phòng ngừa)",
+   "mau_cu": "\\bIAS 39\\b",
+   "phai_kem": "\\bIFRS 9\\b"
+  },
+  {
+   "canh_bao": "Thông tư 41/2016 đang chuyển sang Thông tư 14/2025",
+   "mau_cu": "(Thông tư|TT)\\s*(số\\s*)?41/2016",
+   "phai_kem": "(Thông tư|TT)\\s*(số\\s*)?14/2025"
+  },
+  {
+   "canh_bao": "Thông tư 09/2023 về rửa tiền đã bị thay",
+   "mau_cu": "(Thông tư|TT)\\s*(số\\s*)?0?9/2023",
+   "phai_kem": "58/2026"
+  },
+  {
+   "canh_bao": "Thông tư 27/2025 đã được sửa từ 01/12/2026",
+   "mau_cu": "(Thông tư|TT)\\s*(số\\s*)?27/2025",
+   "phai_kem": "58/2026"
+  },
+  {
+   "canh_bao": "Nghị định 19/2023 đã được sửa từ 01/12/2026",
+   "mau_cu": "(Nghị định|NĐ)\\s*(số\\s*)?19/2023",
+   "phai_kem": "427/2026"
+  },
+  {
+   "canh_bao": "Nghị định 13/2023 đã bị thay từ 01/01/2026",
+   "mau_cu": "(Nghị định|NĐ)\\s*(số\\s*)?13/2023",
+   "phai_kem": "356/2025|91/2025"
+  },
+  {
+   "canh_bao": "SR 11-7 đã bị thay ngày 17/04/2026",
+   "mau_cu": "\\bSR\\s*11-7\\b",
+   "phai_kem": "\\bSR\\s*26-2\\b"
+  },
+  {
+   "canh_bao": "OWASP LLM bản cũ, bản hiện hành là 2026",
+   "mau_cu": "OWASP[^.\\n]{0,60}\\b(2023|2025)\\b",
+   "phai_kem": "OWASP[^.\\n]{0,60}\\b2026\\b"
+  },
+  {
+   "canh_bao": "HNX-Index, HNX30 ngừng tính từ 28/12/2026",
+   "mau_cu": "HNX[- ]?Index|HNX30",
+   "phai_kem": "28/12/2026"
+  },
+  {
+   "canh_bao": "Biên độ HNX 10% chỉ đúng trước 28/12/2026",
+   "mau_cu": "HNX[^.\\n]{0,60}10\\s*%|10\\s*%[^.\\n]{0,40}HNX",
+   "phai_kem": "28/12/2026"
+  }
+ ]
+}

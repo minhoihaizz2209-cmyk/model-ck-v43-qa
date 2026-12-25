@@ -1,0 +1,85 @@
+SỬA LỖI AUTOMATION - stock-analyst
+Kèm theo: automation_guard.py, automation.json, market-cycle.yml
+Mỗi lần chỉ làm ĐÚNG phần được yêu cầu rồi DỪNG.
+
+LUẬT CHUNG
+- Tối đa 25 lượt gọi công cụ mỗi phần. Tìm bằng grep, chỉ đọc đoạn cần, sửa theo diff.
+- Không dùng /teamwork, không agent phụ, không viết lại automation_guard.py.
+- Không đụng công thức chấm điểm, dữ liệu giá, kết quả winrate.
+- Không ghi "đã sửa" nếu chưa có output chạy thật. Bước nào hỏng thì dừng ở đó và báo nguyên văn lỗi.
+
+
+=== PHẦN 1: SỬA NGAY TRONG VM NÀY ===
+
+1. Chép automation_guard.py và automation.json vào /home/antigravity/stock-analyst, cạnh runner.py.
+   Giữ nguyên nội dung.
+
+2. Đọc phần argparse và hàm main của runner.py. Kiểm tra lệnh market_cycle trong automation.json
+   (runner.py KHÔNG có --daemon) có đúng ba điều:
+   a) chạy đúng 1 chu kỳ rồi thoát;
+   b) thành công thì exit code 0, lỗi thì khác 0;
+   c) không cần --target-date, tự lấy ngày hôm nay theo giờ ICT.
+   Thiếu điều nào thì thêm cờ --once vào runner.py cho đủ, rồi thêm --once vào "cmd" của market_cycle.
+   Lý do của (c): daemon cũ bị gắn cứng --target-date 2026-12-25 nên sang ngày khác sẽ không chạy.
+
+3. Dừng daemon cũ:
+   - Chạy: tr '\0' ' ' < /proc/64556/cmdline
+   - Chỉ khi có "runner.py --daemon" và nó đang ngủ giữa hai chu kỳ thì chạy: kill 64556 (không dùng -9).
+   - PID khác thì tìm bằng: pgrep -af "runner.py --daemon"
+
+4. Sửa dữ liệu trạng thái:
+   - Chạy: python3 automation_guard.py repair
+   - Kết quả đúng phải gồm tối đa 2 mục: last_completed_date từ 2026-12-25 về 2026-12-24,
+     và dòng b6360e9d-fac đang kẹt "running".
+   - Đúng như vậy thì chạy: python3 automation_guard.py repair --apply
+   - Có mục khác thì DỪNG và báo lại, chưa --apply.
+
+5. Sửa gốc lỗi idempotency trong code của --knowledge-sync:
+   - last_completed_date = ngày ICT thật lúc chạy xong, không lấy từ --target-date.
+   - Lưu target_date thành trường riêng.
+   - Nếu --target-date khác ngày hôm nay thì coi là chạy thử: không ghi last_completed_date.
+   - Thêm trường completed_at dạng ISO có múi giờ (+07:00).
+
+6. Chạy thật: python3 automation_guard.py once --only knowledge_sync
+   Trong log không được có SKIPPED_IDEMPOTENT. (Nếu trước đó hôm nay đã chạy thành công thật thì ghi rõ.)
+
+7. Bật daemon mới:
+   nohup python3 automation_guard.py daemon >/dev/null 2>&1 &
+   Chờ 2 phút, rồi chạy: python3 automation_guard.py status
+   và: tail -n 30 logs/automation_$(TZ=Asia/Ho_Chi_Minh date +%F).log
+
+8. Báo cáo bằng bảng: bước | lệnh đã chạy | kết quả thật | ĐẠT/KHÔNG ĐẠT. Rồi DỪNG.
+
+
+=== PHẦN 2: CHẠY ĐÚNG GIỜ KỂ CẢ KHI ĐÓNG ANTIGRAVITY (GITHUB ACTIONS) ===
+Chỉ làm khi Phần 1 đạt hết và tôi đã đưa địa chỉ repo GitHub PRIVATE.
+
+1. Quét bí mật trước khi commit: file .env, token, API key, cookie, credentials trong code, data/, reports/, logs/.
+   Có thì chuyển sang biến môi trường và báo tên file. Không in giá trị ra.
+2. .gitignore gồm: .env, credentials, token, venv, __pycache__, data/backup_*, data/automation.lock, logs/.
+3. Đảm bảo requirements.txt đủ thư viện: cài vào một venv mới rồi chạy thử "python -c 'import runner'".
+4. Đặt market-cycle.yml vào .github/workflows/market-cycle.yml.
+5. platform.db: báo dung lượng. Trên 90 MB thì DỪNG, vì GitHub chặn file trên 100 MB.
+6. Liệt kê các API key mà runner.py cần. Tôi tự nhập vào Settings > Secrets and variables > Actions,
+   bạn chỉ thêm tên biến vào mục env của bước "Chạy lượt đang đến hạn".
+7. Kiểm tra repo là PRIVATE rồi mới push. Không chắc thì hỏi tôi.
+8. DỪNG. Tôi sẽ bấm Run workflow để thử trong khung 08:00-15:00 ngày thường.
+   Khi lượt thử đạt, dừng daemon trong VM để không chạy trùng: pkill -TERM -f "automation_guard.py daemon"
+
+
+=== PHẦN 3: KNOWLEDGE BASE D2-D6 ===
+Dán đoạn dưới để chạy tay từng đợt, hoặc tạo lịch bằng /automation trên Antigravity Web.
+Muốn đặt lịch thì project Remote phải gắn repo ở Phần 2 và 2 Google Doc
+("nhiem vu dev 24/12", "Lộ trình 6 Process Mở rộng Dữ liệu Learning...").
+
+--- bắt đầu đoạn dán ---
+Làm ĐÚNG 1 đợt Knowledge Base v4 rồi dừng.
+1. Lấy nhánh kb-v4 của repo (chưa có thì tạo từ nhánh chính). Xem thư mục knowledge_base_v4/.
+2. Chọn việc đầu tiên còn thiếu theo thứ tự: d2_bayes.jsonl, d3_*, d4_*, d5_*, d6_evidence.jsonl,
+   rồi phần câu hỏi còn thiếu của benchmark_v4.jsonl. Không còn gì thiếu thì trả lời "ĐÃ XONG" và dừng.
+3. Đọc phần tương ứng trong 2 Google Doc và 2 bản ghi mẫu của d1_logic.jsonl để giữ đúng cấu trúc.
+4. Soạn tối đa 15 bản ghi. Nguồn chưa xác minh được thì đặt verified: false. Không bịa nguồn hay số liệu.
+5. Kiểm tra: mỗi dòng là JSON hợp lệ, id không trùng, đủ trường như d1, phép tính đã chạy lại bằng code.
+6. Commit và push lên nhánh kb-v4. Không đụng nhánh chính, không sửa file đã xong.
+7. Báo cáo dưới 10 dòng: file nào, bao nhiêu bản ghi, bao nhiêu verified: false, lỗi còn lại.
+--- hết đoạn dán ---

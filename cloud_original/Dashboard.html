@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<style>
+  :root { --ink:#191919; --muted:#5f5f5f; --line:#e3e3e3; --soft:#f6f6f6; --anti:#257de0; --gem:#f47230; --both:#00b894; --none:#c4c4c4; --good:#006c10; --bad:#b32425; --warn:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 Roboto, "Segoe UI", Arial, sans-serif; color:var(--ink); background:#fff; }
+  header { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:4px 0 14px; }
+  header .state { color:var(--muted); flex:1 1 280px; }
+  button, select, input { font:inherit; color:inherit; }
+  button { border:1px solid #bdbdbd; background:#fff; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  button:hover { background:var(--soft); }
+  button.main { background:#1b64be; border-color:#1b64be; color:#fff; }
+  button.main:hover { background:#1757ac; }
+  button:disabled { opacity:.5; cursor:default; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid #1b64be; outline-offset:2px; }
+  #msg { min-height:20px; margin-bottom:8px; color:var(--muted); }
+  #msg.bad { color:var(--bad); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(128px, 1fr)); gap:14px 20px; padding:14px 0; border-top:1px solid var(--line); }
+  .tile .v { font-size:24px; font-weight:600; line-height:1.2; }
+  .tile .l { color:var(--muted); }
+  .tile .l i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; }
+  .bar { display:flex; gap:2px; height:8px; border-radius:4px; overflow:hidden; margin:2px 0 16px; background:#fff; }
+  .bar span { min-width:3px; }
+  .cost { color:var(--muted); margin:0 0 14px; }
+  nav { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:10px; flex-wrap:wrap; }
+  nav button { border:0; border-radius:0; padding:8px 12px; color:var(--muted); border-bottom:2px solid transparent; }
+  nav button[aria-selected=true] { color:var(--ink); border-bottom-color:#1b64be; font-weight:600; }
+  .tools { display:flex; gap:8px; margin:0 0 8px; flex-wrap:wrap; align-items:center; }
+  .tools input[type=search] { flex:1 1 200px; border:1px solid #bdbdbd; border-radius:6px; padding:6px 10px; }
+  .tools select, td select { border:1px solid #bdbdbd; border-radius:6px; padding:5px 6px; background:#fff; }
+  .wrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; }
+  th { text-align:left; color:var(--muted); font-weight:500; padding:6px 10px 6px 0; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:8px 10px 8px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .name { font-weight:500; overflow-wrap:anywhere; }
+  .sub { color:var(--muted); font-size:12.5px; overflow-wrap:anywhere; }
+  .bad { color:var(--bad); } .good { color:var(--good); } .warn { color:var(--warn); }
+  .acts { white-space:nowrap; }
+  .empty { padding:24px 0; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="state" id="state">Loading…</div>
+  <button id="auto"></button>
+  <button id="scan">Scan for changes</button>
+  <button id="sync" class="main">Export approved</button>
+</header>
+<div id="msg" role="status"></div>
+<div class="tiles" id="tiles"></div>
+<div class="bar" id="bar" role="img"></div>
+<p class="cost" id="cost"></p>
+<nav role="tablist" id="tabs"></nav>
+<div id="view"></div>
+
+<script>
+var D = null, tab = 'review', find = '', filter = '', picked = {}, busy = false, LIMIT = 200;
+var NAMES = { antigravity: 'Antigravity', gemini: 'Gemini', both: 'Shared' };
+var STATUS = { pending: 'Needs review', approved: 'Approved', excluded: 'Excluded', blocked: 'Blocked', missing: 'Source missing' };
+
+function el(tag, props, kids) {
+  var e = document.createElement(tag);
+  Object.keys(props || {}).forEach(function (k) {
+    if (k === 'class') e.className = props[k]; else if (k.slice(0, 2) === 'on') e[k] = props[k];
+    else if (k in e && k !== 'role') e[k] = props[k]; else e.setAttribute(k, props[k]);
+  });
+  [].concat(kids === undefined ? [] : kids).forEach(function (c) { if (c !== null) e.append(c); });   // text only: file names can't inject HTML
+  return e;
+}
+function $(id) { return document.getElementById(id); }
+function n(x) { return Number(x).toLocaleString('en-US'); }
+function when(s) { var d = new Date(s); return s && !isNaN(d) ? d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'never'; }
+function say(text, bad) { $('msg').textContent = text; $('msg').className = bad ? 'bad' : ''; }
+
+function call(fn, args, label, done) {
+  if (busy) return;
+  busy = true; lock(); say(label);
+  var run = google.script.run
+    .withSuccessHandler(function (r) { busy = false; say(done ? done(r) : ''); load(); })
+    .withFailureHandler(function (e) { busy = false; lock(); say(e.message || String(e), true); load(true); });
+  run[fn].apply(run, args || []);
+}
+function load(keep) {
+  google.script.run.withSuccessHandler(function (d) { D = d; picked = {}; draw(); })
+    .withFailureHandler(function (e) { if (!keep) say(e.message || String(e), true); $('state').textContent = 'Not ready'; }).getDashboard();
+}
+function lock() { document.querySelectorAll('button, td select').forEach(function (b) { b.disabled = busy; }); }
+
+function draw() {
+  var c = D.counts;
+  $('state').textContent = 'Last scan: ' + when(D.lastScan) + '. Last export: ' + when(D.lastSync) + '.';
+  $('auto').textContent = 'Automatic sync: ' + (D.autoSync ? 'on' : 'off');
+  $('auto').title = D.autoSync ? 'Click to turn off' : 'Click to turn on';
+  $('sync').textContent = c.waiting ? 'Export approved (' + c.waiting + ')' : 'Export approved';
+  var tiles = [['Source documents', c.total], ['Antigravity', c.antigravity, '--anti'], ['Gemini', c.gemini, '--gem'], ['Shared', c.both, '--both'],
+    ['Needs review', c.pending], ['Updates to export', c.waiting], ['Duplicates', c.duplicates], ['Blocked', c.blocked], ['Errors', c.errors]];
+  $('tiles').replaceChildren.apply($('tiles'), tiles.map(function (t) {
+    var dot = t[2] ? el('i', { style: 'background:var(' + t[2] + ')' }) : null;
+    return el('div', { class: 'tile' }, [el('div', { class: 'v' }, n(t[1])), el('div', { class: 'l' }, [dot, t[0]])]);
+  }));
+  var rest = Math.max(0, c.total - c.antigravity - c.gemini - c.both);
+  $('bar').replaceChildren.apply($('bar'), [[c.antigravity, '--anti', 'Antigravity'], [c.gemini, '--gem', 'Gemini'], [c.both, '--both', 'Shared'], [rest, '--none', 'Not assigned']]
+    .filter(function (p) { return p[0]; }).map(function (p) { return el('span', { style: 'flex:' + p[0] + ' 0 0;background:var(' + p[1] + ')', title: p[2] + ': ' + p[0] }); }));
+  $('bar').setAttribute('aria-label', 'Antigravity ' + c.antigravity + ', Gemini ' + c.gemini + ', Shared ' + c.both + ', not assigned ' + rest);
+  var R = D.reading, sum = R.antigravity + R.gemini + 2 * R.both;
+  $('cost').textContent = 'Routing uses no AI tokens. If each AI read all its files once: about ' + n(R.antigravity + R.both) + ' tokens for Antigravity and ' +
+    n(R.gemini + R.both) + ' for Gemini' + (D.price ? ' (about ' + (sum / 1e6 * D.price).toFixed(2) + ' at your price)' : '') +
+    (D.unknownTokens ? '. Not counted: ' + D.unknownTokens + ' PDF, Office or image files.' : '.') + ' This is an estimate.';
+
+  var dup = D.rows.filter(function (r) { return r.duplicateOf; }).length;
+  var tabs = [['review', 'Review (' + c.pending + ')'], ['files', 'All files'], ['dups', 'Duplicates (' + dup + ')'], ['history', 'Export history']];
+  $('tabs').replaceChildren.apply($('tabs'), tabs.map(function (t) {
+    return el('button', { role: 'tab', 'aria-selected': String(tab === t[0]), onclick: function () { tab = t[0]; picked = {}; draw(); } }, t[1]);
+  }));
+  view(); lock();
+}
+
+function view() {
+  var v = $('view'); v.replaceChildren();
+  if (tab === 'history') return drawHistory(v);
+  if (tab === 'dups') return drawDups(v);
+  var review = tab === 'review';
+  var tools = el('div', { class: 'tools' });
+  var q = el('input', { type: 'search', placeholder: 'Find by name or folder', value: find, 'aria-label': 'Find files' });
+  q.oninput = function () { find = q.value; table(); };
+  tools.append(q);
+  if (review) {
+    var easy = D.rows.filter(function (r) { return r.status === 'pending' && r.confidence === 'high' && r.sensitivity === 'normal' && !r.duplicateOf && r.target; }).length;
+    tools.append(el('button', { onclick: function () { call('approveConfident', [], 'Approving…', count('approved')); }, title: 'Private and unclear files are left for you' }, 'Approve ' + easy + ' clear matches'));
+    var set = el('select', { 'aria-label': 'Target for selected files' }, [el('option', { value: '' }, 'Send selected to…')].concat(Object.keys(NAMES).map(function (k) { return el('option', { value: k }, NAMES[k]); })));
+    set.onchange = function () { var ids = Object.keys(picked); if (!ids.length) { say('Select at least one file first.', true); set.value = ''; return; } if (set.value) call('decide', [ids, 'approve', set.value], 'Approving…', count('approved')); };
+    tools.append(set, el('button', { onclick: function () { var ids = Object.keys(picked); ids.length ? call('decide', [ids, 'exclude', ''], 'Excluding…', count('excluded')) : say('Select at least one file first.', true); } }, 'Exclude selected'));
+  } else {
+    var s = el('select', { 'aria-label': 'Filter by status' }, [['', 'Any status']].concat(Object.keys(STATUS).map(function (k) { return [k, STATUS[k]]; })).concat([['error', 'With errors']]).map(function (o) { return el('option', { value: o[0], selected: o[0] === filter }, o[1]); }));
+    s.onchange = function () { filter = s.value; table(); };
+    tools.append(s);
+  }
+  var box = el('div', { class: 'wrap' });
+  v.append(tools, box);
+  table();
+
+  function table() {
+    var f = find.toLowerCase();
+    var rows = D.rows.filter(function (r) {
+      if (review && (r.status !== 'pending' || r.duplicateOf)) return false;
+      if (!review && filter && (filter === 'error' ? !r.error : r.status !== filter)) return false;
+      return !f || (r.path + ' ' + r.category).toLowerCase().indexOf(f) >= 0;
+    });
+    if (!rows.length) { box.replaceChildren(el('p', { class: 'empty' }, find || filter ? 'No files match.' : review ? 'Nothing to review.' : 'No files yet. Put documents in 00_MASTER_SOURCE, then scan.')); return; }
+    var all = el('input', { type: 'checkbox', 'aria-label': 'Select all shown' });
+    all.onchange = function () { rows.slice(0, LIMIT).forEach(function (r) { if (all.checked) picked[r.id] = 1; else delete picked[r.id]; }); table(); };
+    var head = review ? [el('th', {}, all), el('th', {}, 'File'), el('th', {}, 'Why'), el('th', {}, 'Send to'), el('th', {}, '')]
+      : [el('th', {}, 'File'), el('th', {}, 'Goes to'), el('th', {}, 'Status'), el('th', { class: 'num' }, 'Version'), el('th', { class: 'num' }, 'Est. tokens'), el('th', {}, 'Last export'), el('th', {}, '')];
+    box.replaceChildren(el('table', {}, [el('thead', {}, el('tr', {}, head)), el('tbody', {}, rows.slice(0, LIMIT).map(review ? reviewRow : fileRow))]));
+    if (rows.length > LIMIT) box.append(el('p', { class: 'sub' }, 'Showing ' + LIMIT + ' of ' + rows.length + '. Search to narrow the list.'));
+  }
+}
+function count(word) { return function (r) { return r.done + ' ' + word + (r.skipped ? ', ' + r.skipped + ' skipped (blocked, missing or no target)' : '') + '.'; }; }
+function file(r) { return el('td', {}, [el('div', { class: 'name' }, r.name), el('div', { class: 'sub' }, r.path)]); }
+
+function reviewRow(r) {
+  var c = el('input', { type: 'checkbox', checked: !!picked[r.id], 'aria-label': 'Select ' + r.name });
+  c.onchange = function () { if (c.checked) picked[r.id] = 1; else delete picked[r.id]; };
+  var s = el('select', { 'aria-label': 'Target for ' + r.name }, [['', 'Choose…']].concat(Object.keys(NAMES).map(function (k) { return [k, NAMES[k]]; })).map(function (o) { return el('option', { value: o[0], selected: o[0] === r.target }, o[1]); }));
+  return el('tr', {}, [el('td', {}, c), file(r),
+    el('td', {}, [r.sensitivity === 'private' ? el('div', { class: 'warn' }, '⚠ Private') : null, el('div', {}, r.reason), el('div', { class: 'sub' }, r.category + ', ' + r.priority + ' priority')]),
+    el('td', {}, s),
+    el('td', { class: 'acts' }, [el('button', { onclick: function () { s.value ? call('decide', [[r.id], 'approve', s.value], 'Approving…', count('approved')) : say('Choose where to send “' + r.name + '” first.', true); } }, 'Approve'), ' ',
+      el('button', { onclick: function () { call('decide', [[r.id], 'exclude', ''], 'Excluding…', count('excluded')); } }, 'Exclude')])]);
+}
+function fileRow(r) {
+  var acts = [];
+  if (r.status === 'approved') acts.push(el('button', { onclick: function () { call('decide', [[r.id], 'reexport', ''], 'Marking…', function () { return 'It will be exported again.'; }); } }, 'Export again'), ' ');
+  if (r.status === 'approved' || r.status === 'excluded') acts.push(el('button', { onclick: function () { call('decide', [[r.id], 'review', ''], 'Moving…', count('moved to review')); } }, 'Change'));
+  if (r.status === 'missing') acts.push(el('button', { onclick: function () { call('decide', [[r.id], 'exclude', ''], 'Removing…', function () { return 'Its exported copy will be removed at the next export.'; }); } }, 'Remove export'));
+  var cls = { approved: 'good', blocked: 'bad', missing: 'warn', pending: 'warn' }[r.status] || '';
+  return el('tr', {}, [file(r), el('td', {}, NAMES[r.target] || '–'),
+    el('td', {}, [el('div', { class: cls }, STATUS[r.status] || r.status), el('div', { class: 'sub' }, r.duplicateOf ? 'duplicate, not exported' : (r.status === 'blocked' || r.status === 'excluded' ? r.reason : r.change)), r.error ? el('div', { class: 'bad' }, r.error) : null]),
+    el('td', { class: 'num' }, String(r.version)), el('td', { class: 'num' }, r.tokens === '' ? '–' : n(r.tokens)), el('td', {}, r.lastExport ? when(r.lastExport) : '–'), el('td', { class: 'acts' }, acts)]);
+}
+function drawDups(v) {
+  var by = {}; D.rows.forEach(function (r) { by[r.id] = r; });
+  var rows = D.rows.filter(function (r) { return r.duplicateOf; });
+  if (!rows.length) return v.append(el('p', { class: 'empty' }, 'No duplicates found.'));
+  v.append(el('p', { class: 'sub' }, 'These files have the same content as another file, so only one copy is exported. Google Sheets and Slides are not compared.'),
+    el('div', { class: 'wrap' }, el('table', {}, [el('thead', {}, el('tr', {}, [el('th', {}, 'Duplicate'), el('th', {}, 'Same as')])), el('tbody', {}, rows.map(function (r) { return el('tr', {}, [file(r), file(by[r.duplicateOf] || { name: 'unknown', path: '' })]); }))])));
+}
+function drawHistory(v) {
+  if (!D.history.length) return v.append(el('p', { class: 'empty' }, 'Nothing has run yet.'));
+  v.append(el('div', { class: 'wrap' }, el('table', {}, [el('thead', {}, el('tr', {}, ['Time', 'Action', 'File', 'Target', 'Version', 'Result', 'Details'].map(function (h) { return el('th', {}, h); }))),
+    el('tbody', {}, D.history.map(function (h) { return el('tr', {}, h.map(function (x, i) { return el('td', { class: i === 5 ? (x === 'ok' ? 'good' : x === 'partial' ? 'warn' : 'bad') : (i === 2 ? 'name' : '') }, i === 0 ? when(x) : i === 3 ? (NAMES[x] || x) : x); })); }))])),
+    el('p', { class: 'sub' }, 'Latest 60 entries. The History tab of the Sheet has the rest.'));
+}
+
+$('scan').onclick = function () { call('runScan', [], 'Scanning Drive…', function (s) { return s.found + ' files found, ' + s.added + ' new, ' + s.changed + ' changed, ' + s.missing + ' missing.' + (s.complete ? '' : ' Not finished: scan again to continue.'); }); };
+$('sync').onclick = function () { call('runSync', [], 'Exporting…', function (s) { return s.exported + ' exported, ' + s.updated + ' updated, ' + s.withdrawn + ' withdrawn, ' + s.blocked + ' blocked, ' + s.errors + ' errors.' + (s.remaining ? ' ' + s.remaining + ' left: export again to continue.' : ''); }); };
+$('auto').onclick = function () { call('setAutoSync', [!D.autoSync], 'Saving…', function (on) { return 'Automatic sync is ' + (on ? 'on' : 'off') + '.'; }); };
+load();
+</script>
+</body>
+</html>
