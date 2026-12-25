@@ -2,18 +2,23 @@
 
   python -m v41.experiment load       # nạp dữ liệu thô vào data/research.db
   python -m v41.experiment dev        # thử H1 đến H8, chỉ trên tập kiểm định, ghi docs/v4.1/trials.csv
+  python -m v41.experiment rehearse   # diễn tập lệnh holdout trên DB tạm, chỉ gồm dữ liệu trước tập khóa
   python -m v41.experiment holdout    # chấm tập khóa ĐÚNG MỘT LẦN
 """
 import argparse
+import contextlib
 import csv
 import datetime as dt
 import hashlib
 import json
+import io
 import math
 import sys
+import tempfile
 import time
 from bisect import bisect_right
 from collections import Counter, defaultdict
+from pathlib import Path
 from statistics import mean, stdev
 
 from . import agents, store
@@ -220,9 +225,9 @@ def context(con, protocol, until):
     return panel, weeks, truths, parts, wins
 
 
-def write_json(name, data):
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / name).write_text(json.dumps(core._no_nan(data), ensure_ascii=False, indent=1), encoding="utf-8")
+def write_json(name, data, out=OUT):
+    out.mkdir(parents=True, exist_ok=True)
+    (out / name).write_text(json.dumps(core._no_nan(data), ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def cmd_dev(con):
@@ -255,12 +260,44 @@ def cmd_dev(con):
         w.writerows(table)
 
 
-def cmd_holdout(con):
-    lock = OUT / "holdout.lock"
+def cmd_rehearse(con):
     dev = json.loads((OUT / "dev.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as d:
+        tmp = store.open_db(Path(d) / "r.db", "TEST")
+        for t in ("prices", "bars", "market"):
+            rows = [tuple(r) for r in con.execute(f"SELECT * FROM {t} WHERE date < ?", (dev["holdout_from"],))]
+            tmp.executemany(f"INSERT INTO {t} VALUES ({','.join('?' * len(rows[0]))})", rows)
+        tmp.commit()
+        write_json("dev.json", dev, Path(d))
+        with contextlib.redirect_stdout(io.StringIO()):          # không in số: đây chỉ là diễn tập
+            cmd_holdout(tmp, Path(d))
+        n = tmp.execute("SELECT count(*) FROM replay_forecast").fetchone()[0]
+        tmp.close()
+    print(f"Diễn tập đạt: {n} dự báo trên dữ liệu trước {dev['holdout_from']}, đã xóa DB tạm.")
+
+
+def cmd_holdout(con, out=OUT):
+    """Mọi thứ nằm trong một giao dịch. Hỏng giữa chừng thì hoàn tác, ghi lại lần hỏng và gỡ khóa: chưa con số nào của tập khóa được hiện ra."""
+    lock = out / "holdout.lock"
+    dev = json.loads((out / "dev.json").read_text(encoding="utf-8"))
     if lock.exists():
         sys.exit("Tập khóa đã được chấm. Không chấm lại: xác nhận tiếp theo phải là dữ liệu mới.")
-    lock.write_text(json.dumps({"used_at": store.stamp(), "stages": dev["stages"], "dev_sha256": hashlib.sha256((OUT / "dev.json").read_bytes()).hexdigest()}), encoding="utf-8")
+    lock.write_text(json.dumps({"used_at": store.stamp(), "stages": dev["stages"], "dev_sha256": hashlib.sha256((out / "dev.json").read_bytes()).hexdigest()}), encoding="utf-8")
+    try:
+        result = score_holdout(con, dev)
+        write_json("holdout.json", result, out)
+        con.commit()
+    except BaseException as e:
+        con.rollback()
+        with (out / "holdout_attempts.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"at": store.stamp(), "error": f"{type(e).__name__}: {e}"}, ensure_ascii=False) + "\n")
+        lock.unlink()
+        raise
+    print(json.dumps({p: {k: (v if k == "_sample" else [v["holdout"]["score"].get("direction", {}).get("accuracy_ci"), v["holdout"]["score"]["brier"], v.get("gap_vs_v4")])
+                          for k, v in r.items()} for p, r in result["protocols"].items()}, ensure_ascii=False, indent=1))
+
+
+def score_holdout(con, dev):
     t0, result = time.time(), {"stages": dev["stages"], "protocols": {}}
     for protocol in NOMINAL:
         panel, weeks, truths, *_ = context(con, protocol, "test")
@@ -280,11 +317,9 @@ def cmd_holdout(con):
                                     [(r["model"], r["symbol"], wk["P"], *o) for o in agents.opinions(view, wk["P"], r["symbol"], wk["ranks"], weights, r["p"], chk)])
         for name, parts in dev["stages"].items():
             done[name] = run(parts, weeks, truths, protocol, name, emit)[0]
-        con.commit()                                   # mọi dự báo đã khóa trước khi kết quả được ghi
-        now = store.stamp()
+        now = store.stamp()                            # mọi dự báo đã được khóa trước dòng này
         con.executemany("INSERT INTO replay_outcome VALUES (?,?,?,?,?,?,?)",
                         [(protocol, s, wk["P"], *v[:3], now) for wk, t in zip(weeks, truths) if wk["part"] != "train" for s, v in t.items()])
-        con.commit()
         res = {}
         for name, rows in done.items():
             test = pick(rows, "test")
@@ -296,15 +331,13 @@ def cmd_holdout(con):
         res["_sample"] = {"from": t[0]["date"], "to": t[-1]["due"], "weeks": len({r["date"] for r in t}), "n": len(t), "sessions_in_window": dict(Counter(w["n"] for w in weeks if w["part"] == "test"))}
         result["protocols"][protocol] = res
     result["seconds"] = round(time.time() - t0, 1)
-    write_json("holdout.json", result)
-    print(json.dumps({p: {k: (v if k == "_sample" else [v["holdout"]["score"].get("direction", {}).get("accuracy_ci"), v["holdout"]["score"]["brier"], v.get("gap_vs_v4")])
-                          for k, v in r.items()} for p, r in result["protocols"].items()}, ensure_ascii=False, indent=1))
+    return result
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["load", "dev", "holdout"])
+    ap.add_argument("cmd", choices=["load", "dev", "rehearse", "holdout"])
     a = ap.parse_args()
     con = store.open_db()
     if a.cmd == "load":
@@ -312,7 +345,7 @@ def main():
         write_json("data_quality.json", {"loaded_at": store.stamp(), "sources": store.SRC, "series": rep})
         print(json.dumps(rep, ensure_ascii=False))
     else:
-        {"dev": cmd_dev, "holdout": cmd_holdout}[a.cmd](con)
+        {"dev": cmd_dev, "rehearse": cmd_rehearse, "holdout": cmd_holdout}[a.cmd](con)
 
 
 if __name__ == "__main__":

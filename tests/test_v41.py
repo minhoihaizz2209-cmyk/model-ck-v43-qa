@@ -1,4 +1,6 @@
 """Test V4.1 trên dữ liệu giả, không đụng data/research.db."""
+import contextlib
+import io
 import random
 import sqlite3
 import sys
@@ -155,6 +157,34 @@ class Calibration(unittest.TestCase):
             ex.calibrate.fit = real
         self.assertGreater(len(seen), 300)
         self.assertTrue(all(r["p"] == base[r["symbol"], r["date"]] for r in seen))
+
+
+class HoldoutOnce(unittest.TestCase):
+    def test_crash_rolls_back_and_success_locks(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            con, p = store.open_db(d / "r.db", "TEST"), panel(400, 10)
+            for s, (ds, c, hi, lo, v) in p.px.items():
+                con.executemany("INSERT INTO prices VALUES (?,?,?,'t','t')", [(s, a, b) for a, b in zip(ds, c)])
+                con.executemany("INSERT INTO bars VALUES (?,?,?,?,?)", [(s, *x) for x in zip(ds, hi, lo, v)])
+            for s, (ds, c) in p.market.items():
+                con.executemany("INSERT INTO market VALUES (?,?,?,'t')", [(s, a, b) for a, b in zip(ds, c)])
+            con.commit()
+            ex.write_json("dev.json", {"trials": [1] * 9, "stages": {"v4_baseline": [], "v41_agents": ["ens"], "v41_learn": ["ens", "cal"]}}, d)
+            count = lambda: con.execute("SELECT count(*) FROM replay_forecast").fetchone()[0]
+            real, ex.causes = ex.causes, lambda rows: 1 / 0
+            try:
+                with self.assertRaises(ZeroDivisionError):
+                    ex.cmd_holdout(con, d)
+            finally:
+                ex.causes = real
+            self.assertEqual((count(), (d / "holdout.lock").exists(), (d / "holdout.json").exists()), (0, False, False))
+            with contextlib.redirect_stdout(io.StringIO()):
+                ex.cmd_holdout(con, d)
+            self.assertGreater(count(), 500)
+            with self.assertRaises(SystemExit):
+                ex.cmd_holdout(con, d)
+            con.close()
 
 
 class Golden(unittest.TestCase):
