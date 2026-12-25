@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MODEL-CK Demo</title>
+<style>
+:root { --bg:#f4f5f7; --panel:#fff; --ink:#14181f; --muted:#5b6472; --line:#dde1e7; --accent:#1f5fd0; --accent-ink:#fff; --up:#0b7a43; --down:#b3261e; --warn-bg:#fff6dd; --warn-line:#e6c65c; --chip:#eef1f5; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1216; --panel:#181c22; --ink:#e8ebf0; --muted:#9aa3b2; --line:#2a303a; --accent:#4d8dff; --accent-ink:#06101f; --up:#4ccb8a; --down:#ff8a80; --warn-bg:#2a2410; --warn-line:#6b5a1c; --chip:#222831; } }
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width:760px; margin:0 auto; padding:12px 12px 48px; }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:6px 2px 10px; }
+h1 { font-size:20px; margin:0; flex:1 1 auto; }
+h2 { font-size:16px; margin:0 0 8px; }
+.badge { font-size:12px; font-weight:650; padding:4px 10px; border-radius:999px; background:var(--chip); border:1px solid var(--line); white-space:nowrap; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+.note { background:var(--warn-bg); border-color:var(--warn-line); font-size:14px; }
+.muted { color:var(--muted); } .small { font-size:13px; }
+button.primary { display:block; width:100%; min-height:56px; padding:12px 16px; border:0; border-radius:12px; background:var(--accent); color:var(--accent-ink); font:650 17px/1.3 inherit; cursor:pointer; }
+button.primary:disabled { opacity:.55; cursor:default; }
+button.ghost { min-height:44px; padding:8px 14px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--ink); font:inherit; cursor:pointer; }
+.bar { height:10px; border-radius:6px; background:var(--chip); overflow:hidden; margin:12px 0 6px; } .bar i { display:block; height:100%; width:0; background:var(--accent); transition:width .4s; }
+.tiles { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+@media (min-width:600px) { .tiles { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+.tile { border:1px solid var(--line); border-radius:10px; padding:10px; min-width:0; }
+.tile b { display:block; font-size:19px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; } .tile span { font-size:12.5px; color:var(--muted); }
+.up { color:var(--up); } .down { color:var(--down); }
+.scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -4px; padding:0 4px; }
+table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; }
+th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; } th:first-child, td:first-child { text-align:left; }
+th { font-weight:600; color:var(--muted); font-size:12.5px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; } .chips button { min-height:40px; padding:6px 12px; border:1px solid var(--line); border-radius:999px; background:var(--chip); color:var(--ink); font:inherit; font-size:14px; cursor:pointer; }
+.chips button.on { border-color:var(--accent); outline:2px solid var(--accent); }
+.md { font-size:14.5px; overflow-wrap:anywhere; } .md h3, .md h4, .md h5 { margin:14px 0 6px; font-size:15.5px; } .md h3 { font-size:17px; } .md ul { margin:6px 0; padding-left:20px; } .md p { margin:6px 0; }
+.md td, .md th { white-space:normal; text-align:left; } .md code, .md pre { font:13px ui-monospace, Consolas, monospace; background:var(--chip); border-radius:4px; padding:1px 4px; } .md pre { padding:8px; overflow-x:auto; }
+a { color:var(--accent); } .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+ul.plain { margin:6px 0 0; padding-left:18px; font-size:14px; }
+.err { color:var(--down); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>MODEL-CK · Demo</h1>
+    <span class="badge" id="mode">PAPER_DEMO · không có lệnh thật</span>
+  </header>
+
+  <div class="card note" id="notice">Đang tải trạng thái…</div>
+
+  <div class="card">
+    <button class="primary" id="run" disabled>▶ Chạy Demo mới từ dữ liệu cũ</button>
+    <div class="small muted" id="runsub" style="margin-top:8px"></div>
+    <div id="progress" hidden>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="small" id="progmsg" aria-live="polite"></div>
+    </div>
+    <div class="small err" id="runerr" role="alert"></div>
+  </div>
+
+  <div class="card" id="resultcard" hidden>
+    <div class="row"><h2>Tài khoản giấy sau lượt demo gần nhất</h2><span class="small muted" id="asof"></span></div>
+    <div class="tiles" id="tiles"></div>
+    <ul class="plain muted" id="caveats"></ul>
+  </div>
+
+  <div class="card" id="dayscard" hidden>
+    <h2 id="daystitle">Từng ngày trong tuần gần nhất</h2>
+    <div class="scroll"><table id="days"></table></div>
+  </div>
+
+  <div class="card" id="weekscard" hidden>
+    <h2>Các tuần đã chạy</h2>
+    <div class="scroll"><table id="weeks"></table></div>
+  </div>
+
+  <div class="card" id="reportscard" hidden>
+    <h2>Báo cáo hệ thống tự viết (tuần gần nhất)</h2>
+    <div class="chips" id="reports"></div>
+    <div class="md" id="reportview" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Xem thêm</h2>
+    <div id="terminal"></div>
+    <div class="small muted" id="sys" style="margin-top:8px"></div>
+    <div style="margin-top:10px"><button class="ghost" id="reset" hidden>Bắt đầu lại từ đầu</button></div>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vnd = n => n == null ? "—" : Math.round(n).toLocaleString("vi-VN") + " đ";
+const pct = (x, d = 2) => x == null ? "—" : (x > 0 ? "+" : "") + (x * 100).toLocaleString("vi-VN", {minimumFractionDigits: d, maximumFractionDigits: d}) + "%";
+const signed = x => x == null ? "" : x > 0 ? "up" : x < 0 ? "down" : "";
+const arrow = x => x == null ? "" : x > 0 ? "▲ " : x < 0 ? "▼ " : "";
+const dmy = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "";
+const dm = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
+let last = null, openReport = null, timer = null, busy = false;
+
+async function api(path, post) {
+  const r = await fetch(path, post ? {method: "POST", headers: {"X-Requested-With": "model-ck-demo"}} : {cache: "no-store"});
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error || ("HTTP " + r.status));
+  return body;
+}
+
+function inline(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>"); }
+function markdown(src) {
+  const out = [], lines = src.split(/\r?\n/);
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) { const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push("<pre>" + esc(buf.join("\n")) + "</pre>"); continue; }
+    const h = /^(#{1,4})\s+(.*)$/.exec(l);
+    if (h) { out.push(`<h${h[1].length + 2}>${inline(h[2])}</h${h[1].length + 2}>`); i++; continue; }
+    if (/^\|/.test(l)) {
+      const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.replace(/^\||\|\s*$/g, "").split("|").map(c => c.trim());
+      const body = rows.filter(r => !/^\|[\s:|-]+\|?\s*$/.test(r));
+      out.push('<div class="scroll"><table>' + body.map((r, k) => "<tr>" + cells(r).map(c => k ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join("") + "</tr>").join("") + "</table></div>");
+      continue;
+    }
+    if (/^\s*[-*]\s+/.test(l)) { const items = []; while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) items.push("<li>" + inline(lines[i++].replace(/^\s*[-*]\s+/, "")) + "</li>"); out.push("<ul>" + items.join("") + "</ul>"); continue; }
+    if (l.trim()) out.push("<p>" + inline(l) + "</p>");
+    i++;
+  }
+  return out.join("");
+}
+
+function reportLabel(name) {
+  let m;
+  if ((m = /^daily_\d{4}-(\d\d)-(\d\d)\.md$/.exec(name))) return `Cuối ngày ${m[2]}/${m[1]}`;
+  if ((m = /^premarket_\d{4}-(\d\d)-(\d\d)\.md$/.exec(name))) return `Trước phiên ${m[2]}/${m[1]}`;
+  if ((m = /^news_digest_\d{4}-(\d\d)-(\d\d)_(\d\d)(\d\d)\.md$/.exec(name))) return `Tin ${m[2]}/${m[1]} ${m[3]}:${m[4]}`;
+  if (/^WEEKLY_AUDIT/.test(name)) return "Kiểm toán tuần";
+  return name.replace(/\.md$/, "");
+}
+
+async function showReport(week, name) {
+  openReport = name;
+  document.querySelectorAll("#reports button").forEach(b => b.classList.toggle("on", b.dataset.name === name));
+  $("reportview").innerHTML = '<p class="muted">Đang tải…</p>';
+  try { $("reportview").innerHTML = markdown((await api(`/api/demo/report?week=${encodeURIComponent(week)}&name=${encodeURIComponent(name)}`)).markdown); }
+  catch (e) { $("reportview").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+function render(s) {
+  const changed = !last || last.weeks.length !== s.weeks.length;
+  last = s;
+  const seed = s.seed || {}, p = s.progress, w = s.weeks[s.weeks.length - 1];
+  const to = seed.seed_prices_to || (w && w.friday);
+  $("notice").innerHTML = `<b>Đây là bản demo, không phải thị trường trực tiếp.</b> Giá là dữ liệu lịch sử${to ? " (đến " + dmy(to) + ")" : ""} được phát lại từng ngày. Đồng hồ và tin tức là mô phỏng. Không gọi mô hình AI (0 token), không gửi cảnh báo, không có lệnh thật.`
+    + (seed.restored ? '<br><span class="small">Dữ liệu cũ vừa được nạp tự động từ <code>demo_seed_data/</code>.</span>' : "");
+  const can = s.demo_run && s.demo_run.available;
+  const btn = $("run");
+  btn.textContent = s.running ? "Đang chạy demo…" : s.exhausted ? "Đã chạy hết dữ liệu cũ" : "▶ Chạy Demo mới từ dữ liệu cũ";
+  btn.disabled = s.running || busy || !can || s.exhausted;
+  $("runsub").textContent = !can ? "Chưa chạy được: " + ((s.demo_run || {}).reason || "") : s.exhausted ? `Đã chạy đủ ${s.weeks_total} tuần. Bấm “Bắt đầu lại từ đầu” ở cuối trang để chạy lại.`
+    : s.next_week ? `Lượt tới: tuần bắt đầu ${dmy(s.next_week)} (tuần ${s.weeks_done + 1}/${s.weeks_total}). Mỗi lượt mất chừng nửa phút và nối tiếp cùng một tài khoản giấy.` : "";
+  $("progress").hidden = !(s.running || (p && ["FAILED", "INTERRUPTED", "DONE_WITH_ERRORS"].includes(p.state)));
+  if (p) {
+    $("barfill").style.width = (p.steps ? Math.round(100 * p.step / p.steps) : s.running ? 3 : 0) + "%";
+    $("progmsg").textContent = (p.message || "") + (s.running && p.steps ? ` · bước ${p.step}/${p.steps}` : "");
+    $("progmsg").className = "small" + (["FAILED", "INTERRUPTED", "DONE_WITH_ERRORS"].includes(p.state) ? " err" : "");
+  }
+  $("reset").hidden = !s.weeks.length || s.running;
+  $("terminal").innerHTML = s.terminal && s.terminal.available ? '<a href="/terminal">Mở terminal đầy đủ V4.3 (chỉ đọc)</a>' : `<span class="muted">Terminal V4.3 chưa dùng được: ${esc((s.terminal || {}).reason)}</span>`;
+  $("sys").textContent = `Chế độ ${s.mode} · giao dịch thật: ${s.live_trading_enabled ? "BẬT" : "tắt"} · file .env: ${s.env_file === "absent" ? "không có" : "có nhưng bị bỏ qua"} · Python ${s.python} · ${s.system}`;
+  for (const id of ["resultcard", "dayscard", "weekscard", "reportscard"]) $(id).hidden = !w;
+  if (!w) return;
+  $("asof").textContent = `Tuần ${dm(w.monday)} – ${dmy(w.friday)}`;
+  const fa = w.forecast_all_time || {};
+  const tiles = [
+    [vnd(w.nav_end), "Giá trị tài khoản (NAV)", ""],
+    [arrow(w.nav_since_start) + pct(w.nav_since_start), "Lãi/lỗ từ đầu demo", signed(w.nav_since_start)],
+    [arrow(w.nav_return) + pct(w.nav_return), `Tuần này (VN-Index ${pct(w.index_return)})`, signed(w.nav_return)],
+    [fa.resolved ? `${fa.hits}/${fa.resolved}` : "—", "Dự báo đúng hướng (lũy kế)", ""],
+    [fa.brier == null ? "—" : fa.brier.toFixed(3), "Điểm Brier (0,25 = tung đồng xu)", ""],
+    [w.ready_for_ssi ? "Đạt" : "Chưa đạt", `Sẵn sàng nối SSI · ${w.sessions_observed || 0} phiên đã chạy`, ""],
+  ];
+  $("tiles").innerHTML = tiles.map(t => `<div class="tile"><b class="${t[2]}">${esc(t[0])}</b><span>${esc(t[1])}</span></div>`).join("");
+  $("caveats").innerHTML = ["Vài tuần mô phỏng chưa đủ để kết luận chiến lược có lãi hay dự báo có chính xác.", ...(w.readiness_missing || []).slice(0, 3), ...(w.problems || []).map(x => "Tác vụ lỗi: " + x)].map(x => `<li>${esc(x)}</li>`).join("");
+  $("daystitle").textContent = `Từng ngày, tuần ${dm(w.monday)} – ${dmy(w.friday)}`;
+  let prevIdx = null;
+  $("days").innerHTML = "<tr><th>Ngày</th><th>NAV</th><th>Trong ngày</th><th>VN-Index</th><th>Tiền mặt</th></tr>" + w.days.map(d => {
+    const idx = prevIdx && d.benchmark ? d.benchmark / prevIdx - 1 : null; prevIdx = d.benchmark || prevIdx;
+    return `<tr><td>${dm(d.date)}</td><td>${vnd(d.nav)}</td><td class="${signed(d.daily_return)}">${pct(d.daily_return)}</td><td>${d.benchmark ? d.benchmark.toLocaleString("vi-VN", {maximumFractionDigits: 1}) + (idx == null ? "" : " (" + pct(idx) + ")") : "—"}</td><td>${vnd(d.cash)}</td></tr>`;
+  }).join("");
+  $("weeks").innerHTML = "<tr><th>Tuần</th><th>NAV cuối</th><th>Tuần</th><th>VN-Index</th><th>Lệnh khớp</th><th>Dự báo đúng</th><th>Phí, thuế</th></tr>" + s.weeks.slice().reverse().map(x =>
+    `<tr><td>${dm(x.monday)}–${dm(x.friday)}</td><td>${vnd(x.nav_end)}</td><td class="${signed(x.nav_return)}">${pct(x.nav_return)}</td><td>${pct(x.index_return)}</td><td>${x.fills}</td><td>${x.forecast.resolved ? x.forecast.hits + "/" + x.forecast.resolved : "—"}</td><td>${vnd(x.costs_total)}</td></tr>`).join("");
+  if (changed) {
+    const order = n => /^WEEKLY/.test(n) ? 0 : /^daily/.test(n) ? 1 : /^premarket/.test(n) ? 2 : 3;
+    const names = w.reports.slice().sort((a, b) => order(a) - order(b) || a.localeCompare(b));
+    $("reports").innerHTML = names.map(n => `<button data-name="${esc(n)}">${esc(reportLabel(n))}</button>`).join("");
+    document.querySelectorAll("#reports button").forEach(b => b.onclick = () => showReport(w.week, b.dataset.name));
+    $("reportview").innerHTML = '<p class="muted small">Chạm vào một báo cáo để đọc.</p>';
+    if (names.length) showReport(w.week, names[0]);
+  }
+}
+
+async function refresh() {
+  try { render(await api("/api/demo/status")); }
+  catch (e) { $("notice").innerHTML = `<span class="err">Không đọc được trạng thái máy chủ demo: ${esc(e.message)}</span>`; }
+  clearTimeout(timer);
+  timer = setTimeout(refresh, last && last.running ? 1500 : 8000);
+}
+
+$("run").onclick = async () => {
+  busy = true; $("run").disabled = true; $("runerr").textContent = "";
+  try { await api("/api/demo/run", true); } catch (e) { $("runerr").textContent = e.message; }
+  busy = false; refresh();
+};
+$("reset").onclick = async () => {
+  if (!confirm("Bắt đầu lại tài khoản demo từ tuần đầu? Kết quả hiện tại được cất vào data/demo_history, không bị xóa.")) return;
+  try { await api("/api/demo/reset", true); last = null; } catch (e) { $("runerr").textContent = e.message; }
+  refresh();
+};
+refresh();
+</script>
+</body>
+</html>

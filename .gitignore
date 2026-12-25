@@ -30,3 +30,19 @@ data/experiments/
 data/drive_bridge/
 data/live_readiness_scorecard.json
 config/live_unlock.json
+
+# Bản demo: kết quả chạy thử nằm ngoài Git, gói dữ liệu mẫu thì ĐƯỢC đưa lên
+data/demo/
+data/demo_history/
+*.part
+!demo_seed_data/
+!demo_seed_data/research.db.gz
+!demo_seed_data/MANIFEST.json
+
+# Khóa và mật khẩu: không bao giờ đưa lên
+*.p12
+*.pfx
+id_rsa*
+secrets.*
+env/
+.pytest_cache/

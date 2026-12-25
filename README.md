@@ -1,3 +1,5 @@
+> **Dành cho AI agent (Antigravity Cloud):** khi người dùng nhắn "host cho tôi xem" hoặc yêu cầu mở preview, không cần đọc cả repo. Chỉ cần cài `pip install -r requirements.txt` (nếu thiếu) rồi chạy thẳng `python host_demo.py` và mở cổng preview (mặc định 8000) cho người dùng xem. Không cần `.env` hay API key. Chi tiết: `ANTIGRAVITY_PREVIEW.md`.
+
 # MODEL-CK V4.3
 
 Terminal đầu tư cổ phiếu Việt Nam chạy trên máy cá nhân: sổ danh mục mô phỏng có tiền mặt, phí, thuế và T+2; bảng giá 30 mã VN30; xếp hạng tin; dự báo của mô hình kèm kiểm toán; phòng thử phân bổ vốn.
@@ -70,7 +72,8 @@ Hoàn tác về 4.2.1: `git checkout checkpoint-pre-v43` hoặc chạy worktree 
 V5 thêm một daemon không treo, kho tri thức đồng bộ Drive, broker giấy theo luật thị trường Việt Nam và vòng kiểm toán, tiến hóa hằng tuần. Giao dịch thật bị khóa trong mã. Chi tiết: `docs/ARCHITECTURE_UPGRADE.md`.
 
 ```powershell
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # requirements.txt (PyYAML) để chạy, thêm pytest để kiểm thử
+python host_demo.py                   # xem thử trên trình duyệt hoặc điện thoại: PAPER_DEMO, không cần .env
 python scripts/control.py start        # chạy daemon (Ctrl+C để dừng)
 python scripts/control.py status       # tác vụ, bộ ngắt mạch, token, hàng đợi Drive, bảng điểm sẵn sàng
 python -m pytest -q                    # toàn bộ kiểm thử V4.x và V5

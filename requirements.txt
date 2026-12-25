@@ -1,6 +1,2 @@
-# model-ck V4.2 không dùng thư viện ngoài: chỉ cần Python 3.13 trở lên (thư viện chuẩn).
-# Tùy chọn, không cài bằng pip: Google Chrome hoặc Microsoft Edge cho scripts/ui_check.py.
-
-# V5 (orchestrator, knowledge, paper trading): cấu hình YAML và chạy kiểm thử
+# Chạy hệ thống và bản demo (python host_demo.py): chỉ cần một thư viện ngoài, phần còn lại là thư viện chuẩn của Python.
 PyYAML>=6.0
-pytest>=8.0
