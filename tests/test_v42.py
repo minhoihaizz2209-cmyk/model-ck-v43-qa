@@ -1,0 +1,232 @@
+"""Test V4.2: schema agent, điều phối, không nhìn trước, nạp dữ liệu có ngày công bố, backtest, máy chủ."""
+import json
+import re
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from tests.test_v41 import days, panel  # noqa: E402
+from v4 import app, core  # noqa: E402
+from v42 import agents as ag, backtest, db, ingest, orchestrator, server  # noqa: E402
+
+DAYS = days(420)
+NOW = core.dt.datetime(2026, 1, 5, 16, 0)
+
+
+def fill(con, p, upto=None):
+    for s, (ds, c, hi, lo, v) in p.px.items():
+        n = len(ds) if upto is None else upto
+        con.executemany("INSERT INTO prices VALUES (?,?,?,?,?)", [(s, ds[i], c[i], "test", "t") for i in range(n)])
+        con.executemany("INSERT INTO bars VALUES (?,?,?,?,?)", [(s, ds[i], hi[i], lo[i], v[i]) for i in range(n)])
+    for name, (ds, c) in p.market.items():
+        con.executemany("INSERT INTO market VALUES (?,?,?,?)", [(name, d, x, "test") for d, x in list(zip(ds, c))[:upto]])
+    con.commit()
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.cons = []
+
+    def tearDown(self):
+        for c in self.cons:
+            c.close()
+        self.tmp.cleanup()
+
+    def db(self, name="a.db", upto=None):
+        con = db.open_db(self.dir / name, "TEST")
+        fill(con, panel(), upto)
+        self.cons.append(con)
+        return con
+
+    def payloads(self, con, run_id):
+        return {(r["agent"], r["symbol"]): r["payload"] for r in con.execute("SELECT * FROM agent_outputs WHERE run_id=?", (run_id,))}
+
+
+class Schema(unittest.TestCase):
+    def test_validate(self):
+        good = ag.out("quant", "T00", "2022-01-03", "BOI_CANH", "x", score=.2, facts=[ag.fact("a", "nguồn", "2022-01-03T10:00")])
+        self.assertEqual(ag.validate(good, "2022-01-03"), [])
+        for change in ({"status": "TOT"}, {"asof": "2022-01-04"}, {"score": .9}, {"confidence": float("nan")}, {"facts": [ag.fact("a", "", "2022-01-03")]},
+                       {"facts": [ag.fact("tin ngày mai", "nguồn", "2022-01-04")]}, {"metrics": {"x": float("inf")}}, {"flags": None}):
+            self.assertTrue(ag.validate(good | change, "2022-01-03"), change)
+
+
+class Pipeline(Base):
+    def test_run_seals_once_and_reports_missing_data(self):
+        con = self.db()
+        core.import_positions(con, [{"book": "SIM", "lot_id": "a", "symbol": "T00", "quantity": 100, "buy_price": 100, "buy_date": DAYS[380]}], NOW)
+        r = orchestrator.run(con)
+        self.assertEqual((r["status"], r["asof"], r["symbols"], r["sealed"], r["failed"]), ("DAT", DAYS[-1], 12, 36, []))
+        self.assertEqual(con.execute("SELECT count(*) FROM agent_runs WHERE run_id=?", (r["run_id"],)).fetchone()[0], 8)
+        out = {k: json.loads(v) for k, v in self.payloads(con, r["run_id"]).items()}
+        self.assertEqual({out[a, "T00"]["status"] for a in ("fundamental", "news")}, {"THIEU_DU_LIEU"})
+        close = con.execute("SELECT close FROM prices WHERE symbol='T00' AND date=?", (DAYS[-1],)).fetchone()[0]
+        p = out["portfolio", "*"]["metrics"]
+        self.assertAlmostEqual(p["pnl_pct"], close / 100 - 1, places=4)
+        self.assertIsNone(p["weights_proposed"])                       # cổng chiến lược chưa đạt thì không đề xuất tỷ trọng
+        self.assertLessEqual(out["model", "T00"]["metrics"]["h5"]["shown_confidence"], ag.CONF_CAP)
+        self.assertEqual(orchestrator.run(con)["sealed"], 0)           # chạy lại không ghi đè dự báo đã khóa
+        with self.assertRaises(Exception):
+            con.execute("UPDATE replay_forecast SET p_up=0.9")
+
+    def test_no_lookahead(self):
+        """Chạy tại ngày D trên CSDL đầy đủ phải cho đúng output như trên CSDL chỉ có dữ liệu đến D."""
+        full, cut = self.db("full.db"), self.db("cut.db", upto=300)
+        a, b = orchestrator.run(full, DAYS[299]), orchestrator.run(cut)
+        self.assertEqual(b["asof"], DAYS[299])
+        pa, pb = self.payloads(full, a["run_id"]), self.payloads(cut, b["run_id"])
+        self.assertEqual(len(pa), 12 * 5 + 3)
+        self.assertEqual(pa, pb)
+
+    def test_failing_agent_is_isolated_and_blocks_sealing(self):
+        class Boom(ag.Agent):
+            name = "quant"
+
+            def run(self, ctx):
+                raise RuntimeError("hỏng có chủ ý")
+
+        con = self.db()
+        r = orchestrator.run(con, pipeline=[Boom()] + [c() for c in ag.PIPELINE[1:]])
+        self.assertEqual((r["status"], r["failed"], r["sealed"]), ("LOI", ["quant"], 0))
+        rows = {x["agent"]: x for x in con.execute("SELECT * FROM agent_runs")}
+        self.assertEqual(len(rows), 8)
+        self.assertIn("hỏng có chủ ý", rows["quant"]["error"])
+        self.assertEqual(rows["validation"]["status"], "BAC_BO")
+        self.assertEqual(con.execute("SELECT count(*) FROM replay_forecast").fetchone()[0], 0)
+
+    def test_validation_rejects_overconfident_model(self):
+        class Loud(ag.Model):
+            def run(self, ctx):
+                for o in super().run(ctx):
+                    o["metrics"]["h5"]["shown_confidence"] = .9
+                    yield o
+
+        con = self.db()
+        r = orchestrator.run(con, pipeline=[c() if c is not ag.Model else Loud() for c in ag.PIPELINE])
+        self.assertEqual((r["status"], r["sealed"]), ("BAC_BO", 0))
+
+    def test_bad_schema_is_an_agent_failure(self):
+        class Tomorrow(ag.Macro):
+            def run(self, ctx):
+                for o in super().run(ctx):
+                    yield o | {"facts": [ag.fact("số liệu ngày mai", "x", "2999-01-01")]}
+
+        r = orchestrator.run(self.db(), pipeline=[c() if c is not ag.Macro else Tomorrow() for c in ag.PIPELINE])
+        self.assertEqual((r["status"], r["failed"]), ("LOI", ["macro"]))
+
+
+class Ingest(Base):
+    def test_published_time_gates_visibility(self):
+        con, d = self.db(), DAYS[400]
+        news = lambda t, title: {"symbol": "T00", "published_at": t, "title": title, "source": "nguồn thử", "source_rank": "chính thức"}
+        r = ingest.load(con, "news", [news(f"{d}T10:00", "trước giờ đóng cửa"), news(f"{d}T16:00", "sau giờ đóng cửa"), news(d, "chỉ có ngày"), news("2999-01-01", "tương lai"),
+                                      {"symbol": "T00", "published_at": d, "title": "", "source": "x"}], NOW)
+        self.assertEqual((r["added"], len(r["errors"])), (3, 2))
+        f = lambda pub, v: {"symbol": "T00", "period": "2022Q1", "metric": "EPS", "value": v, "published_at": pub, "source": "BCTC thử"}
+        self.assertEqual(ingest.load(con, "fundamentals", [f(f"{d}T09:00", 2000), f(f"{d}T09:00", 9999), f(f"{DAYS[401]}T09:00", 3000)], NOW)["added"], 2)
+        self.assertEqual(con.execute("SELECT value FROM fundamentals WHERE published_at LIKE ?", (d + "%",)).fetchone()[0], 2000)      # dòng trùng không ghi đè
+
+        def at(day):
+            run = orchestrator.run(con, day)
+            out = {k: json.loads(v) for k, v in self.payloads(con, run["run_id"]).items()}
+            return out["news", "T00"], out["fundamental", "T00"], run
+
+        n0, f0, _ = at(DAYS[399])
+        self.assertEqual((n0["status"], f0["status"]), ("THIEU_DU_LIEU", "THIEU_DU_LIEU"))
+        n1, f1, run = at(d)
+        self.assertEqual((run["status"], n1["metrics"]["count_7d"], f1["metrics"]["eps"]), ("DAT", 1, 2000))
+        self.assertEqual([x["text"] for x in n1["facts"]], ["trước giờ đóng cửa"])
+        n2, f2, _ = at(DAYS[401])
+        self.assertEqual((n2["metrics"]["count_7d"], f2["metrics"]["eps"]), (3, 3000))
+        self.assertEqual(con.execute("SELECT count(*) FROM agent_outputs WHERE agent='fundamental' AND symbol='T01' AND status<>'THIEU_DU_LIEU'").fetchone()[0], 0)
+
+
+class Backtest(Base):
+    def test_replay_uses_only_the_past(self):
+        ds, c, hi, lo, _ = panel().px["T00"]
+        full = {(h, d): f for _, h, d, _, f, *_ in backtest.replay_symbol("T00", ds, c, hi, lo)}
+        short = {(h, d): f for _, h, d, _, f, *_ in backtest.replay_symbol("T00", ds[:300], c[:300], hi[:300], lo[:300])}
+        self.assertGreater(len(short), 400)
+        self.assertTrue(all(full[k] == f for k, f in short.items()))
+        self.assertEqual(max(d for _, d in short), ds[298])            # T+1 cần ít nhất một phiên sau để chấm
+
+    def test_run_on_random_walk(self):
+        con, dev = self.db(), self.dir / "dev.json"
+        dev.write_text(json.dumps({"holdout_from": DAYS[330]}), encoding="utf-8")
+        res = backtest.run(con, out=self.dir, dev=dev)
+        self.assertEqual(res["calculation_mismatches"], 0)
+        self.assertEqual(sorted(res["horizons"]), ["1", "10", "5"])
+        for h, v in res["horizons"].items():
+            self.assertNotEqual(v["test"]["score"]["verdict"], "HON_MOC", h)        # bước ngẫu nhiên thì không được kết luận hơn mốc
+            self.assertNotEqual(v["test"]["score"]["direction"]["target"]["verdict"], "DAT_MUC_TIEU", h)
+        self.assertLess(res["partitions"]["train"]["to"], res["partitions"]["val"]["from"])
+        self.assertLess(res["partitions"]["val"]["to"], res["partitions"]["test"]["from"])
+        self.assertEqual(res["partitions"]["test"]["from"], DAYS[330])
+        bad = con.execute("""SELECT count(*) FROM replay_outcome o JOIN replay_forecast f USING (protocol, symbol, asof) JOIN prices p ON p.symbol=f.symbol AND p.date=f.due
+                             WHERE abs(p.close - o.realized) > 1e-9 OR f.sealed_at > o.revealed_at""").fetchone()[0]
+        self.assertEqual(bad, 0)
+        self.assertEqual(con.execute("SELECT count(*) FROM replay_outcome").fetchone()[0], con.execute("SELECT count(*) FROM replay_forecast").fetchone()[0])
+        self.assertGreater(res["weekly_strategy"]["costs_per_week_pct"], 0)
+        self.assertNotEqual(res["weekly_strategy"]["strategy"]["verdict"], "DAT")
+        n = backtest.feedback(con, res)
+        self.assertGreater(n, 0)
+        self.assertEqual(backtest.feedback(con, res), 0)               # chạy lại không tạo phiên bản trí nhớ mới
+        self.assertEqual(con.execute("SELECT count(*) FROM memory WHERE status='DA_KIEM_CHUNG' AND (n < 30 OR clusters < 8)").fetchone()[0], 0)
+        with self.assertRaises(SystemExit):
+            backtest.run(con, out=self.dir, dev=dev)                   # đã khóa thì không chạy đè
+        backtest.register(res, self.dir / "registry.json")
+        self.assertEqual(json.loads((self.dir / "registry.json").read_text(encoding="utf-8"))[-1]["version"], ag.Model.version)
+
+
+class Web(Base):
+    def test_api_and_page(self):
+        con = self.db()
+        orchestrator.run(con)
+        s = app.make_server(self.dir / "a.db", 0, server.Handler)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        get = lambda p: urllib.request.urlopen(f"http://127.0.0.1:{s.server_port}{p}", timeout=10)
+        try:
+            h = json.load(get("/health"))
+            self.assertEqual((h["status"], h["realtime"], h["last_run"]["status"]), ("ok", False, "DAT"))
+            o = json.load(get("/api/overview"))
+            self.assertEqual(len(o["rows"]), 12)
+            self.assertEqual(o["rows"][0]["forecast"]["h5"]["calibrated"], False)
+            d = json.load(get("/api/symbol?s=T00"))
+            self.assertEqual((len(d["prices"]), d["prices"][-1][0], len(d["history"])), (250, DAYS[-1], 3))
+            self.assertEqual(set(d["outputs"]), {"quant", "fundamental", "macro", "news", "model", "risk", "portfolio", "validation"})
+            self.assertEqual(json.load(get("/api/history?h=10"))["total"], 12)
+            self.assertEqual(len(json.load(get("/api/agents"))["runs"][0]["agents"]), 8)
+            json.load(get("/api/backtest"))
+            json.load(get("/api/memory"))
+            for bad in ("/api/symbol?s=../x", "/api/history?h=7"):
+                with self.assertRaises(urllib.error.HTTPError) as e:
+                    get(bad)
+                self.assertEqual(e.exception.code, 400)
+                e.exception.close()
+            page = get("/").read().decode()
+            ids = set(re.findall(r'id="([\w-]+)"', page))
+            self.assertFalse(set(re.findall(r"\$\('([\w-]+)'\)", page)) - ids)
+            self.assertIn("KHÔNG CÓ GIÁ THỜI GIAN THỰC", page)
+            opened = []
+            self.assertTrue(server.open_when_ready(s.server_port, opener=lambda u: opened.append(u) or True, tries=4))
+            self.assertEqual(opened, [f"http://127.0.0.1:{s.server_port}/"])
+        finally:
+            s.shutdown()
+            s.server_close()
+
+    def test_browser_not_opened_when_server_is_down(self):
+        opened = []
+        self.assertFalse(server.open_when_ready(9, opener=opened.append, tries=1))
+        self.assertEqual(opened, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

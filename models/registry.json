@@ -1,0 +1,71 @@
+[
+ {
+  "version": "v4_baseline",
+  "date": "2026-12-25",
+  "parent": null,
+  "change": "tần suất lịch sử của từng mã",
+  "metrics_cal7_holdout": {
+   "directional": [
+    0.517,
+    0.479,
+    0.555
+   ],
+   "brier": 0.6449,
+   "n_directional": 2034
+  },
+  "status": "mốc so sánh",
+  "rollback": "git checkout pre-v4"
+ },
+ {
+  "version": "v41_agents",
+  "date": "2026-12-25",
+  "parent": "v4_baseline",
+  "change": "thêm yếu tố theo trọng số IC; không yếu tố nào đạt nên trùng baseline",
+  "metrics_cal7_holdout": {
+   "directional": [
+    0.517,
+    0.479,
+    0.555
+   ],
+   "brier": 0.6449,
+   "n_directional": 2034
+  },
+  "status": "không thăng hạng",
+  "rollback": "không cần"
+ },
+ {
+  "version": "v41_learn",
+  "date": "2026-12-25",
+  "parent": "v41_agents",
+  "change": "hiệu chỉnh độ tự tin",
+  "metrics_cal7_holdout": {
+   "directional": [
+    0.429,
+    0.2,
+    0.6
+   ],
+   "brier": 0.6444,
+   "n_directional": 7
+  },
+  "status": "không thăng hạng",
+  "rollback": "không cần"
+ },
+ {
+  "version": "v42_baseline",
+  "date": "2026-12-25",
+  "parent": "v4_baseline",
+  "change": "cùng công thức baseline, phát hành hằng ngày cho T+1, T+5, T+10; độ tự tin hiển thị chặn ở 60%",
+  "metrics_d5_test": {
+   "directional": [
+    0.527,
+    0.495,
+    0.558
+   ],
+   "brier": 0.644,
+   "brier_base": 0.6461,
+   "verdict": "KHONG_KHAC_MOC"
+  },
+  "status": "đang dùng, chưa chứng minh hơn mốc",
+  "rollback": "git checkout v4.1-final"
+ }
+]

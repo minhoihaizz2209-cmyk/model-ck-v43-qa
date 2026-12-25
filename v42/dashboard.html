@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>model-ck V4.2</title>
+<style>
+:root { --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --muted:#666666; --line:#e7e7e7; --axis:#c2c2c2; --head:#f1f1f1; --series:#257de0; --up:#006c10; --down:#b3261e;
+  --warn-bg:#fff1cf; --warn-ink:#5c3d00; --hist:#1757ac; --sim:#8a4b00; --ai:#5a3fc9; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --page:#0b0b0b; --surface:#191919; --ink:#efefef; --muted:#9c9c9c; --line:#303030; --axis:#474747; --head:#222222; --series:#338ced; --up:#53c556; --down:#eb6263;
+  --warn-bg:#4a3500; --warn-ink:#ffe2a3; --hist:#84b9f3; --sim:#f2a600; --ai:#b3a6f5; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:1280px; margin:0 auto; padding:18px 16px 56px; }
+h1 { font-size:22px; margin:0; } h2 { font-size:17px; margin:28px 0 6px; } h3 { font-size:15px; margin:0 0 4px; }
+p { margin:4px 0 10px; max-width:90ch; } .muted { color:var(--muted); } small { color:var(--muted); }
+#banner { padding:10px 16px; background:var(--warn-bg); color:var(--warn-ink); font-weight:600; text-align:center; }
+.bar { display:flex; gap:10px 16px; align-items:center; flex-wrap:wrap; }
+nav { display:flex; gap:4px; flex-wrap:wrap; margin:16px 0 4px; border-bottom:1px solid var(--axis); }
+nav button { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; padding:8px 12px; }
+nav button[aria-selected=true] { border-bottom-color:var(--series); font-weight:600; }
+button, select { font:inherit; color:inherit; background:var(--surface); border:1px solid var(--axis); border-radius:6px; padding:5px 12px; cursor:pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--series); outline-offset:2px; }
+button.link { border:0; background:none; padding:0; color:var(--series); font-weight:600; text-decoration:underline; }
+.wrap { overflow:auto; border:1px solid var(--line); border-radius:8px; max-height:560px; background:var(--surface); }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th, td { padding:7px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--head); font-weight:600; font-size:13px; position:sticky; top:0; z-index:1; } tr:last-child td { border-bottom:0; }
+.t { text-align:left; } .w { white-space:normal; min-width:240px; } .up { color:var(--up); } .down { color:var(--down); }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin:10px 0; }
+.tile, .card { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+.tile b { display:block; font-size:22px; font-weight:600; } .tile span { font-size:13px; color:var(--muted); }
+.cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:12px; }
+.card dl { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:8px 0; } .card dt { color:var(--muted); } .card dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+.card ul { margin:6px 0 0; padding-left:18px; } .card li { margin:2px 0; }
+.tag { display:inline-block; font-size:12px; font-weight:600; border:1px solid currentColor; border-radius:4px; padding:0 6px; margin-right:6px; white-space:nowrap; }
+.k-hist { color:var(--hist); } .k-sim { color:var(--sim); } .k-ai { color:var(--ai); } .k-none { color:var(--muted); }
+.legend { display:flex; gap:6px 18px; flex-wrap:wrap; font-size:13px; margin:8px 0; }
+.empty { padding:16px; color:var(--muted); }
+#chart { position:relative; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px; }
+#chart svg { display:block; width:100%; height:300px; } #chart text { fill:var(--muted); font-size:12px; }
+#tip { position:absolute; pointer-events:none; background:var(--surface); border:1px solid var(--axis); border-radius:6px; padding:4px 8px; font-size:13px; display:none; white-space:nowrap; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div id="banner" role="status">Đang tải…</div>
+<main>
+  <div class="bar" style="justify-content:space-between"><h1>model-ck V4.2: Financial Intelligence</h1><button id="reload">Tải lại</button></div>
+  <p id="state" class="muted" role="status"></p>
+  <div class="legend" aria-label="Chú giải loại dữ liệu">
+    <span><span class="tag k-hist">LỊCH SỬ</span>giá đóng cửa thật trong quá khứ</span>
+    <span><span class="tag k-sim">MÔ PHỎNG</span>giá mua giả lập, không có lệnh thật</span>
+    <span><span class="tag k-ai">DỰ BÁO AI</span>xác suất do mô hình tính</span>
+    <span><span class="tag k-none">THỜI GIAN THỰC</span>chưa có nguồn, không hiển thị</span>
+  </div>
+  <nav role="tablist" id="tabs"></nav>
+
+  <section id="p-overview">
+    <h2>Tổng quan thị trường <span class="tag k-hist">LỊCH SỬ</span></h2>
+    <p id="macro" class="muted"></p>
+    <div class="tiles" id="tiles"></div>
+    <h2>Watchlist</h2>
+    <div class="bar"><label><input type="checkbox" id="onlysim" checked> Chỉ các mã trong sổ mô phỏng</label>
+      <label>Kỳ hạn dự báo <select id="oh"><option value="h1">T+1</option><option value="h5" selected>T+5</option><option value="h10">T+10</option></select></label></div>
+    <p id="simsum" class="muted"></p>
+    <div class="wrap" id="watch"></div>
+    <p class="muted">Bấm vào mã để xem chi tiết. Giá tính bằng nghìn đồng, đã điều chỉnh. Độ tự tin là xác suất của hướng nghiêng, bị chặn ở 60% vì bản hiệu chỉnh chưa chứng minh tốt hơn.</p>
+  </section>
+
+  <section id="p-symbol" hidden>
+    <div class="bar" style="margin-top:16px"><label>Mã <select id="sym"></select></label><span id="symhead" class="muted"></span></div>
+    <h2>Giá đóng cửa 250 phiên <span class="tag k-hist">LỊCH SỬ</span></h2>
+    <div id="chart"><div id="tip"></div></div>
+    <details><summary>Xem dạng bảng (20 phiên gần nhất)</summary><div class="wrap" id="pxtable"></div></details>
+    <h2>Dự báo của mô hình <span class="tag k-ai">DỰ BÁO AI</span></h2>
+    <p id="modelsum" class="muted"></p>
+    <div class="wrap" id="fc"></div>
+    <h2>Phân tích của từng agent</h2>
+    <div class="cards" id="cards"></div>
+    <h2>Dự báo gần đây của mã này so với thực tế</h2>
+    <div class="wrap" id="symhist"></div>
+  </section>
+
+  <section id="p-history" hidden>
+    <h2>Lịch sử dự báo</h2>
+    <div class="bar"><label>Kỳ hạn <select id="hh"><option value="1">T+1</option><option value="5" selected>T+5</option><option value="10">T+10</option></select></label></div>
+    <p id="histsum" class="muted"></p>
+    <div class="wrap" id="hist"></div>
+  </section>
+
+  <section id="p-backtest" hidden>
+    <h2>Kết quả backtest theo kỳ hạn</h2>
+    <p id="btnote" class="muted"></p>
+    <div class="wrap" id="bt"></div>
+    <p class="muted">"Luôn đoán tăng" là mốc so sánh đơn giản nhất. Mục tiêu 70% chỉ được coi là đạt khi cận dưới của khoảng 99% vượt 70%.</p>
+    <h2>Theo nhóm ngành và trạng thái thị trường</h2>
+    <div class="bar"><label>Kỳ hạn <select id="bh"><option value="1">T+1</option><option value="5" selected>T+5</option><option value="10">T+10</option></select></label>
+      <label>Tập <select id="bp"><option value="test">Ngoài mẫu (test)</option><option value="val">Kiểm định (val)</option><option value="train">Huấn luyện (train)</option></select></label></div>
+    <div class="cards"><div class="wrap" id="bsector"></div><div class="wrap" id="bregime"></div></div>
+    <h2>Chiến lược mô phỏng hằng tuần <span class="tag k-sim">MÔ PHỎNG</span></h2>
+    <p id="strat"></p>
+    <div class="wrap" id="strattable"></div>
+    <h2>Phân loại sai số</h2>
+    <div class="wrap" id="errs"></div>
+    <h2>Các thí nghiệm của V4.1 (tập kiểm định)</h2>
+    <div class="wrap" id="trials"></div>
+  </section>
+
+  <section id="p-agents" hidden>
+    <h2>Chuỗi agent</h2>
+    <div class="wrap" id="pipe"></div>
+    <h2>Các lượt chạy gần đây</h2>
+    <p id="runsum" class="muted"></p>
+    <div class="wrap" id="runs"></div>
+    <h2>Kiểm định của lượt chạy mới nhất</h2>
+    <div class="wrap" id="checks"></div>
+    <div class="wrap" id="conflicts" style="margin-top:10px"></div>
+  </section>
+
+  <section id="p-learn" hidden>
+    <h2>Lịch sử phiên bản mô hình</h2>
+    <div class="wrap" id="registry"></div>
+    <h2>Trí nhớ và vòng phản hồi</h2>
+    <p class="muted">Mục "Đề xuất" là giả thuyết, chưa được áp dụng. Hệ thống không tự sửa mô hình: mọi thay đổi phải qua kiểm định ngoài mẫu và vòng sửa lỗi có test.</p>
+    <div class="wrap" id="memory"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.filter(k => k != null)); return e; };
+const fill = (id, ...kids) => $(id).replaceChildren(...kids.filter(k => k != null));
+const num = (x, d = 0) => x == null ? '–' : Number(x).toLocaleString('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => x == null ? '–' : num(100 * x, d) + '%';
+const spct = (x, d = 1) => x == null ? '–' : (x > 0 ? '+' : '') + pct(x, d);
+const tone = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+const STATUS = { DUOC_DUNG: 'Được dùng', CHUA_CHUNG_MINH: 'Chưa chứng minh', THIEU_DU_LIEU: 'Thiếu dữ liệu', BOI_CANH: 'Bối cảnh', DAT: 'Đạt', BAC_BO: 'Bác bỏ', DE_XUAT: 'Đề xuất',
+  DA_KIEM_CHUNG: 'Đã kiểm chứng', CHI_THEO_DOI: 'Chỉ theo dõi', XONG: 'Xong', LOI: 'Lỗi', CHUA_CO: 'Chưa có' };
+const VERDICT = { CHUA_DU_DU_LIEU: 'Chưa đủ dữ liệu', HON_MOC: 'Hơn mốc', KEM_MOC: 'Kém mốc', KHONG_KHAC_MOC: 'Không khác mốc', KEM_BASELINE: 'Dưới 60%', CHUA_CHUNG_MINH: 'Chưa chứng minh',
+  DAT_MUC_TIEU: 'Đạt', VUOT_BASELINE: 'Trên 60%, chưa tới 70%', KHONG_DAT: 'Không đạt', DAT: 'Đạt' };
+const LEAN = { TANG: 'Tăng', GIAM: 'Giảm', KHONG: 'Không nghiêng', DI_NGANG: 'Đi ngang' };
+const PART = { train: 'Huấn luyện', val: 'Kiểm định', test: 'Ngoài mẫu', open: 'Đang mở' };
+const AGENT = { quant: 'Quant', fundamental: 'Fundamental', macro: 'Macro', news: 'News Intelligence', model: 'Mô hình dự báo', risk: 'Risk Management', portfolio: 'Portfolio', validation: 'Validation' };
+const TABS = [['overview', 'Tổng quan'], ['symbol', 'Chi tiết mã'], ['history', 'Lịch sử dự báo'], ['backtest', 'Backtest'], ['agents', 'Agent'], ['learn', 'Học và phiên bản']];
+const st = x => STATUS[x] || x || '–';
+const RG = { TANG: 'tăng', GIAM: 'giảm', DI_NGANG: 'đi ngang', CAO: 'biến động cao', THAP: 'biến động thấp', THUONG: 'biến động thường', SUKIEN: 'có sự kiện', CHUA_RO: 'chưa rõ' };
+const regime = x => String(x).split('/').map(k => RG[k] || k).join(', ');
+let H, O, B, A;
+
+async function get(path) { const r = await fetch(path); if (!r.ok && r.status !== 503) throw new Error(path + ': ' + r.status); return r.json(); }
+function table(id, cols, data, empty) {
+  if (!data || !data.length) return $(id).replaceChildren(el('div', { className: 'empty', textContent: empty || 'Chưa có dữ liệu.' }));
+  const t = document.createElement('table'), head = t.createTHead().insertRow(), body = t.createTBody();
+  cols.forEach(c => head.append(el('th', { scope: 'col', textContent: c[0], className: c[2] || '' })));
+  data.forEach(r => { const tr = body.insertRow(); cols.forEach(c => { const td = tr.insertCell(), v = c[1](r); td.className = (c[2] || '') + ' ' + (Array.isArray(v) ? v[1] : '');
+    const x = Array.isArray(v) ? v[0] : v; x instanceof Node ? td.append(x) : td.textContent = x; }); });
+  $(id).replaceChildren(t);
+}
+function show(tab) { TABS.forEach(([k]) => { $('p-' + k).hidden = k !== tab; $('t-' + k).setAttribute('aria-selected', k === tab); }); if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab); }
+const probs = f => f ? `${pct(f.p_up, 0)} / ${pct(f.p_down, 0)} / ${pct(f.p_flat, 0)}` : '–';
+function result(r) {
+  if (r.realized == null) return ['Chưa đến hạn', 'muted'];
+  const ret = r.realized / r.ref - 1;
+  if (r.p_up === r.p_down || ret === 0) return ['Không tính', 'muted'];
+  return (r.p_up > r.p_down) === (ret > 0) ? ['Đúng', 'up'] : ['Sai', 'down'];
+}
+const HIST_COLS = [['Ngày dự báo', r => r.asof, 't'], ['Đến hạn', r => r.due, 't'], ['Giá tham chiếu', r => num(r.ref, 2)], ['Tăng / giảm / ngang', r => probs(r)],
+  ['Hướng nghiêng', r => r.p_up > r.p_down ? 'Tăng' : r.p_up < r.p_down ? 'Giảm' : 'Không', 't'], ['Khoảng 80%', r => num(r.q10, 2) + ' – ' + num(r.q90, 2)],
+  ['Giá thực tế', r => r.realized == null ? '–' : num(r.realized, 2)], ['Thay đổi thực', r => r.realized == null ? '–' : [spct(r.realized / r.ref - 1), tone(r.realized - r.ref)]],
+  ['Kết quả', result, 't'], ['Trong khoảng 80%', r => r.realized == null ? '–' : r.q10 <= r.realized && r.realized <= r.q90 ? 'Có' : 'Không', 't'], ['Tập', r => PART[r.part] || r.part, 't']];
+
+function drawOverview() {
+  const m = O.macro && O.macro.metrics, run = O.run;
+  if (!run) { $('macro').textContent = 'Chưa có lượt chạy nào. Chạy: py -3.13 -m v42.orchestrator run'; return; }
+  $('macro').textContent = O.macro ? O.macro.summary + ' ' + O.macro.flags.join('. ') + '.' : 'Agent macro không có output.';
+  const tile = (v, label, cls) => el('div', { className: 'tile' }, el('b', { textContent: v, className: cls || '' }), el('span', { textContent: label }));
+  if (m) $('tiles').replaceChildren(tile(num(m.index_close, 2), 'VN-Index, đóng cửa ' + m.index_date), tile(spct(m.index_1d), 'VN-Index 1 phiên', tone(m.index_1d)), tile(spct(m.index_20d), 'VN-Index 20 phiên', tone(m.index_20d)),
+    tile(`${m.breadth_up_1d}/${m.n_symbols}`, 'mã tăng trong phiên'), tile(`${m.breadth_above_ma50}/${m.n_symbols}`, 'mã trên MA50'), tile(LEAN[m.trend] || m.trend, 'xu hướng, biến động ' + (m.volatility || '').toLowerCase()));
+  const p = O.portfolio && O.portfolio.metrics;
+  $('simsum').replaceChildren(el('span', { className: 'tag k-sim', textContent: 'MÔ PHỎNG' }), p && p.positions ? `Vốn ${num(p.cost)} nghìn đồng, giá trị ${num(p.value)}. ` + O.portfolio.summary : 'Sổ mô phỏng trống.');
+  const h = $('oh').value, rows = O.rows.filter(r => !$('onlysim').checked || r.sim);
+  table('watch', [['Mã', r => el('button', { className: 'link', textContent: r.symbol, onclick: () => openSymbol(r.symbol) }), 't'], ['Ngành', r => r.sector, 't'],
+    ['Giá đóng cửa (lịch sử)', r => num(r.close, 2)], ['1 phiên', r => [spct(r.ret_1d), tone(r.ret_1d)]], ['5 phiên', r => [spct(r.ret_5d), tone(r.ret_5d)]], ['20 phiên', r => [spct(r.ret_20d), tone(r.ret_20d)]],
+    ['Giá mua (mô phỏng)', r => r.sim ? num(r.sim.buy_price, 2) : '–'], ['Ngày mua (mô phỏng)', r => r.sim ? r.sim.buy_date : '–'],
+    ['Lãi/lỗ (mô phỏng)', r => r.sim ? [spct(r.close / r.sim.buy_price - 1), tone(r.close - r.sim.buy_price)] : '–'],
+    ['Dự báo AI: tăng / giảm / ngang', r => probs(r.forecast[h])], ['Hướng nghiêng', r => LEAN[(r.forecast[h] || {}).lean] || '–', 't'], ['Độ tự tin', r => pct((r.forecast[h] || {}).shown_confidence, 0)],
+    ['Đến hạn', r => (r.forecast[h] || {}).due || '–', 't'], ['Rủi ro', r => ({ CAO: 'Cao', VUA: 'Vừa', THAP: 'Thấp' })[r.risk] || '–', 't'], ['Cơ bản', r => st(r.fundamental), 't'], ['Tin tức', r => st(r.news), 't']],
+    rows, 'Không có mã nào.');
+}
+
+function chart(prices, sim) {
+  const NS = 'http://www.w3.org/2000/svg', W = Math.max(320, $('chart').clientWidth - 16), Hh = 300, L = 56, R = 16, T = 12, Bm = 26, box = $('chart'), tip = $('tip');
+  const s = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  box.querySelector('svg')?.remove();
+  if (prices.length < 2) return;
+  const ys = prices.map(p => p[1]), lo = Math.min(...ys, sim ? sim.buy_price : Infinity), hi = Math.max(...ys, sim ? sim.buy_price : -Infinity), pad = (hi - lo) * .06 || 1;
+  const x = i => L + (W - L - R) * i / (prices.length - 1), y = v => T + (Hh - T - Bm) * (1 - (v - lo + pad) / (hi - lo + 2 * pad));
+  const svg = s('svg', { viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': `Giá đóng cửa từ ${prices[0][0]} đến ${prices.at(-1)[0]}` });
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; svg.append(s('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--line)', 'stroke-width': 1 }));
+    const t = s('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }); t.textContent = num(v, 1); svg.append(t); }
+  [0, Math.floor((prices.length - 1) / 2), prices.length - 1].forEach((i, k) => { const t = s('text', { x: x(i), y: Hh - 6, 'text-anchor': ['start', 'middle', 'end'][k] }); t.textContent = prices[i][0]; svg.append(t); });
+  if (sim) { svg.append(s('line', { x1: L, x2: W - R, y1: y(sim.buy_price), y2: y(sim.buy_price), stroke: 'var(--sim)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
+    const t = s('text', { x: L + 6, y: y(sim.buy_price) - 5 }); t.textContent = 'Giá mua mô phỏng ' + num(sim.buy_price, 2); svg.append(t); }
+  svg.append(s('path', { d: prices.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(''), fill: 'none', stroke: 'var(--series)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }));
+  const cross = s('line', { y1: T, y2: Hh - Bm, stroke: 'var(--axis)', 'stroke-width': 1, visibility: 'hidden' }), dot = s('circle', { r: 4, fill: 'var(--series)', stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden' });
+  svg.append(cross, dot);
+  svg.onpointermove = e => { const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(prices.length - 1, Math.round(((e.clientX - b.left) / b.width * W - L) / (W - L - R) * (prices.length - 1))));
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(prices[i][1])); cross.setAttribute('visibility', 'visible'); dot.setAttribute('visibility', 'visible');
+    tip.textContent = `${prices[i][0]}: ${num(prices[i][1], 2)}`; tip.style.display = 'block'; const px = x(i) / W * b.width;
+    tip.style.left = Math.min(b.width - tip.offsetWidth, Math.max(0, px + 12)) + 'px'; tip.style.top = Math.max(0, y(prices[i][1]) / Hh * b.height - 36) + 'px'; };
+  svg.onpointerleave = () => { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.style.display = 'none'; };
+  box.append(svg);
+}
+
+const FIELDS = {
+  quant: [['trend', 'Xu hướng', v => LEAN[v] || v], ['ret_1d', '1 phiên', spct], ['ret_5d', '5 phiên', spct], ['ret_20d', '20 phiên', spct], ['ret_60d', '60 phiên', spct], ['rsi14', 'RSI 14', v => num(v, 1)],
+    ['ma50', 'MA50', v => num(v, 2)], ['ma200', 'MA200', v => num(v, 2)], ['vol_annual', 'Biến động năm', pct], ['volume_ratio', 'Khối lượng 5 phiên so với 60 phiên', v => num(v, 2) + ' lần'], ['mom_rank', 'Hạng động lượng (-0,5 đến 0,5)', v => num(v, 2)]],
+  risk: [['level', 'Mức rủi ro', v => ({ CAO: 'Cao', VUA: 'Vừa', THAP: 'Thấp' })[v]], ['vol_annual', 'Biến động năm', pct], ['mdd_250', 'Sụt giảm lớn nhất 250 phiên', pct], ['var5_5d', 'Mức lỗ 5 phiên ở phân vị 5%', spct],
+    ['worst_5d', '5 phiên tệ nhất', spct], ['liquidity_bn', 'Giá trị giao dịch mỗi phiên (ước lượng)', v => num(v, 1) + ' tỷ'], ['risk_reward_h5', 'Lợi nhuận/rủi ro T+5 (q90 so với q10)', v => num(v, 2)]],
+  news: [['count_7d', 'Số tin 7 ngày', num], ['official', 'Từ nguồn chính thức', num]],
+  macro: [['regime', 'Trạng thái', regime], ['index_5d', 'VN-Index 5 phiên', spct], ['usdvnd_20d', 'USD/VND 20 phiên', spct], ['usdvnd_date', 'Số USD/VND mới nhất', v => v]],
+};
+function card(name, o) {
+  const c = el('div', { className: 'card' }, el('h3', {}, AGENT[name] || name));
+  if (!o) { c.append(el('p', { className: 'muted', textContent: 'Không có output trong lượt chạy này.' })); return c; }
+  c.append(el('p', {}, el('span', { className: 'tag', textContent: st(o.status) }), o.summary));
+  const fields = FIELDS[name] || Object.keys(o.metrics).filter(k => typeof o.metrics[k] !== 'object').map(k => [k, k, v => typeof v === 'number' ? num(v, 2) : v]);
+  const dl = el('dl');
+  fields.forEach(([k, label, f]) => { if (o.metrics[k] != null) dl.append(el('dt', { textContent: label }), el('dd', { textContent: f(o.metrics[k]) })); });
+  if (dl.children.length) c.append(dl);
+  const list = (title, items, f) => { if (items.length) c.append(el('small', { textContent: title }), el('ul', {}, ...items.map(i => el('li', { textContent: f(i) })))); };
+  list('Sự kiện và nguồn', o.facts, f => `${f.text} (${f.source}, ${String(f.as_of).slice(0, 16)})`);
+  list('Giả định', o.assumptions, x => x); list('Cảnh báo', o.flags, x => x);
+  return c;
+}
+async function openSymbol(s) {
+  show('symbol'); $('sym').value = s;
+  const d = await get('/api/symbol?s=' + encodeURIComponent(s)), last = d.prices.at(-1), sim = d.sim[0], m = d.outputs.model;
+  fill('symhead', `${d.sector}. `, el('span', { className: 'tag k-hist', textContent: 'LỊCH SỬ' }), last ? `đóng cửa ${num(last[1], 2)} ngày ${last[0]}. ` : 'chưa có giá. ',
+    sim ? el('span', { className: 'tag k-sim', textContent: 'MÔ PHỎNG' }) : null, sim ? `mua ${num(sim.quantity)} cổ ở ${num(sim.buy_price, 2)} ngày ${sim.buy_date}, lãi/lỗ ${spct(last[1] / sim.buy_price - 1)}.` : null);
+  chart(d.prices, sim);
+  table('pxtable', [['Ngày', p => p[0], 't'], ['Đóng cửa', p => num(p[1], 2)]], d.prices.slice(-20).reverse());
+  $('modelsum').textContent = m ? `${st(m.status)}. ${m.summary} ${m.flags.join('. ')}.` : 'Chưa có dự báo.';
+  table('fc', [['Kỳ hạn', r => 'T+' + r[0].slice(1), 't'], ['Đến hạn', r => r[1].due, 't'], ['Giá tham chiếu', r => num(r[1].ref_price, 2)], ['P tăng', r => pct(r[1].p_up)], ['P giảm', r => pct(r[1].p_down)], ['P đi ngang', r => pct(r[1].p_flat)],
+    ['Vùng đi ngang', r => '±' + num(r[1].flat_band_pct, 2) + '%'], ['Hướng nghiêng', r => LEAN[r[1].lean], 't'], ['Độ tự tin hiển thị', r => pct(r[1].shown_confidence, 0)], ['Độ tự tin thô', r => pct(r[1].raw_confidence, 0)],
+    ['Đã hiệu chỉnh', r => r[1].calibrated ? 'Có' : 'Chưa', 't'], ['Khoảng 80%', r => num(r[1].q10, 2) + ' – ' + num(r[1].q90, 2)], ['Trung vị', r => num(r[1].q50, 2)]],
+    m ? Object.entries(m.metrics).filter(e => typeof e[1] === 'object') : [], 'Chưa có dự báo.');
+  $('cards').replaceChildren(...['quant', 'fundamental', 'news', 'risk', 'macro'].map(a => card(a, d.outputs[a])));
+  table('symhist', [['Kỳ hạn', r => 'T+' + r.sessions, 't'], ...HIST_COLS], d.history, 'Chưa có dự báo nào cho mã này.');
+}
+async function drawHistory() {
+  const d = await get('/api/history?h=' + $('hh').value);
+  $('histsum').textContent = `Đã khóa ${num(d.total)} dự báo T+${d.horizon}, ${num(d.resolved)} đã có kết quả. Hiển thị 12 ngày dự báo gần nhất. Dự báo được khóa trước khi kết quả được ghi và không sửa được.`;
+  table('hist', [['Mã', r => r.symbol, 't'], ...HIST_COLS], d.rows, 'Chưa có dự báo. Chạy: py -3.13 -m v42.backtest');
+}
+function drawBacktest() {
+  const b = B.backtest;
+  if (!b) { $('btnote').textContent = 'Chưa chạy backtest. Chạy: py -3.13 -m v42.backtest'; return; }
+  $('btnote').textContent = `Mô hình ${b.model}. ${b.note} Ngoài mẫu từ ${b.partitions.test.from} đến ${b.partitions.test.to} (${num(b.partitions.test.dates)} phiên). Sai lệch tính toán khi đối chiếu CSDL: ${b.calculation_mismatches}.`;
+  const rows = []; for (const h of ['1', '5', '10']) for (const p of ['val', 'test']) rows.push({ h, p, s: b.horizons[h][p].score });
+  const d = r => r.s.direction || { accuracy_ci: [], target: {} };
+  table('bt', [['Kỳ hạn', r => 'T+' + r.h, 't'], ['Tập', r => PART[r.p], 't'], ['Dự báo', r => num(r.s.n)], ['Số phiên', r => num(r.s.n_dates)], ['Đúng hướng', r => pct(d(r).accuracy_ci[0])],
+    ['Khoảng 95%', r => pct(d(r).accuracy_ci[1]) + ' – ' + pct(d(r).accuracy_ci[2])], ['Luôn đoán tăng', r => pct(d(r).always_up)], ['Precision tăng', r => pct(r.s.precision_up)], ['Recall tăng', r => pct(r.s.recall_up)],
+    ['Brier', r => num(r.s.brier, 4)], ['Brier mốc', r => num(r.s.brier_base, 4)], ['ECE', r => num(r.s.ece, 3)], ['MAE', r => num(r.s.range.mae_pct, 2) + '%'], ['MAE giá đứng yên', r => num(r.s.range.mae_no_change_pct, 2) + '%'],
+    ['RMSE', r => num(r.s.range.rmse_pct, 2) + '%'], ['So với mốc', r => VERDICT[r.s.verdict] || r.s.verdict, 't'], ['Mục tiêu 70%', r => VERDICT[d(r).target.verdict] || '–', 't']], rows);
+  const g = b.horizons[$('bh').value][$('bp').value], cols = name => [[name, r => r.group, 't'], ['Dự báo', r => num(r.n)], ['Đúng hướng', r => pct(r.directional_accuracy)], ['Brier', r => num(r.brier, 4)]];
+  table('bsector', cols('Ngành'), g.by_sector); table('bregime', cols('Trạng thái thị trường'), g.by_regime.map(r => ({ ...r, group: regime(r.group) })));
+  const w = b.weekly_strategy, sw = w.weekly_win, ew = w.equal_weight_win;
+  $('strat').textContent = `Mỗi tuần mua đều 5 mã điểm cao nhất, giữ khoảng 7 ngày, phí và trượt giá ${num(w.costs_per_week_pct, 2)}% mỗi vòng. Giai đoạn ${w.period[0]} đến ${w.period[1]}, ${w.weeks} tuần. Kết luận của cổng chiến lược: ${VERDICT[w.strategy.verdict]} (${w.strategy.reason}).`;
+  table('strattable', [['', r => r[0], 't'], ['Lãi gộp sau phí', r => num(r[1].total_return_pct, 1) + '%'], ['Lãi năm', r => num(r[1].annual_return_pct, 1) + '%'], ['Sụt giảm lớn nhất', r => num(r[1].max_drawdown_pct, 1) + '%'],
+    ['Sharpe năm', r => r[1].sharpe_year == null ? '–' : num(r[1].sharpe_year, 2)], ['Tuần có lãi', r => pct(r[2].winrate)], ['Khoảng 95%', r => pct(r[2].winrate_ci95[0]) + ' – ' + pct(r[2].winrate_ci95[1])],
+    ['Tỷ lệ hòa vốn', r => pct(r[2].breakeven_winrate)], ['Lãi TB tuần thắng', r => num(r[2].avg_win_pct, 2) + '%'], ['Lỗ TB tuần thua', r => num(r[2].avg_loss_pct, 2) + '%']],
+    [['Chiến lược', w.strategy, sw], ['Mua đều 30 mã', w.equal_weight, ew]]);
+  const er = []; for (const h of ['1', '5', '10']) for (const [c, v] of Object.entries(b.errors.test[h])) if (c !== 'scored') er.push({ h, c, v, val: b.errors.val[h][c], n: b.errors.test[h].scored });
+  table('errs', [['Kỳ hạn', r => 'T+' + r.h, 't'], ['Loại sai', r => r.c[0].toUpperCase() + r.c.slice(1), 't'], ['Số lần (ngoài mẫu)', r => num(r.v.n)], ['Trên mọi dự báo ngoài mẫu', r => pct(r.v.share_of_forecasts)],
+    ['Trên mọi dự báo kiểm định', r => pct(r.val.share_of_forecasts)], ['Số phiên', r => num(r.v.dates)]], er);
+  table('trials', [['Mã', r => r.id, 't'], ['Thay đổi', r => r.change, 't'], ['Chênh Brier', r => num(r.brier_gap, 5)], ['Khoảng 99%', r => num(r.ci99_low, 5) + ' đến ' + num(r.ci99_high, 5)],
+    ['Đúng hướng', r => pct(r.directional)], ['Quyết định', r => ({ BO: 'Bỏ', GIU: 'Giữ', HUY: 'Hủy vì lỗi code' })[r.decision] || r.decision, 't']], B.v41_dev_trials);
+  table('registry', [['Phiên bản', r => r.version, 't'], ['Ngày', r => r.date, 't'], ['Từ', r => r.parent || '–', 't'], ['Thay đổi', r => r.change, 't w'],
+    ['Đúng hướng', r => { const m = r.metrics_cal7_holdout || r.metrics_d5_test; return m && m.directional ? pct(m.directional[0]) : '–'; }], ['Brier', r => num((r.metrics_cal7_holdout || r.metrics_d5_test || {}).brier, 4)],
+    ['Đo trên', r => r.metrics_cal7_holdout ? '7 ngày lịch, tập khóa' : 'T+5, ngoài mẫu', 't'], ['Trạng thái', r => r.status, 't w'], ['Hoàn tác', r => r.rollback, 't']], B.registry);
+}
+function drawAgents() {
+  table('pipe', [['Thứ tự', (r, i) => String(A.pipeline.indexOf(r) + 1)], ['Agent', r => AGENT[r.agent] || r.agent, 't'], ['Nhiệm vụ', r => r.role, 't w'], ['Đọc output của', r => r.needs.join(', ') || 'không agent nào', 't'], ['Log riêng', r => `${A.log_dir}/${r.agent}.log`, 't']], A.pipeline);
+  const flat = []; A.runs.forEach(r => r.agents.forEach(a => flat.push({ r, a })));
+  $('runsum').textContent = A.runs.length ? `Lượt mới nhất: ngày dữ liệu ${A.runs[0].asof}, ${st(A.runs[0].status)}, khóa ${A.runs[0].note.sealed ?? 0} dự báo mới, ${A.runs[0].note.symbols} mã.` : '';
+  table('runs', [['Lượt chạy', x => x.r.started_at.slice(0, 19).replace('T', ' '), 't'], ['Ngày dữ liệu', x => x.r.asof, 't'], ['Kết quả lượt', x => [st(x.r.status), x.r.status === 'DAT' ? 'up' : 'down'], 't'], ['Agent', x => AGENT[x.a.agent] || x.a.agent, 't'],
+    ['Trạng thái', x => [st(x.a.status), x.a.status === 'LOI' || x.a.status === 'BAC_BO' ? 'down' : ''], 't'], ['Số output', x => num(x.a.outputs)], ['Thời gian', x => num(x.a.ms, 0) + ' ms'], ['Lỗi', x => x.a.error || '–', 't w']], flat, 'Chưa có lượt chạy nào.');
+  const v = O.validation;
+  table('checks', [['Phép kiểm', r => r[0], 't w'], ['Kết quả', r => r[1] ? ['Đạt', 'up'] : ['Không đạt', 'down'], 't']], v ? Object.entries(v.metrics.checks) : [], 'Chưa có kết quả kiểm định.');
+  table('conflicts', [['Mã', r => r.symbol, 't'], ['Ý kiến trái nhau giữa các agent', r => r.detail, 't w']], v ? v.metrics.conflicts : [], 'Không có ý kiến trái nhau.');
+}
+async function load() {
+  $('state').textContent = 'Đang tải…';
+  try {
+    [H, O, B, A] = await Promise.all(['/health', '/api/overview', '/api/backtest', '/api/agents'].map(get));
+    const M = await get('/api/memory');
+    $('banner').textContent = `KHÔNG CÓ GIÁ THỜI GIAN THỰC. Giá mới nhất trong dữ liệu là ngày ${H.latest_price_date}, cũ ${num(H.price_age_days)} ngày. Mọi con số là lịch sử hoặc mô phỏng, không phải khuyến nghị mua bán.`;
+    $('state').textContent = `Máy chủ ${H.status === 'ok' ? 'hoạt động' : 'có lỗi'}. ${num(H.price_rows)} dòng giá của ${H.price_symbols} mã. ${num(H.sealed_forecasts)} dự báo đã khóa. Lượt chạy agent gần nhất: ${H.last_run ? H.last_run.finished_at.slice(0, 19).replace('T', ' ') + ', ' + st(H.last_run.status) : 'chưa có'}.`;
+    const syms = (O.rows || []).map(r => r.symbol), old = $('sym').value; $('sym').replaceChildren(...syms.map(s => new Option(s, s))); if (syms.includes(old)) $('sym').value = old;
+    drawOverview(); drawBacktest(); drawAgents(); drawHistory();
+    table('memory', [['Loại', r => ({ ERROR: 'Lỗi', SEMANTIC: 'Kiến thức', PROCEDURAL: 'Quy trình' })[r.kind], 't'], ['Khóa', r => r.key, 't'], ['Bản', r => r.version], ['Nội dung', r => r.content, 't w'], ['Trạng thái', r => st(r.status), 't'],
+      ['Tin cậy', r => r.confidence, 't'], ['Quan sát', r => num(r.n)], ['Nguồn', r => r.source, 't'], ['Lúc', r => r.created_at.slice(0, 16).replace('T', ' '), 't']], M);
+    if (!$('p-symbol').hidden && $('sym').value) openSymbol($('sym').value);
+  } catch (e) { $('state').textContent = 'Không tải được dữ liệu: ' + e.message; $('banner').textContent = 'Lỗi kết nối tới máy chủ.'; }
+}
+TABS.forEach(([k, label]) => $('tabs').append(el('button', { id: 't-' + k, role: 'tab', textContent: label, onclick: () => { show(k); if (k === 'symbol') openSymbol($('sym').value || 'FPT'); } })));
+$('reload').onclick = load; $('onlysim').onchange = $('oh').onchange = drawOverview; $('hh').onchange = drawHistory; $('bh').onchange = $('bp').onchange = drawBacktest; $('sym').onchange = () => openSymbol($('sym').value);
+const first = TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'overview';
+show(first); load().then(() => { if (first === 'symbol') openSymbol($('sym').value || 'FPT'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,3313 @@
+{
+ "created_at": "2026-12-25T18:23:39+07:00",
+ "model": "v42_baseline",
+ "protocols": {
+  "1": "D1",
+  "5": "D5",
+  "10": "D10"
+ },
+ "test_from": "2024-03-22",
+ "calculation_mismatches": 0,
+ "note": "Giai đoạn test trùng tập khóa V4.1 đã dùng một lần; không có lựa chọn nào dựa trên nó.",
+ "horizons": {
+  "1": {
+   "train": {
+    "score": {
+     "n": 13338,
+     "open": 0,
+     "overdue": 0,
+     "n_dates": 451,
+     "enough_data": true,
+     "verdict": "KHONG_KHAC_MOC",
+     "base_rates": [
+      0.259,
+      0.261,
+      0.48
+     ],
+     "brier": 0.6371,
+     "brier_base": 0.6375,
+     "brier_diff_ci": [
+      -0.0004,
+      -0.006,
+      0.0056
+     ],
+     "brier_vs_hard_ci": [
+      0.0028,
+      -0.001,
+      0.0071
+     ],
+     "skill": 0.0006,
+     "log_loss": 1.0587,
+     "log_loss_base": 1.0578,
+     "accuracy_ci": [
+      0.48,
+      0.462,
+      0.499
+     ],
+     "accuracy_base": 0.476,
+     "precision_up": 0.0,
+     "recall_up": 0.0,
+     "f1_up": 0.0,
+     "f1_macro": 0.216,
+     "ece": 0.0352,
+     "calibration_p_up": [
+      {
+       "bin": "0-20%",
+       "predicted": 0.196,
+       "observed": 0.295,
+       "n": 129
+      },
+      {
+       "bin": "20-40%",
+       "predicted": 0.278,
+       "observed": 0.258,
+       "n": 13209
+      }
+     ],
+     "direction": {
+      "n": 12396,
+      "excluded": 942,
+      "accuracy_ci": [
+       0.503,
+       0.479,
+       0.525
+      ],
+      "always_up": 0.493,
+      "buckets": [
+       {
+        "confidence": "50%-55%",
+        "n": 4468,
+        "mean_confidence": 0.526,
+        "accuracy": 0.501
+       },
+       {
+        "confidence": "55%-60%",
+        "n": 4347,
+        "mean_confidence": 0.574,
+        "accuracy": 0.493
+       },
+       {
+        "confidence": "60%-65%",
+        "n": 2365,
+        "mean_confidence": 0.623,
+        "accuracy": 0.506
+       },
+       {
+        "confidence": "65%-70%",
+        "n": 1043,
+        "mean_confidence": 0.671,
+        "accuracy": 0.547
+       },
+       {
+        "confidence": "70%-80%",
+        "n": 173,
+        "mean_confidence": 0.709,
+        "accuracy": 0.491
+       }
+      ],
+      "target": {
+       "target": 0.7,
+       "baseline": 0.6,
+       "min_confidence": 0.0,
+       "n": 12396,
+       "coverage": 1.0,
+       "accuracy_ci99": [
+        0.503,
+        0.471,
+        0.533
+       ],
+       "verdict": "KEM_BASELINE"
+      }
+     },
+     "range": {
+      "n": 13338,
+      "coverage_ci": [
+       0.755,
+       0.735,
+       0.775
+      ],
+      "target": 0.8,
+      "verdict": "QUA_HEP",
+      "avg_width_pct": 4.85,
+      "pinball_pct": 0.585,
+      "mae_pct": 1.694,
+      "mae_no_change_pct": 1.688,
+      "rmse_pct": 2.402,
+      "rmse_no_change_pct": 2.399,
+      "strict_success": 0.48
+     },
+     "ic": {
+      "n_dates": 451,
+      "mean_ci99": [
+       0.006,
+       -0.0306,
+       0.0405
+      ],
+      "verdict": "CHUA_THAY"
+     },
+     "by_regime": {
+      "DI_NGANG/CAO": {
+       "n": 322,
+       "brier": 0.5773,
+       "brier_base": 0.5948
+      },
+      "DI_NGANG/CAO/SUKIEN": {
+       "n": 174,
+       "brier": 0.6894,
+       "brier_base": 0.6609
+      },
+      "DI_NGANG/THAP": {
+       "n": 810,
+       "brier": 0.5712,
+       "brier_base": 0.5772
+      },
+      "DI_NGANG/THUONG": {
+       "n": 3122,
+       "brier": 0.6208,
+       "brier_base": 0.6244
+      },
+      "DI_NGANG/THUONG/SUKIEN": {
+       "n": 60,
+       "brier": 0.5947,
+       "brier_base": 0.5976
+      },
+      "GIAM/CAO": {
+       "n": 1620,
+       "brier": 0.6713,
+       "brier_base": 0.6634
+      },
+      "GIAM/CAO/SUKIEN": {
+       "n": 450,
+       "brier": 0.7248,
+       "brier_base": 0.7147
+      },
+      "GIAM/THAP": {
+       "n": 60,
+       "brier": 0.5385,
+       "brier_base": 0.574
+      },
+      "GIAM/THUONG": {
+       "n": 870,
+       "brier": 0.656,
+       "brier_base": 0.6521
+      },
+      "GIAM/THUONG/SUKIEN": {
+       "n": 90,
+       "brier": 0.724,
+       "brier_base": 0.7182
+      },
+      "TANG/CAO": {
+       "n": 667,
+       "brier": 0.6522,
+       "brier_base": 0.6862
+      },
+      "TANG/CAO/SUKIEN": {
+       "n": 110,
+       "brier": 0.8463,
+       "brier_base": 0.6767
+      },
+      "TANG/THAP": {
+       "n": 1226,
+       "brier": 0.5936,
+       "brier_base": 0.5963
+      },
+      "TANG/THUONG": {
+       "n": 3475,
+       "brier": 0.6381,
+       "brier_base": 0.6388
+      },
+      "TANG/THUONG/SUKIEN": {
+       "n": 282,
+       "brier": 0.7094,
+       "brier_base": 0.701
+      }
+     }
+    },
+    "by_sector": [
+     {
+      "group": "Ngân hàng",
+      "n": 6129,
+      "n_dates": 451,
+      "directional_accuracy": 0.506,
+      "brier": 0.6336
+     },
+     {
+      "group": "Khác",
+      "n": 4059,
+      "n_dates": 451,
+      "directional_accuracy": 0.507,
+      "brier": 0.6466
+     },
+     {
+      "group": "Bất động sản",
+      "n": 1797,
+      "n_dates": 451,
+      "directional_accuracy": 0.487,
+      "brier": 0.624
+     },
+     {
+      "group": "Hàng tiêu dùng",
+      "n": 1353,
+      "n_dates": 451,
+      "directional_accuracy": 0.494,
+      "brier": 0.6414
+     }
+    ],
+    "by_regime": [
+     {
+      "group": "TANG/THUONG",
+      "n": 3475,
+      "n_dates": 119,
+      "directional_accuracy": 0.507,
+      "brier": 0.6381
+     },
+     {
+      "group": "DI_NGANG/THUONG",
+      "n": 3122,
+      "n_dates": 105,
+      "directional_accuracy": 0.484,
+      "brier": 0.6208
+     },
+     {
+      "group": "GIAM/CAO",
+      "n": 1620,
+      "n_dates": 54,
+      "directional_accuracy": 0.476,
+      "brier": 0.6713
+     },
+     {
+      "group": "TANG/THAP",
+      "n": 1226,
+      "n_dates": 41,
+      "directional_accuracy": 0.467,
+      "brier": 0.5936
+     },
+     {
+      "group": "GIAM/THUONG",
+      "n": 870,
+      "n_dates": 29,
+      "directional_accuracy": 0.508,
+      "brier": 0.656
+     },
+     {
+      "group": "DI_NGANG/THAP",
+      "n": 810,
+      "n_dates": 27,
+      "directional_accuracy": 0.48,
+      "brier": 0.5712
+     },
+     {
+      "group": "TANG/CAO",
+      "n": 667,
+      "n_dates": 23,
+      "directional_accuracy": 0.541,
+      "brier": 0.6522
+     },
+     {
+      "group": "GIAM/CAO/SUKIEN",
+      "n": 450,
+      "n_dates": 15,
+      "directional_accuracy": 0.552,
+      "brier": 0.7248
+     },
+     {
+      "group": "DI_NGANG/CAO",
+      "n": 322,
+      "n_dates": 11,
+      "directional_accuracy": 0.634,
+      "brier": 0.5773
+     },
+     {
+      "group": "TANG/THUONG/SUKIEN",
+      "n": 282,
+      "n_dates": 10,
+      "directional_accuracy": 0.561,
+      "brier": 0.7094
+     },
+     {
+      "group": "DI_NGANG/CAO/SUKIEN",
+      "n": 174,
+      "n_dates": 6,
+      "directional_accuracy": 0.619,
+      "brier": 0.6894
+     },
+     {
+      "group": "TANG/CAO/SUKIEN",
+      "n": 110,
+      "n_dates": 4,
+      "directional_accuracy": 0.528,
+      "brier": 0.8463
+     },
+     {
+      "group": "GIAM/THUONG/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.42,
+      "brier": 0.724
+     },
+     {
+      "group": "GIAM/THAP",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.571,
+      "brier": 0.5385
+     },
+     {
+      "group": "DI_NGANG/THUONG/SUKIEN",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.759,
+      "brier": 0.5947
+     }
+    ]
+   },
+   "val": {
+    "score": {
+     "n": 10170,
+     "open": 0,
+     "overdue": 0,
+     "n_dates": 339,
+     "enough_data": true,
+     "verdict": "KHONG_KHAC_MOC",
+     "base_rates": [
+      0.236,
+      0.205,
+      0.56
+     ],
+     "brier": 0.5953,
+     "brier_base": 0.5927,
+     "brier_diff_ci": [
+      0.0026,
+      -0.0046,
+      0.0099
+     ],
+     "brier_vs_hard_ci": [
+      0.0061,
+      0.0007,
+      0.0117
+     ],
+     "skill": -0.0044,
+     "log_loss": 0.9986,
+     "log_loss_base": 0.9962,
+     "accuracy_ci": [
+      0.558,
+      0.536,
+      0.578
+     ],
+     "accuracy_base": 0.557,
+     "precision_up": 0.213,
+     "recall_up": 0.007,
+     "f1_up": 0.013,
+     "f1_macro": 0.245,
+     "ece": 0.0447,
+     "calibration_p_up": [
+      {
+       "bin": "0-20%",
+       "predicted": 0.174,
+       "observed": 0.171,
+       "n": 683
+      },
+      {
+       "bin": "20-40%",
+       "predicted": 0.259,
+       "observed": 0.24,
+       "n": 9487
+      }
+     ],
+     "direction": {
+      "n": 9050,
+      "excluded": 1120,
+      "accuracy_ci": [
+       0.506,
+       0.494,
+       0.52
+      ],
+      "always_up": 0.525,
+      "buckets": [
+       {
+        "confidence": "50%-55%",
+        "n": 8128,
+        "mean_confidence": 0.52,
+        "accuracy": 0.505
+       },
+       {
+        "confidence": "55%-60%",
+        "n": 897,
+        "mean_confidence": 0.567,
+        "accuracy": 0.521
+       },
+       {
+        "confidence": "60%-65%",
+        "n": 25,
+        "mean_confidence": 0.602,
+        "accuracy": 0.52
+       }
+      ],
+      "target": {
+       "target": 0.7,
+       "baseline": 0.6,
+       "min_confidence": 0.0,
+       "n": 9050,
+       "coverage": 1.0,
+       "accuracy_ci99": [
+        0.506,
+        0.49,
+        0.525
+       ],
+       "verdict": "KEM_BASELINE"
+      }
+     },
+     "range": {
+      "n": 10170,
+      "coverage_ci": [
+       0.857,
+       0.838,
+       0.873
+      ],
+      "target": 0.8,
+      "verdict": "QUA_RONG",
+      "avg_width_pct": 5.1,
+      "pinball_pct": 0.459,
+      "mae_pct": 1.323,
+      "mae_no_change_pct": 1.323,
+      "rmse_pct": 1.925,
+      "rmse_no_change_pct": 1.924,
+      "strict_success": 0.557
+     },
+     "ic": {
+      "n_dates": 339,
+      "mean_ci99": [
+       0.0287,
+       -0.0026,
+       0.0608
+      ],
+      "verdict": "CHUA_THAY"
+     },
+     "by_regime": {
+      "DI_NGANG/CAO": {
+       "n": 60,
+       "brier": 0.6236,
+       "brier_base": 0.6421
+      },
+      "DI_NGANG/THAP": {
+       "n": 900,
+       "brier": 0.507,
+       "brier_base": 0.4924
+      },
+      "DI_NGANG/THUONG": {
+       "n": 1980,
+       "brier": 0.5833,
+       "brier_base": 0.5775
+      },
+      "DI_NGANG/THUONG/SUKIEN": {
+       "n": 90,
+       "brier": 0.6491,
+       "brier_base": 0.6788
+      },
+      "GIAM/CAO": {
+       "n": 1200,
+       "brier": 0.6583,
+       "brier_base": 0.6643
+      },
+      "GIAM/CAO/SUKIEN": {
+       "n": 90,
+       "brier": 0.6858,
+       "brier_base": 0.7495
+      },
+      "GIAM/THAP": {
+       "n": 180,
+       "brier": 0.4993,
+       "brier_base": 0.4962
+      },
+      "GIAM/THUONG": {
+       "n": 1020,
+       "brier": 0.6316,
+       "brier_base": 0.6505
+      },
+      "TANG/THAP": {
+       "n": 1860,
+       "brier": 0.5545,
+       "brier_base": 0.5263
+      },
+      "TANG/THUONG": {
+       "n": 2610,
+       "brier": 0.6189,
+       "brier_base": 0.6212
+      },
+      "TANG/THUONG/SUKIEN": {
+       "n": 180,
+       "brier": 0.6379,
+       "brier_base": 0.6888
+      }
+     }
+    },
+    "by_sector": [
+     {
+      "group": "Ngân hàng",
+      "n": 4746,
+      "n_dates": 339,
+      "directional_accuracy": 0.507,
+      "brier": 0.5865
+     },
+     {
+      "group": "Khác",
+      "n": 3051,
+      "n_dates": 339,
+      "directional_accuracy": 0.5,
+      "brier": 0.5961
+     },
+     {
+      "group": "Bất động sản",
+      "n": 1356,
+      "n_dates": 339,
+      "directional_accuracy": 0.51,
+      "brier": 0.5929
+     },
+     {
+      "group": "Hàng tiêu dùng",
+      "n": 1017,
+      "n_dates": 339,
+      "directional_accuracy": 0.515,
+      "brier": 0.6376
+     }
+    ],
+    "by_regime": [
+     {
+      "group": "TANG/THUONG",
+      "n": 2610,
+      "n_dates": 87,
+      "directional_accuracy": 0.505,
+      "brier": 0.6189
+     },
+     {
+      "group": "DI_NGANG/THUONG",
+      "n": 1980,
+      "n_dates": 66,
+      "directional_accuracy": 0.503,
+      "brier": 0.5833
+     },
+     {
+      "group": "TANG/THAP",
+      "n": 1860,
+      "n_dates": 62,
+      "directional_accuracy": 0.502,
+      "brier": 0.5545
+     },
+     {
+      "group": "GIAM/CAO",
+      "n": 1200,
+      "n_dates": 40,
+      "directional_accuracy": 0.526,
+      "brier": 0.6583
+     },
+     {
+      "group": "GIAM/THUONG",
+      "n": 1020,
+      "n_dates": 34,
+      "directional_accuracy": 0.474,
+      "brier": 0.6316
+     },
+     {
+      "group": "DI_NGANG/THAP",
+      "n": 900,
+      "n_dates": 30,
+      "directional_accuracy": 0.518,
+      "brier": 0.507
+     },
+     {
+      "group": "GIAM/THAP",
+      "n": 180,
+      "n_dates": 6,
+      "directional_accuracy": 0.466,
+      "brier": 0.4993
+     },
+     {
+      "group": "TANG/THUONG/SUKIEN",
+      "n": 180,
+      "n_dates": 6,
+      "directional_accuracy": 0.555,
+      "brier": 0.6379
+     },
+     {
+      "group": "DI_NGANG/THUONG/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.506,
+      "brier": 0.6491
+     },
+     {
+      "group": "GIAM/CAO/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.562,
+      "brier": 0.6858
+     },
+     {
+      "group": "DI_NGANG/CAO",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.633,
+      "brier": 0.6236
+     }
+    ]
+   },
+   "test": {
+    "score": {
+     "n": 10170,
+     "open": 0,
+     "overdue": 0,
+     "n_dates": 339,
+     "enough_data": true,
+     "verdict": "KEM_MOC",
+     "base_rates": [
+      0.238,
+      0.222,
+      0.54
+     ],
+     "brier": 0.6136,
+     "brier_base": 0.6062,
+     "brier_diff_ci": [
+      0.0074,
+      0.0021,
+      0.0125
+     ],
+     "brier_vs_hard_ci": [
+      0.0109,
+      0.0063,
+      0.0155
+     ],
+     "skill": -0.0122,
+     "log_loss": 1.0237,
+     "log_loss_base": 1.0152,
+     "accuracy_ci": [
+      0.539,
+      0.52,
+      0.559
+     ],
+     "accuracy_base": 0.536,
+     "precision_up": 0.35,
+     "recall_up": 0.003,
+     "f1_up": 0.006,
+     "f1_macro": 0.235,
+     "ece": 0.0481,
+     "calibration_p_up": [
+      {
+       "bin": "0-20%",
+       "predicted": 0.169,
+       "observed": 0.215,
+       "n": 876
+      },
+      {
+       "bin": "20-40%",
+       "predicted": 0.272,
+       "observed": 0.241,
+       "n": 9294
+      }
+     ],
+     "direction": {
+      "n": 8996,
+      "excluded": 1174,
+      "accuracy_ci": [
+       0.515,
+       0.5,
+       0.53
+      ],
+      "always_up": 0.507,
+      "buckets": [
+       {
+        "confidence": "50%-55%",
+        "n": 7315,
+        "mean_confidence": 0.524,
+        "accuracy": 0.515
+       },
+       {
+        "confidence": "55%-60%",
+        "n": 1681,
+        "mean_confidence": 0.564,
+        "accuracy": 0.518
+       }
+      ],
+      "target": {
+       "target": 0.7,
+       "baseline": 0.6,
+       "min_confidence": 0.0,
+       "n": 8996,
+       "coverage": 1.0,
+       "accuracy_ci99": [
+        0.515,
+        0.496,
+        0.536
+       ],
+       "verdict": "KEM_BASELINE"
+      }
+     },
+     "range": {
+      "n": 10170,
+      "coverage_ci": [
+       0.84,
+       0.822,
+       0.858
+      ],
+      "target": 0.8,
+      "verdict": "QUA_RONG",
+      "avg_width_pct": 3.91,
+      "pinball_pct": 0.401,
+      "mae_pct": 1.123,
+      "mae_no_change_pct": 1.122,
+      "rmse_pct": 1.736,
+      "rmse_no_change_pct": 1.736,
+      "strict_success": 0.539
+     },
+     "ic": {
+      "n_dates": 339,
+      "mean_ci99": [
+       0.0237,
+       -0.0141,
+       0.0617
+      ],
+      "verdict": "CHUA_THAY"
+     },
+     "by_regime": {
+      "DI_NGANG/CAO": {
+       "n": 900,
+       "brier": 0.6343,
+       "brier_base": 0.6495
+      },
+      "DI_NGANG/CAO/SUKIEN": {
+       "n": 150,
+       "brier": 0.7918,
+       "brier_base": 0.7941
+      },
+      "DI_NGANG/THAP": {
+       "n": 1200,
+       "brier": 0.5893,
+       "brier_base": 0.5711
+      },
+      "DI_NGANG/THUONG": {
+       "n": 4020,
+       "brier": 0.5972,
+       "brier_base": 0.5818
+      },
+      "DI_NGANG/THUONG/SUKIEN": {
+       "n": 120,
+       "brier": 0.5901,
+       "brier_base": 0.5506
+      },
+      "GIAM/CAO/SUKIEN": {
+       "n": 90,
+       "brier": 0.8915,
+       "brier_base": 0.9414
+      },
+      "GIAM/THAP": {
+       "n": 240,
+       "brier": 0.6243,
+       "brier_base": 0.6259
+      },
+      "GIAM/THUONG": {
+       "n": 480,
+       "brier": 0.596,
+       "brier_base": 0.585
+      },
+      "GIAM/THUONG/SUKIEN": {
+       "n": 30,
+       "brier": 0.7286,
+       "brier_base": 0.8066
+      },
+      "TANG/CAO": {
+       "n": 210,
+       "brier": 0.5977,
+       "brier_base": 0.5853
+      },
+      "TANG/CAO/SUKIEN": {
+       "n": 150,
+       "brier": 0.676,
+       "brier_base": 0.6694
+      },
+      "TANG/THAP": {
+       "n": 1560,
+       "brier": 0.6139,
+       "brier_base": 0.6037
+      },
+      "TANG/THUONG": {
+       "n": 990,
+       "brier": 0.6394,
+       "brier_base": 0.6574
+      },
+      "TANG/THUONG/SUKIEN": {
+       "n": 30,
+       "brier": 0.5501,
+       "brier_base": 0.5212
+      }
+     }
+    },
+    "by_sector": [
+     {
+      "group": "Ngân hàng",
+      "n": 4746,
+      "n_dates": 339,
+      "directional_accuracy": 0.517,
+      "brier": 0.6097
+     },
+     {
+      "group": "Khác",
+      "n": 3051,
+      "n_dates": 339,
+      "directional_accuracy": 0.509,
+      "brier": 0.6217
+     },
+     {
+      "group": "Bất động sản",
+      "n": 1356,
+      "n_dates": 339,
+      "directional_accuracy": 0.505,
+      "brier": 0.6079
+     },
+     {
+      "group": "Hàng tiêu dùng",
+      "n": 1017,
+      "n_dates": 339,
+      "directional_accuracy": 0.536,
+      "brier": 0.6155
+     }
+    ],
+    "by_regime": [
+     {
+      "group": "DI_NGANG/THUONG",
+      "n": 4020,
+      "n_dates": 134,
+      "directional_accuracy": 0.515,
+      "brier": 0.5972
+     },
+     {
+      "group": "TANG/THAP",
+      "n": 1560,
+      "n_dates": 52,
+      "directional_accuracy": 0.493,
+      "brier": 0.6139
+     },
+     {
+      "group": "DI_NGANG/THAP",
+      "n": 1200,
+      "n_dates": 40,
+      "directional_accuracy": 0.515,
+      "brier": 0.5893
+     },
+     {
+      "group": "TANG/THUONG",
+      "n": 990,
+      "n_dates": 33,
+      "directional_accuracy": 0.533,
+      "brier": 0.6394
+     },
+     {
+      "group": "DI_NGANG/CAO",
+      "n": 900,
+      "n_dates": 30,
+      "directional_accuracy": 0.51,
+      "brier": 0.6343
+     },
+     {
+      "group": "GIAM/THUONG",
+      "n": 480,
+      "n_dates": 16,
+      "directional_accuracy": 0.603,
+      "brier": 0.596
+     },
+     {
+      "group": "GIAM/THAP",
+      "n": 240,
+      "n_dates": 8,
+      "directional_accuracy": 0.505,
+      "brier": 0.6243
+     },
+     {
+      "group": "TANG/CAO",
+      "n": 210,
+      "n_dates": 7,
+      "directional_accuracy": 0.462,
+      "brier": 0.5977
+     },
+     {
+      "group": "TANG/CAO/SUKIEN",
+      "n": 150,
+      "n_dates": 5,
+      "directional_accuracy": 0.548,
+      "brier": 0.676
+     },
+     {
+      "group": "DI_NGANG/CAO/SUKIEN",
+      "n": 150,
+      "n_dates": 5,
+      "directional_accuracy": 0.478,
+      "brier": 0.7918
+     },
+     {
+      "group": "DI_NGANG/THUONG/SUKIEN",
+      "n": 120,
+      "n_dates": 4,
+      "directional_accuracy": 0.485,
+      "brier": 0.5901
+     },
+     {
+      "group": "GIAM/CAO/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.494,
+      "brier": 0.8915
+     },
+     {
+      "group": "GIAM/THUONG/SUKIEN",
+      "n": 30,
+      "n_dates": 1,
+      "directional_accuracy": 0.536,
+      "brier": 0.7286
+     },
+     {
+      "group": "TANG/THUONG/SUKIEN",
+      "n": 30,
+      "n_dates": 1,
+      "directional_accuracy": 0.464,
+      "brier": 0.5501
+     }
+    ]
+   }
+  },
+  "5": {
+   "train": {
+    "score": {
+     "n": 13338,
+     "open": 0,
+     "overdue": 0,
+     "n_dates": 451,
+     "enough_data": true,
+     "verdict": "KHONG_KHAC_MOC",
+     "base_rates": [
+      0.281,
+      0.292,
+      0.426
+     ],
+     "brier": 0.665,
+     "brier_base": 0.6715,
+     "brier_diff_ci": [
+      -0.0065,
+      -0.0282,
+      0.0116
+     ],
+     "brier_vs_hard_ci": [
+      0.0114,
+      -0.0038,
+      0.0274
+     ],
+     "skill": 0.0097,
+     "log_loss": 1.1055,
+     "log_loss_base": 1.108,
+     "accuracy_ci": [
+      0.411,
+      0.385,
+      0.437
+     ],
+     "accuracy_base": 0.397,
+     "precision_up": 0.337,
+     "recall_up": 0.251,
+     "f1_up": 0.288,
+     "f1_macro": 0.282,
+     "ece": 0.0683,
+     "calibration_p_up": [
+      {
+       "bin": "0-20%",
+       "predicted": 0.183,
+       "observed": 0.194,
+       "n": 93
+      },
+      {
+       "bin": "20-40%",
+       "predicted": 0.316,
+       "observed": 0.261,
+       "n": 9719
+      },
+      {
+       "bin": "40-60%",
+       "predicted": 0.45,
+       "observed": 0.34,
+       "n": 3519
+      },
+      {
+       "bin": "60-80%",
+       "predicted": 0.62,
+       "observed": 0.143,
+       "n": 7
+      }
+     ],
+     "direction": {
+      "n": 13091,
+      "excluded": 247,
+      "accuracy_ci": [
+       0.499,
+       0.453,
+       0.542
+      ],
+      "always_up": 0.488,
+      "buckets": [
+       {
+        "confidence": "50%-55%",
+        "n": 2053,
+        "mean_confidence": 0.528,
+        "accuracy": 0.512
+       },
+       {
+        "confidence": "55%-60%",
+        "n": 2808,
+        "mean_confidence": 0.574,
+        "accuracy": 0.463
+       },
+       {
+        "confidence": "60%-65%",
+        "n": 2144,
+        "mean_confidence": 0.621,
+        "accuracy": 0.419
+       },
+       {
+        "confidence": "65%-70%",
+        "n": 1702,
+        "mean_confidence": 0.675,
+        "accuracy": 0.485
+       },
+       {
+        "confidence": "70%-80%",
+        "n": 3535,
+        "mean_confidence": 0.743,
+        "accuracy": 0.551
+       },
+       {
+        "confidence": "80%-100%",
+        "n": 849,
+        "mean_confidence": 0.838,
+        "accuracy": 0.591
+       }
+      ],
+      "target": {
+       "target": 0.7,
+       "baseline": 0.6,
+       "min_confidence": 0.0,
+       "n": 13091,
+       "coverage": 1.0,
+       "accuracy_ci99": [
+        0.499,
+        0.444,
+        0.556
+       ],
+       "verdict": "KEM_BASELINE"
+      }
+     },
+     "range": {
+      "n": 13338,
+      "coverage_ci": [
+       0.746,
+       0.71,
+       0.78
+      ],
+      "target": 0.8,
+      "verdict": "QUA_HEP",
+      "avg_width_pct": 11.42,
+      "pinball_pct": 1.355,
+      "mae_pct": 4.07,
+      "mae_no_change_pct": 3.986,
+      "rmse_pct": 5.563,
+      "rmse_no_change_pct": 5.466,
+      "strict_success": 0.396
+     },
+     "ic": {
+      "n_dates": 451,
+      "mean_ci99": [
+       0.0058,
+       -0.0581,
+       0.0736
+      ],
+      "verdict": "CHUA_THAY"
+     },
+     "by_regime": {
+      "DI_NGANG/CAO": {
+       "n": 322,
+       "brier": 0.5829,
+       "brier_base": 0.6107
+      },
+      "DI_NGANG/CAO/SUKIEN": {
+       "n": 174,
+       "brier": 0.7002,
+       "brier_base": 0.679
+      },
+      "DI_NGANG/THAP": {
+       "n": 810,
+       "brier": 0.6258,
+       "brier_base": 0.6195
+      },
+      "DI_NGANG/THUONG": {
+       "n": 3122,
+       "brier": 0.68,
+       "brier_base": 0.6647
+      },
+      "DI_NGANG/THUONG/SUKIEN": {
+       "n": 60,
+       "brier": 0.6359,
+       "brier_base": 0.6473
+      },
+      "GIAM/CAO": {
+       "n": 1620,
+       "brier": 0.704,
+       "brier_base": 0.6867
+      },
+      "GIAM/CAO/SUKIEN": {
+       "n": 450,
+       "brier": 0.6848,
+       "brier_base": 0.6861
+      },
+      "GIAM/THAP": {
+       "n": 60,
+       "brier": 0.7,
+       "brier_base": 0.664
+      },
+      "GIAM/THUONG": {
+       "n": 870,
+       "brier": 0.6696,
+       "brier_base": 0.6618
+      },
+      "GIAM/THUONG/SUKIEN": {
+       "n": 90,
+       "brier": 0.7887,
+       "brier_base": 0.7467
+      },
+      "TANG/CAO": {
+       "n": 667,
+       "brier": 0.6176,
+       "brier_base": 0.802
+      },
+      "TANG/CAO/SUKIEN": {
+       "n": 110,
+       "brier": 0.5809,
+       "brier_base": 1.3259
+      },
+      "TANG/THAP": {
+       "n": 1226,
+       "brier": 0.6097,
+       "brier_base": 0.6146
+      },
+      "TANG/THUONG": {
+       "n": 3475,
+       "brier": 0.6602,
+       "brier_base": 0.6594
+      },
+      "TANG/THUONG/SUKIEN": {
+       "n": 282,
+       "brier": 0.8154,
+       "brier_base": 0.6938
+      }
+     }
+    },
+    "by_sector": [
+     {
+      "group": "Ngân hàng",
+      "n": 6129,
+      "n_dates": 451,
+      "directional_accuracy": 0.497,
+      "brier": 0.6641
+     },
+     {
+      "group": "Khác",
+      "n": 4059,
+      "n_dates": 451,
+      "directional_accuracy": 0.508,
+      "brier": 0.6778
+     },
+     {
+      "group": "Bất động sản",
+      "n": 1797,
+      "n_dates": 451,
+      "directional_accuracy": 0.472,
+      "brier": 0.6437
+     },
+     {
+      "group": "Hàng tiêu dùng",
+      "n": 1353,
+      "n_dates": 451,
+      "directional_accuracy": 0.51,
+      "brier": 0.6586
+     }
+    ],
+    "by_regime": [
+     {
+      "group": "TANG/THUONG",
+      "n": 3475,
+      "n_dates": 119,
+      "directional_accuracy": 0.519,
+      "brier": 0.6602
+     },
+     {
+      "group": "DI_NGANG/THUONG",
+      "n": 3122,
+      "n_dates": 105,
+      "directional_accuracy": 0.439,
+      "brier": 0.68
+     },
+     {
+      "group": "GIAM/CAO",
+      "n": 1620,
+      "n_dates": 54,
+      "directional_accuracy": 0.416,
+      "brier": 0.704
+     },
+     {
+      "group": "TANG/THAP",
+      "n": 1226,
+      "n_dates": 41,
+      "directional_accuracy": 0.526,
+      "brier": 0.6097
+     },
+     {
+      "group": "GIAM/THUONG",
+      "n": 870,
+      "n_dates": 29,
+      "directional_accuracy": 0.518,
+      "brier": 0.6696
+     },
+     {
+      "group": "DI_NGANG/THAP",
+      "n": 810,
+      "n_dates": 27,
+      "directional_accuracy": 0.483,
+      "brier": 0.6258
+     },
+     {
+      "group": "TANG/CAO",
+      "n": 667,
+      "n_dates": 23,
+      "directional_accuracy": 0.644,
+      "brier": 0.6176
+     },
+     {
+      "group": "GIAM/CAO/SUKIEN",
+      "n": 450,
+      "n_dates": 15,
+      "directional_accuracy": 0.555,
+      "brier": 0.6848
+     },
+     {
+      "group": "DI_NGANG/CAO",
+      "n": 322,
+      "n_dates": 11,
+      "directional_accuracy": 0.765,
+      "brier": 0.5829
+     },
+     {
+      "group": "TANG/THUONG/SUKIEN",
+      "n": 282,
+      "n_dates": 10,
+      "directional_accuracy": 0.4,
+      "brier": 0.8154
+     },
+     {
+      "group": "DI_NGANG/CAO/SUKIEN",
+      "n": 174,
+      "n_dates": 6,
+      "directional_accuracy": 0.462,
+      "brier": 0.7002
+     },
+     {
+      "group": "TANG/CAO/SUKIEN",
+      "n": 110,
+      "n_dates": 4,
+      "directional_accuracy": 0.9,
+      "brier": 0.5809
+     },
+     {
+      "group": "GIAM/THUONG/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.167,
+      "brier": 0.7887
+     },
+     {
+      "group": "GIAM/THAP",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.525,
+      "brier": 0.7
+     },
+     {
+      "group": "DI_NGANG/THUONG/SUKIEN",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.78,
+      "brier": 0.6359
+     }
+    ]
+   },
+   "val": {
+    "score": {
+     "n": 10170,
+     "open": 0,
+     "overdue": 0,
+     "n_dates": 339,
+     "enough_data": true,
+     "verdict": "KHONG_KHAC_MOC",
+     "base_rates": [
+      0.282,
+      0.2,
+      0.518
+     ],
+     "brier": 0.6231,
+     "brier_base": 0.6223,
+     "brier_diff_ci": [
+      0.0008,
+      -0.018,
+      0.0197
+     ],
+     "brier_vs_hard_ci": [
+      0.0109,
+      0.0011,
+      0.0209
+     ],
+     "skill": -0.0013,
+     "log_loss": 1.0372,
+     "log_loss_base": 1.0358,
+     "accuracy_ci": [
+      0.509,
+      0.472,
+      0.545
+     ],
+     "accuracy_base": 0.506,
+     "precision_up": 0.393,
+     "recall_up": 0.094,
+     "f1_up": 0.151,
+     "f1_macro": 0.291,
+     "ece": 0.056,
+     "calibration_p_up": [
+      {
+       "bin": "0-20%",
+       "predicted": 0.172,
+       "observed": 0.215,
+       "n": 540
+      },
+      {
+       "bin": "20-40%",
+       "predicted": 0.285,
+       "observed": 0.286,
+       "n": 9614
+      },
+      {
+       "bin": "40-60%",
+       "predicted": 0.401,
+       "observed": 0.312,
+       "n": 16
+      }
+     ],
+     "direction": {
+      "n": 9745,
+      "excluded": 425,
+      "accuracy_ci": [
+       0.51,
+       0.487,
+       0.532
+      ],
+      "always_up": 0.543,
+      "buckets": [
+       {
+        "confidence": "50%-55%",
+        "n": 7437,
+        "mean_confidence": 0.523,
+        "accuracy": 0.511
+       },
+       {
+        "confidence": "55%-60%",
+        "n": 2025,
+        "mean_confidence": 0.564,
+        "accuracy": 0.503
+       },
+       {
+        "confidence": "60%-65%",
+        "n": 212,
+        "mean_confidence": 0.625,
+        "accuracy": 0.491
+       },
+       {
+        "confidence": "65%-70%",
+        "n": 71,
+        "mean_confidence": 0.66,
+        "accuracy": 0.577
+       }
+      ],
+      "target": {
+       "target": 0.7,
+       "baseline": 0.6,
+       "min_confidence": 0.0,
+       "n": 9745,
+       "coverage": 1.0,
+       "accuracy_ci99": [
+        0.51,
+        0.481,
+        0.539
+       ],
+       "verdict": "KEM_BASELINE"
+      }
+     },
+     "range": {
+      "n": 10170,
+      "coverage_ci": [
+       0.864,
+       0.836,
+       0.889
+      ],
+      "target": 0.8,
+      "verdict": "QUA_RONG",
+      "avg_width_pct": 11.79,
+      "pinball_pct": 1.024,
+      "mae_pct": 3.03,
+      "mae_no_change_pct": 3.029,
+      "rmse_pct": 4.248,
+      "rmse_no_change_pct": 4.252,
+      "strict_success": 0.502
+     },
+     "ic": {
+      "n_dates": 339,
+      "mean_ci99": [
+       0.0437,
+       -0.0051,
+       0.0965
+      ],
+      "verdict": "CHUA_THAY"
+     },
+     "by_regime": {
+      "DI_NGANG/CAO": {
+       "n": 60,
+       "brier": 0.6858,
+       "brier_base": 0.7683
+      },
+      "DI_NGANG/THAP": {
+       "n": 900,
+       "brier": 0.5338,
+       "brier_base": 0.5107
+      },
+      "DI_NGANG/THUONG": {
+       "n": 1980,
+       "brier": 0.6227,
+       "brier_base": 0.6209
+      },
+      "DI_NGANG/THUONG/SUKIEN": {
+       "n": 90,
+       "brier": 0.59,
+       "brier_base": 0.6364
+      },
+      "GIAM/CAO": {
+       "n": 1200,
+       "brier": 0.6548,
+       "brier_base": 0.6567
+      },
+      "GIAM/CAO/SUKIEN": {
+       "n": 90,
+       "brier": 0.7003,
+       "brier_base": 0.7244
+      },
+      "GIAM/THAP": {
+       "n": 180,
+       "brier": 0.5405,
+       "brier_base": 0.5184
+      },
+      "GIAM/THUONG": {
+       "n": 1020,
+       "brier": 0.6671,
+       "brier_base": 0.6927
+      },
+      "TANG/THAP": {
+       "n": 1860,
+       "brier": 0.5969,
+       "brier_base": 0.5378
+      },
+      "TANG/THUONG": {
+       "n": 2610,
+       "brier": 0.6442,
+       "brier_base": 0.68
+      },
+      "TANG/THUONG/SUKIEN": {
+       "n": 180,
+       "brier": 0.618,
+       "brier_base": 0.5995
+      }
+     }
+    },
+    "by_sector": [
+     {
+      "group": "Ngân hàng",
+      "n": 4746,
+      "n_dates": 339,
+      "directional_accuracy": 0.504,
+      "brier": 0.62
+     },
+     {
+      "group": "Khác",
+      "n": 3051,
+      "n_dates": 339,
+      "directional_accuracy": 0.507,
+      "brier": 0.6222
+     },
+     {
+      "group": "Bất động sản",
+      "n": 1356,
+      "n_dates": 339,
+      "directional_accuracy": 0.514,
+      "brier": 0.6238
+     },
+     {
+      "group": "Hàng tiêu dùng",
+      "n": 1017,
+      "n_dates": 339,
+      "directional_accuracy": 0.535,
+      "brier": 0.6392
+     }
+    ],
+    "by_regime": [
+     {
+      "group": "TANG/THUONG",
+      "n": 2610,
+      "n_dates": 87,
+      "directional_accuracy": 0.48,
+      "brier": 0.6442
+     },
+     {
+      "group": "DI_NGANG/THUONG",
+      "n": 1980,
+      "n_dates": 66,
+      "directional_accuracy": 0.538,
+      "brier": 0.6227
+     },
+     {
+      "group": "TANG/THAP",
+      "n": 1860,
+      "n_dates": 62,
+      "directional_accuracy": 0.516,
+      "brier": 0.5969
+     },
+     {
+      "group": "GIAM/CAO",
+      "n": 1200,
+      "n_dates": 40,
+      "directional_accuracy": 0.562,
+      "brier": 0.6548
+     },
+     {
+      "group": "GIAM/THUONG",
+      "n": 1020,
+      "n_dates": 34,
+      "directional_accuracy": 0.474,
+      "brier": 0.6671
+     },
+     {
+      "group": "DI_NGANG/THAP",
+      "n": 900,
+      "n_dates": 30,
+      "directional_accuracy": 0.478,
+      "brier": 0.5338
+     },
+     {
+      "group": "GIAM/THAP",
+      "n": 180,
+      "n_dates": 6,
+      "directional_accuracy": 0.514,
+      "brier": 0.5405
+     },
+     {
+      "group": "TANG/THUONG/SUKIEN",
+      "n": 180,
+      "n_dates": 6,
+      "directional_accuracy": 0.614,
+      "brier": 0.618
+     },
+     {
+      "group": "DI_NGANG/THUONG/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.417,
+      "brier": 0.59
+     },
+     {
+      "group": "GIAM/CAO/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.414,
+      "brier": 0.7003
+     },
+     {
+      "group": "DI_NGANG/CAO",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.667,
+      "brier": 0.6858
+     }
+    ]
+   },
+   "test": {
+    "score": {
+     "n": 10050,
+     "open": 0,
+     "overdue": 0,
+     "n_dates": 335,
+     "enough_data": true,
+     "verdict": "KHONG_KHAC_MOC",
+     "base_rates": [
+      0.294,
+      0.234,
+      0.472
+     ],
+     "brier": 0.644,
+     "brier_base": 0.6461,
+     "brier_diff_ci": [
+      -0.0021,
+      -0.0123,
+      0.0066
+     ],
+     "brier_vs_hard_ci": [
+      0.0081,
+      0.0013,
+      0.0144
+     ],
+     "skill": 0.0032,
+     "log_loss": 1.0655,
+     "log_loss_base": 1.0714,
+     "accuracy_ci": [
+      0.448,
+      0.419,
+      0.476
+     ],
+     "accuracy_base": 0.455,
+     "precision_up": 0.273,
+     "recall_up": 0.134,
+     "f1_up": 0.18,
+     "f1_macro": 0.277,
+     "ece": 0.0479,
+     "calibration_p_up": [
+      {
+       "bin": "0-20%",
+       "predicted": 0.182,
+       "observed": 0.275,
+       "n": 618
+      },
+      {
+       "bin": "20-40%",
+       "predicted": 0.31,
+       "observed": 0.296,
+       "n": 9212
+      },
+      {
+       "bin": "40-60%",
+       "predicted": 0.409,
+       "observed": 0.291,
+       "n": 220
+      }
+     ],
+     "direction": {
+      "n": 9680,
+      "excluded": 370,
+      "accuracy_ci": [
+       0.527,
+       0.495,
+       0.558
+      ],
+      "always_up": 0.526,
+      "buckets": [
+       {
+        "confidence": "50%-55%",
+        "n": 4374,
+        "mean_confidence": 0.527,
+        "accuracy": 0.507
+       },
+       {
+        "confidence": "55%-60%",
+        "n": 3745,
+        "mean_confidence": 0.572,
+        "accuracy": 0.551
+       },
+       {
+        "confidence": "60%-65%",
+        "n": 1172,
+        "mean_confidence": 0.619,
+        "accuracy": 0.541
+       },
+       {
+        "confidence": "65%-70%",
+        "n": 354,
+        "mean_confidence": 0.677,
+        "accuracy": 0.486
+       },
+       {
+        "confidence": "70%-80%",
+        "n": 35,
+        "mean_confidence": 0.708,
+        "accuracy": 0.457
+       }
+      ],
+      "target": {
+       "target": 0.7,
+       "baseline": 0.6,
+       "min_confidence": 0.0,
+       "n": 9680,
+       "coverage": 1.0,
+       "accuracy_ci99": [
+        0.527,
+        0.488,
+        0.569
+       ],
+       "verdict": "KEM_BASELINE"
+      }
+     },
+     "range": {
+      "n": 10050,
+      "coverage_ci": [
+       0.83,
+       0.796,
+       0.86
+      ],
+      "target": 0.8,
+      "verdict": "KHOP",
+      "avg_width_pct": 9.21,
+      "pinball_pct": 0.946,
+      "mae_pct": 2.747,
+      "mae_no_change_pct": 2.739,
+      "rmse_pct": 4.037,
+      "rmse_no_change_pct": 4.035,
+      "strict_success": 0.438
+     },
+     "ic": {
+      "n_dates": 335,
+      "mean_ci99": [
+       0.0486,
+       -0.0207,
+       0.1175
+      ],
+      "verdict": "CHUA_THAY"
+     },
+     "by_regime": {
+      "DI_NGANG/CAO": {
+       "n": 900,
+       "brier": 0.6599,
+       "brier_base": 0.7155
+      },
+      "DI_NGANG/CAO/SUKIEN": {
+       "n": 150,
+       "brier": 0.6974,
+       "brier_base": 0.7344
+      },
+      "DI_NGANG/THAP": {
+       "n": 1200,
+       "brier": 0.6301,
+       "brier_base": 0.6209
+      },
+      "DI_NGANG/THUONG": {
+       "n": 4020,
+       "brier": 0.629,
+       "brier_base": 0.6231
+      },
+      "DI_NGANG/THUONG/SUKIEN": {
+       "n": 120,
+       "brier": 0.619,
+       "brier_base": 0.6008
+      },
+      "GIAM/CAO/SUKIEN": {
+       "n": 90,
+       "brier": 0.7816,
+       "brier_base": 0.8117
+      },
+      "GIAM/THAP": {
+       "n": 240,
+       "brier": 0.6294,
+       "brier_base": 0.5978
+      },
+      "GIAM/THUONG": {
+       "n": 480,
+       "brier": 0.615,
+       "brier_base": 0.6313
+      },
+      "GIAM/THUONG/SUKIEN": {
+       "n": 30,
+       "brier": 0.6783,
+       "brier_base": 0.7376
+      },
+      "TANG/CAO": {
+       "n": 210,
+       "brier": 0.6303,
+       "brier_base": 0.6643
+      },
+      "TANG/CAO/SUKIEN": {
+       "n": 60,
+       "brier": 0.6838,
+       "brier_base": 0.6198
+      },
+      "TANG/THAP": {
+       "n": 1560,
+       "brier": 0.6609,
+       "brier_base": 0.6532
+      },
+      "TANG/THUONG": {
+       "n": 960,
+       "brier": 0.682,
+       "brier_base": 0.6889
+      },
+      "TANG/THUONG/SUKIEN": {
+       "n": 30,
+       "brier": 0.6273,
+       "brier_base": 0.6134
+      }
+     }
+    },
+    "by_sector": [
+     {
+      "group": "Ngân hàng",
+      "n": 4690,
+      "n_dates": 335,
+      "directional_accuracy": 0.543,
+      "brier": 0.6395
+     },
+     {
+      "group": "Khác",
+      "n": 3015,
+      "n_dates": 335,
+      "directional_accuracy": 0.521,
+      "brier": 0.6537
+     },
+     {
+      "group": "Bất động sản",
+      "n": 1340,
+      "n_dates": 335,
+      "directional_accuracy": 0.491,
+      "brier": 0.6431
+     },
+     {
+      "group": "Hàng tiêu dùng",
+      "n": 1005,
+      "n_dates": 335,
+      "directional_accuracy": 0.52,
+      "brier": 0.6371
+     }
+    ],
+    "by_regime": [
+     {
+      "group": "DI_NGANG/THUONG",
+      "n": 4020,
+      "n_dates": 134,
+      "directional_accuracy": 0.543,
+      "brier": 0.629
+     },
+     {
+      "group": "TANG/THAP",
+      "n": 1560,
+      "n_dates": 52,
+      "directional_accuracy": 0.436,
+      "brier": 0.6609
+     },
+     {
+      "group": "DI_NGANG/THAP",
+      "n": 1200,
+      "n_dates": 40,
+      "directional_accuracy": 0.49,
+      "brier": 0.6301
+     },
+     {
+      "group": "TANG/THUONG",
+      "n": 960,
+      "n_dates": 32,
+      "directional_accuracy": 0.495,
+      "brier": 0.682
+     },
+     {
+      "group": "DI_NGANG/CAO",
+      "n": 900,
+      "n_dates": 30,
+      "directional_accuracy": 0.593,
+      "brier": 0.6599
+     },
+     {
+      "group": "GIAM/THUONG",
+      "n": 480,
+      "n_dates": 16,
+      "directional_accuracy": 0.667,
+      "brier": 0.615
+     },
+     {
+      "group": "GIAM/THAP",
+      "n": 240,
+      "n_dates": 8,
+      "directional_accuracy": 0.573,
+      "brier": 0.6294
+     },
+     {
+      "group": "TANG/CAO",
+      "n": 210,
+      "n_dates": 7,
+      "directional_accuracy": 0.589,
+      "brier": 0.6303
+     },
+     {
+      "group": "DI_NGANG/CAO/SUKIEN",
+      "n": 150,
+      "n_dates": 5,
+      "directional_accuracy": 0.5,
+      "brier": 0.6974
+     },
+     {
+      "group": "DI_NGANG/THUONG/SUKIEN",
+      "n": 120,
+      "n_dates": 4,
+      "directional_accuracy": 0.532,
+      "brier": 0.619
+     },
+     {
+      "group": "GIAM/CAO/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.584,
+      "brier": 0.7816
+     },
+     {
+      "group": "TANG/CAO/SUKIEN",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.5,
+      "brier": 0.6838
+     },
+     {
+      "group": "GIAM/THUONG/SUKIEN",
+      "n": 30,
+      "n_dates": 1,
+      "directional_accuracy": 0.655,
+      "brier": 0.6783
+     },
+     {
+      "group": "TANG/THUONG/SUKIEN",
+      "n": 30,
+      "n_dates": 1,
+      "directional_accuracy": 0.5,
+      "brier": 0.6273
+     }
+    ]
+   }
+  },
+  "10": {
+   "train": {
+    "score": {
+     "n": 13338,
+     "open": 0,
+     "overdue": 0,
+     "n_dates": 451,
+     "enough_data": true,
+     "verdict": "KHONG_KHAC_MOC",
+     "base_rates": [
+      0.29,
+      0.299,
+      0.412
+     ],
+     "brier": 0.6814,
+     "brier_base": 0.6769,
+     "brier_diff_ci": [
+      0.0044,
+      -0.0214,
+      0.0251
+     ],
+     "brier_vs_hard_ci": [
+      0.024,
+      -0.003,
+      0.0505
+     ],
+     "skill": -0.0066,
+     "log_loss": 1.1399,
+     "log_loss_base": 1.1172,
+     "accuracy_ci": [
+      0.372,
+      0.335,
+      0.407
+     ],
+     "accuracy_base": 0.389,
+     "precision_up": 0.316,
+     "recall_up": 0.496,
+     "f1_up": 0.386,
+     "f1_macro": 0.292,
+     "ece": 0.0897,
+     "calibration_p_up": [
+      {
+       "bin": "20-40%",
+       "predicted": 0.329,
+       "observed": 0.263,
+       "n": 7054
+      },
+      {
+       "bin": "40-60%",
+       "predicted": 0.473,
+       "observed": 0.296,
+       "n": 5535
+      },
+      {
+       "bin": "60-80%",
+       "predicted": 0.657,
+       "observed": 0.495,
+       "n": 747
+      },
+      {
+       "bin": "80-100%",
+       "predicted": 0.805,
+       "observed": 0.0,
+       "n": 2
+      }
+     ],
+     "direction": {
+      "n": 13162,
+      "excluded": 176,
+      "accuracy_ci": [
+       0.502,
+       0.445,
+       0.557
+      ],
+      "always_up": 0.495,
+      "buckets": [
+       {
+        "confidence": "50%-55%",
+        "n": 1543,
+        "mean_confidence": 0.524,
+        "accuracy": 0.482
+       },
+       {
+        "confidence": "55%-60%",
+        "n": 1741,
+        "mean_confidence": 0.577,
+        "accuracy": 0.483
+       },
+       {
+        "confidence": "60%-65%",
+        "n": 2114,
+        "mean_confidence": 0.625,
+        "accuracy": 0.461
+       },
+       {
+        "confidence": "65%-70%",
+        "n": 1783,
+        "mean_confidence": 0.672,
+        "accuracy": 0.436
+       },
+       {
+        "confidence": "70%-80%",
+        "n": 3487,
+        "mean_confidence": 0.751,
+        "accuracy": 0.514
+       },
+       {
+        "confidence": "80%-100%",
+        "n": 2494,
+        "mean_confidence": 0.862,
+        "accuracy": 0.591
+       }
+      ],
+      "target": {
+       "target": 0.7,
+       "baseline": 0.6,
+       "min_confidence": 0.0,
+       "n": 13162,
+       "coverage": 1.0,
+       "accuracy_ci99": [
+        0.502,
+        0.427,
+        0.575
+       ],
+       "verdict": "KEM_BASELINE"
+      }
+     },
+     "range": {
+      "n": 13338,
+      "coverage_ci": [
+       0.734,
+       0.685,
+       0.778
+      ],
+      "target": 0.8,
+      "verdict": "QUA_HEP",
+      "avg_width_pct": 16.93,
+      "pinball_pct": 1.938,
+      "mae_pct": 5.905,
+      "mae_no_change_pct": 5.649,
+      "rmse_pct": 7.831,
+      "rmse_no_change_pct": 7.578,
+      "strict_success": 0.34
+     },
+     "ic": {
+      "n_dates": 451,
+      "mean_ci99": [
+       0.0016,
+       -0.0866,
+       0.1023
+      ],
+      "verdict": "CHUA_THAY"
+     },
+     "by_regime": {
+      "DI_NGANG/CAO": {
+       "n": 322,
+       "brier": 0.597,
+       "brier_base": 0.6066
+      },
+      "DI_NGANG/CAO/SUKIEN": {
+       "n": 174,
+       "brier": 0.6672,
+       "brier_base": 0.6528
+      },
+      "DI_NGANG/THAP": {
+       "n": 810,
+       "brier": 0.6593,
+       "brier_base": 0.6388
+      },
+      "DI_NGANG/THUONG": {
+       "n": 3122,
+       "brier": 0.7065,
+       "brier_base": 0.6816
+      },
+      "DI_NGANG/THUONG/SUKIEN": {
+       "n": 60,
+       "brier": 0.5693,
+       "brier_base": 0.644
+      },
+      "GIAM/CAO": {
+       "n": 1620,
+       "brier": 0.7176,
+       "brier_base": 0.6878
+      },
+      "GIAM/CAO/SUKIEN": {
+       "n": 450,
+       "brier": 0.7018,
+       "brier_base": 0.6899
+      },
+      "GIAM/THAP": {
+       "n": 60,
+       "brier": 0.5945,
+       "brier_base": 0.5859
+      },
+      "GIAM/THUONG": {
+       "n": 870,
+       "brier": 0.6761,
+       "brier_base": 0.672
+      },
+      "GIAM/THUONG/SUKIEN": {
+       "n": 90,
+       "brier": 0.7298,
+       "brier_base": 0.6799
+      },
+      "TANG/CAO": {
+       "n": 667,
+       "brier": 0.5974,
+       "brier_base": 0.8435
+      },
+      "TANG/CAO/SUKIEN": {
+       "n": 110,
+       "brier": 0.4422,
+       "brier_base": 0.6667
+      },
+      "TANG/THAP": {
+       "n": 1226,
+       "brier": 0.6363,
+       "brier_base": 0.6224
+      },
+      "TANG/THUONG": {
+       "n": 3475,
+       "brier": 0.6829,
+       "brier_base": 0.6707
+      },
+      "TANG/THUONG/SUKIEN": {
+       "n": 282,
+       "brier": 0.8432,
+       "brier_base": 0.7108
+      }
+     }
+    },
+    "by_sector": [
+     {
+      "group": "Ngân hàng",
+      "n": 6129,
+      "n_dates": 451,
+      "directional_accuracy": 0.512,
+      "brier": 0.681
+     },
+     {
+      "group": "Khác",
+      "n": 4059,
+      "n_dates": 451,
+      "directional_accuracy": 0.503,
+      "brier": 0.6904
+     },
+     {
+      "group": "Bất động sản",
+      "n": 1797,
+      "n_dates": 451,
+      "directional_accuracy": 0.504,
+      "brier": 0.6701
+     },
+     {
+      "group": "Hàng tiêu dùng",
+      "n": 1353,
+      "n_dates": 451,
+      "directional_accuracy": 0.448,
+      "brier": 0.6709
+     }
+    ],
+    "by_regime": [
+     {
+      "group": "TANG/THUONG",
+      "n": 3475,
+      "n_dates": 119,
+      "directional_accuracy": 0.505,
+      "brier": 0.6829
+     },
+     {
+      "group": "DI_NGANG/THUONG",
+      "n": 3122,
+      "n_dates": 105,
+      "directional_accuracy": 0.42,
+      "brier": 0.7065
+     },
+     {
+      "group": "GIAM/CAO",
+      "n": 1620,
+      "n_dates": 54,
+      "directional_accuracy": 0.421,
+      "brier": 0.7176
+     },
+     {
+      "group": "TANG/THAP",
+      "n": 1226,
+      "n_dates": 41,
+      "directional_accuracy": 0.561,
+      "brier": 0.6363
+     },
+     {
+      "group": "GIAM/THUONG",
+      "n": 870,
+      "n_dates": 29,
+      "directional_accuracy": 0.577,
+      "brier": 0.6761
+     },
+     {
+      "group": "DI_NGANG/THAP",
+      "n": 810,
+      "n_dates": 27,
+      "directional_accuracy": 0.476,
+      "brier": 0.6593
+     },
+     {
+      "group": "TANG/CAO",
+      "n": 667,
+      "n_dates": 23,
+      "directional_accuracy": 0.68,
+      "brier": 0.5974
+     },
+     {
+      "group": "GIAM/CAO/SUKIEN",
+      "n": 450,
+      "n_dates": 15,
+      "directional_accuracy": 0.491,
+      "brier": 0.7018
+     },
+     {
+      "group": "DI_NGANG/CAO",
+      "n": 322,
+      "n_dates": 11,
+      "directional_accuracy": 0.752,
+      "brier": 0.597
+     },
+     {
+      "group": "TANG/THUONG/SUKIEN",
+      "n": 282,
+      "n_dates": 10,
+      "directional_accuracy": 0.383,
+      "brier": 0.8432
+     },
+     {
+      "group": "DI_NGANG/CAO/SUKIEN",
+      "n": 174,
+      "n_dates": 6,
+      "directional_accuracy": 0.634,
+      "brier": 0.6672
+     },
+     {
+      "group": "TANG/CAO/SUKIEN",
+      "n": 110,
+      "n_dates": 4,
+      "directional_accuracy": 0.973,
+      "brier": 0.4422
+     },
+     {
+      "group": "GIAM/THUONG/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.267,
+      "brier": 0.7298
+     },
+     {
+      "group": "GIAM/THAP",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.793,
+      "brier": 0.5945
+     },
+     {
+      "group": "DI_NGANG/THUONG/SUKIEN",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.9,
+      "brier": 0.5693
+     }
+    ]
+   },
+   "val": {
+    "score": {
+     "n": 10170,
+     "open": 0,
+     "overdue": 0,
+     "n_dates": 339,
+     "enough_data": true,
+     "verdict": "KHONG_KHAC_MOC",
+     "base_rates": [
+      0.305,
+      0.197,
+      0.499
+     ],
+     "brier": 0.6342,
+     "brier_base": 0.6512,
+     "brier_diff_ci": [
+      -0.017,
+      -0.0606,
+      0.0191
+     ],
+     "brier_vs_hard_ci": [
+      0.0143,
+      -0.0011,
+      0.0289
+     ],
+     "skill": 0.0262,
+     "log_loss": 1.0528,
+     "log_loss_base": 1.0789,
+     "accuracy_ci": [
+      0.481,
+      0.436,
+      0.527
+     ],
+     "accuracy_base": 0.477,
+     "precision_up": 0.411,
+     "recall_up": 0.176,
+     "f1_up": 0.246,
+     "f1_macro": 0.327,
+     "ece": 0.0674,
+     "calibration_p_up": [
+      {
+       "bin": "0-20%",
+       "predicted": 0.159,
+       "observed": 0.272,
+       "n": 423
+      },
+      {
+       "bin": "20-40%",
+       "predicted": 0.298,
+       "observed": 0.303,
+       "n": 9572
+      },
+      {
+       "bin": "40-60%",
+       "predicted": 0.414,
+       "observed": 0.491,
+       "n": 175
+      }
+     ],
+     "direction": {
+      "n": 9863,
+      "excluded": 307,
+      "accuracy_ci": [
+       0.518,
+       0.493,
+       0.545
+      ],
+      "always_up": 0.565,
+      "buckets": [
+       {
+        "confidence": "50%-55%",
+        "n": 6161,
+        "mean_confidence": 0.525,
+        "accuracy": 0.522
+       },
+       {
+        "confidence": "55%-60%",
+        "n": 3049,
+        "mean_confidence": 0.568,
+        "accuracy": 0.501
+       },
+       {
+        "confidence": "60%-65%",
+        "n": 370,
+        "mean_confidence": 0.62,
+        "accuracy": 0.573
+       },
+       {
+        "confidence": "65%-70%",
+        "n": 190,
+        "mean_confidence": 0.672,
+        "accuracy": 0.547
+       },
+       {
+        "confidence": "70%-80%",
+        "n": 93,
+        "mean_confidence": 0.716,
+        "accuracy": 0.516
+       }
+      ],
+      "target": {
+       "target": 0.7,
+       "baseline": 0.6,
+       "min_confidence": 0.0,
+       "n": 9863,
+       "coverage": 1.0,
+       "accuracy_ci99": [
+        0.518,
+        0.483,
+        0.557
+       ],
+       "verdict": "KEM_BASELINE"
+      }
+     },
+     "range": {
+      "n": 10170,
+      "coverage_ci": [
+       0.861,
+       0.826,
+       0.893
+      ],
+      "target": 0.8,
+      "verdict": "QUA_RONG",
+      "avg_width_pct": 17.01,
+      "pinball_pct": 1.466,
+      "mae_pct": 4.35,
+      "mae_no_change_pct": 4.352,
+      "rmse_pct": 6.049,
+      "rmse_no_change_pct": 6.065,
+      "strict_success": 0.463
+     },
+     "ic": {
+      "n_dates": 339,
+      "mean_ci99": [
+       0.0397,
+       -0.031,
+       0.1062
+      ],
+      "verdict": "CHUA_THAY"
+     },
+     "by_regime": {
+      "DI_NGANG/CAO": {
+       "n": 60,
+       "brier": 0.6581,
+       "brier_base": 0.7686
+      },
+      "DI_NGANG/THAP": {
+       "n": 900,
+       "brier": 0.5772,
+       "brier_base": 0.5619
+      },
+      "DI_NGANG/THUONG": {
+       "n": 1980,
+       "brier": 0.6243,
+       "brier_base": 0.6178
+      },
+      "DI_NGANG/THUONG/SUKIEN": {
+       "n": 90,
+       "brier": 0.61,
+       "brier_base": 0.6462
+      },
+      "GIAM/CAO": {
+       "n": 1200,
+       "brier": 0.6462,
+       "brier_base": 0.7454
+      },
+      "GIAM/CAO/SUKIEN": {
+       "n": 90,
+       "brier": 0.7119,
+       "brier_base": 0.7141
+      },
+      "GIAM/THAP": {
+       "n": 180,
+       "brier": 0.5371,
+       "brier_base": 0.5003
+      },
+      "GIAM/THUONG": {
+       "n": 1020,
+       "brier": 0.6612,
+       "brier_base": 0.6853
+      },
+      "TANG/THAP": {
+       "n": 1860,
+       "brier": 0.622,
+       "brier_base": 0.5633
+      },
+      "TANG/THUONG": {
+       "n": 2610,
+       "brier": 0.6542,
+       "brier_base": 0.718
+      },
+      "TANG/THUONG/SUKIEN": {
+       "n": 180,
+       "brier": 0.6923,
+       "brier_base": 0.6673
+      }
+     }
+    },
+    "by_sector": [
+     {
+      "group": "Ngân hàng",
+      "n": 4746,
+      "n_dates": 339,
+      "directional_accuracy": 0.522,
+      "brier": 0.629
+     },
+     {
+      "group": "Khác",
+      "n": 3051,
+      "n_dates": 339,
+      "directional_accuracy": 0.517,
+      "brier": 0.6326
+     },
+     {
+      "group": "Bất động sản",
+      "n": 1356,
+      "n_dates": 339,
+      "directional_accuracy": 0.482,
+      "brier": 0.6369
+     },
+     {
+      "group": "Hàng tiêu dùng",
+      "n": 1017,
+      "n_dates": 339,
+      "directional_accuracy": 0.549,
+      "brier": 0.6592
+     }
+    ],
+    "by_regime": [
+     {
+      "group": "TANG/THUONG",
+      "n": 2610,
+      "n_dates": 87,
+      "directional_accuracy": 0.462,
+      "brier": 0.6542
+     },
+     {
+      "group": "DI_NGANG/THUONG",
+      "n": 1980,
+      "n_dates": 66,
+      "directional_accuracy": 0.547,
+      "brier": 0.6243
+     },
+     {
+      "group": "TANG/THAP",
+      "n": 1860,
+      "n_dates": 62,
+      "directional_accuracy": 0.516,
+      "brier": 0.622
+     },
+     {
+      "group": "GIAM/CAO",
+      "n": 1200,
+      "n_dates": 40,
+      "directional_accuracy": 0.589,
+      "brier": 0.6462
+     },
+     {
+      "group": "GIAM/THUONG",
+      "n": 1020,
+      "n_dates": 34,
+      "directional_accuracy": 0.534,
+      "brier": 0.6612
+     },
+     {
+      "group": "DI_NGANG/THAP",
+      "n": 900,
+      "n_dates": 30,
+      "directional_accuracy": 0.484,
+      "brier": 0.5772
+     },
+     {
+      "group": "GIAM/THAP",
+      "n": 180,
+      "n_dates": 6,
+      "directional_accuracy": 0.565,
+      "brier": 0.5371
+     },
+     {
+      "group": "TANG/THUONG/SUKIEN",
+      "n": 180,
+      "n_dates": 6,
+      "directional_accuracy": 0.606,
+      "brier": 0.6923
+     },
+     {
+      "group": "DI_NGANG/THUONG/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.524,
+      "brier": 0.61
+     },
+     {
+      "group": "GIAM/CAO/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.511,
+      "brier": 0.7119
+     },
+     {
+      "group": "DI_NGANG/CAO",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.466,
+      "brier": 0.6581
+     }
+    ]
+   },
+   "test": {
+    "score": {
+     "n": 9900,
+     "open": 0,
+     "overdue": 0,
+     "n_dates": 330,
+     "enough_data": true,
+     "verdict": "KHONG_KHAC_MOC",
+     "base_rates": [
+      0.321,
+      0.232,
+      0.446
+     ],
+     "brier": 0.6542,
+     "brier_base": 0.6672,
+     "brier_diff_ci": [
+      -0.013,
+      -0.0428,
+      0.009
+     ],
+     "brier_vs_hard_ci": [
+      0.0106,
+      0.0013,
+      0.0191
+     ],
+     "skill": 0.0195,
+     "log_loss": 1.0797,
+     "log_loss_base": 1.1089,
+     "accuracy_ci": [
+      0.41,
+      0.373,
+      0.447
+     ],
+     "accuracy_base": 0.418,
+     "precision_up": 0.314,
+     "recall_up": 0.314,
+     "f1_up": 0.314,
+     "f1_macro": 0.311,
+     "ece": 0.0515,
+     "calibration_p_up": [
+      {
+       "bin": "0-20%",
+       "predicted": 0.164,
+       "observed": 0.347,
+       "n": 225
+      },
+      {
+       "bin": "20-40%",
+       "predicted": 0.312,
+       "observed": 0.318,
+       "n": 8270
+      },
+      {
+       "bin": "40-60%",
+       "predicted": 0.429,
+       "observed": 0.335,
+       "n": 1405
+      }
+     ],
+     "direction": {
+      "n": 9638,
+      "excluded": 262,
+      "accuracy_ci": [
+       0.542,
+       0.495,
+       0.59
+      ],
+      "always_up": 0.54,
+      "buckets": [
+       {
+        "confidence": "50%-55%",
+        "n": 3793,
+        "mean_confidence": 0.525,
+        "accuracy": 0.519
+       },
+       {
+        "confidence": "55%-60%",
+        "n": 2775,
+        "mean_confidence": 0.574,
+        "accuracy": 0.556
+       },
+       {
+        "confidence": "60%-65%",
+        "n": 2166,
+        "mean_confidence": 0.623,
+        "accuracy": 0.573
+       },
+       {
+        "confidence": "65%-70%",
+        "n": 545,
+        "mean_confidence": 0.668,
+        "accuracy": 0.547
+       },
+       {
+        "confidence": "70%-80%",
+        "n": 359,
+        "mean_confidence": 0.745,
+        "accuracy": 0.474
+       }
+      ],
+      "target": {
+       "target": 0.7,
+       "baseline": 0.6,
+       "min_confidence": 0.0,
+       "n": 9638,
+       "coverage": 1.0,
+       "accuracy_ci99": [
+        0.542,
+        0.481,
+        0.604
+       ],
+       "verdict": "CHUA_CHUNG_MINH"
+      }
+     },
+     "range": {
+      "n": 9900,
+      "coverage_ci": [
+       0.823,
+       0.771,
+       0.865
+      ],
+      "target": 0.8,
+      "verdict": "KHOP",
+      "avg_width_pct": 13.4,
+      "pinball_pct": 1.378,
+      "mae_pct": 4.04,
+      "mae_no_change_pct": 4.022,
+      "rmse_pct": 5.782,
+      "rmse_no_change_pct": 5.762,
+      "strict_success": 0.391
+     },
+     "ic": {
+      "n_dates": 330,
+      "mean_ci99": [
+       0.0654,
+       -0.0344,
+       0.1745
+      ],
+      "verdict": "CHUA_THAY"
+     },
+     "by_regime": {
+      "DI_NGANG/CAO": {
+       "n": 900,
+       "brier": 0.6644,
+       "brier_base": 0.8019
+      },
+      "DI_NGANG/CAO/SUKIEN": {
+       "n": 150,
+       "brier": 0.706,
+       "brier_base": 0.7917
+      },
+      "DI_NGANG/THAP": {
+       "n": 1200,
+       "brier": 0.6385,
+       "brier_base": 0.6104
+      },
+      "DI_NGANG/THUONG": {
+       "n": 4020,
+       "brier": 0.6396,
+       "brier_base": 0.6345
+      },
+      "DI_NGANG/THUONG/SUKIEN": {
+       "n": 120,
+       "brier": 0.6433,
+       "brier_base": 0.6675
+      },
+      "GIAM/CAO/SUKIEN": {
+       "n": 90,
+       "brier": 0.6962,
+       "brier_base": 0.7514
+      },
+      "GIAM/THAP": {
+       "n": 240,
+       "brier": 0.6063,
+       "brier_base": 0.5959
+      },
+      "GIAM/THUONG": {
+       "n": 480,
+       "brier": 0.6161,
+       "brier_base": 0.6555
+      },
+      "GIAM/THUONG/SUKIEN": {
+       "n": 30,
+       "brier": 0.6621,
+       "brier_base": 0.7359
+      },
+      "TANG/CAO": {
+       "n": 210,
+       "brier": 0.6444,
+       "brier_base": 0.8327
+      },
+      "TANG/CAO/SUKIEN": {
+       "n": 60,
+       "brier": 0.6817,
+       "brier_base": 0.8389
+      },
+      "TANG/THAP": {
+       "n": 1560,
+       "brier": 0.7041,
+       "brier_base": 0.697
+      },
+      "TANG/THUONG": {
+       "n": 810,
+       "brier": 0.6674,
+       "brier_base": 0.6469
+      },
+      "TANG/THUONG/SUKIEN": {
+       "n": 30,
+       "brier": 0.6266,
+       "brier_base": 0.5766
+      }
+     }
+    },
+    "by_sector": [
+     {
+      "group": "Ngân hàng",
+      "n": 4620,
+      "n_dates": 330,
+      "directional_accuracy": 0.563,
+      "brier": 0.6512
+     },
+     {
+      "group": "Khác",
+      "n": 2970,
+      "n_dates": 330,
+      "directional_accuracy": 0.509,
+      "brier": 0.6577
+     },
+     {
+      "group": "Bất động sản",
+      "n": 1320,
+      "n_dates": 330,
+      "directional_accuracy": 0.572,
+      "brier": 0.6579
+     },
+     {
+      "group": "Hàng tiêu dùng",
+      "n": 990,
+      "n_dates": 330,
+      "directional_accuracy": 0.503,
+      "brier": 0.6524
+     }
+    ],
+    "by_regime": [
+     {
+      "group": "DI_NGANG/THUONG",
+      "n": 4020,
+      "n_dates": 134,
+      "directional_accuracy": 0.58,
+      "brier": 0.6396
+     },
+     {
+      "group": "TANG/THAP",
+      "n": 1560,
+      "n_dates": 52,
+      "directional_accuracy": 0.43,
+      "brier": 0.7041
+     },
+     {
+      "group": "DI_NGANG/THAP",
+      "n": 1200,
+      "n_dates": 40,
+      "directional_accuracy": 0.488,
+      "brier": 0.6385
+     },
+     {
+      "group": "DI_NGANG/CAO",
+      "n": 900,
+      "n_dates": 30,
+      "directional_accuracy": 0.58,
+      "brier": 0.6644
+     },
+     {
+      "group": "TANG/THUONG",
+      "n": 810,
+      "n_dates": 27,
+      "directional_accuracy": 0.481,
+      "brier": 0.6674
+     },
+     {
+      "group": "GIAM/THUONG",
+      "n": 480,
+      "n_dates": 16,
+      "directional_accuracy": 0.739,
+      "brier": 0.6161
+     },
+     {
+      "group": "GIAM/THAP",
+      "n": 240,
+      "n_dates": 8,
+      "directional_accuracy": 0.687,
+      "brier": 0.6063
+     },
+     {
+      "group": "TANG/CAO",
+      "n": 210,
+      "n_dates": 7,
+      "directional_accuracy": 0.517,
+      "brier": 0.6444
+     },
+     {
+      "group": "DI_NGANG/CAO/SUKIEN",
+      "n": 150,
+      "n_dates": 5,
+      "directional_accuracy": 0.405,
+      "brier": 0.706
+     },
+     {
+      "group": "DI_NGANG/THUONG/SUKIEN",
+      "n": 120,
+      "n_dates": 4,
+      "directional_accuracy": 0.496,
+      "brier": 0.6433
+     },
+     {
+      "group": "GIAM/CAO/SUKIEN",
+      "n": 90,
+      "n_dates": 3,
+      "directional_accuracy": 0.6,
+      "brier": 0.6962
+     },
+     {
+      "group": "TANG/CAO/SUKIEN",
+      "n": 60,
+      "n_dates": 2,
+      "directional_accuracy": 0.561,
+      "brier": 0.6817
+     },
+     {
+      "group": "GIAM/THUONG/SUKIEN",
+      "n": 30,
+      "n_dates": 1,
+      "directional_accuracy": 0.633,
+      "brier": 0.6621
+     },
+     {
+      "group": "TANG/THUONG/SUKIEN",
+      "n": 30,
+      "n_dates": 1,
+      "directional_accuracy": 0.414,
+      "brier": 0.6266
+     }
+    ]
+   }
+  }
+ },
+ "errors": {
+  "train": {
+   "1": {
+    "dữ liệu": {
+     "n": 0,
+     "dates": 0,
+     "share_of_forecasts": 0.0
+    },
+    "mô hình": {
+     "n": 1089,
+     "dates": 301,
+     "share_of_forecasts": 0.0879
+    },
+    "nhận định": {
+     "n": 3959,
+     "dates": 438,
+     "share_of_forecasts": 0.3194
+    },
+    "nhiễu, không quy lỗi": {
+     "n": 1118,
+     "dates": 332,
+     "share_of_forecasts": 0.0902
+    },
+    "scored": 12396
+   },
+   "5": {
+    "dữ liệu": {
+     "n": 0,
+     "dates": 0,
+     "share_of_forecasts": 0.0
+    },
+    "mô hình": {
+     "n": 2095,
+     "dates": 339,
+     "share_of_forecasts": 0.16
+    },
+    "nhận định": {
+     "n": 3566,
+     "dates": 403,
+     "share_of_forecasts": 0.2724
+    },
+    "nhiễu, không quy lỗi": {
+     "n": 904,
+     "dates": 309,
+     "share_of_forecasts": 0.0691
+    },
+    "scored": 13091
+   },
+   "10": {
+    "dữ liệu": {
+     "n": 0,
+     "dates": 0,
+     "share_of_forecasts": 0.0
+    },
+    "mô hình": {
+     "n": 3287,
+     "dates": 356,
+     "share_of_forecasts": 0.2497
+    },
+    "nhận định": {
+     "n": 2344,
+     "dates": 146,
+     "share_of_forecasts": 0.1781
+    },
+    "nhiễu, không quy lỗi": {
+     "n": 927,
+     "dates": 311,
+     "share_of_forecasts": 0.0704
+    },
+    "scored": 13162
+   }
+  },
+  "val": {
+   "1": {
+    "dữ liệu": {
+     "n": 0,
+     "dates": 0,
+     "share_of_forecasts": 0.0
+    },
+    "mô hình": {
+     "n": 775,
+     "dates": 248,
+     "share_of_forecasts": 0.0856
+    },
+    "nhận định": {
+     "n": 2671,
+     "dates": 338,
+     "share_of_forecasts": 0.2951
+    },
+    "nhiễu, không quy lỗi": {
+     "n": 1023,
+     "dates": 291,
+     "share_of_forecasts": 0.113
+    },
+    "scored": 9050
+   },
+   "5": {
+    "dữ liệu": {
+     "n": 0,
+     "dates": 0,
+     "share_of_forecasts": 0.0
+    },
+    "mô hình": {
+     "n": 1169,
+     "dates": 260,
+     "share_of_forecasts": 0.12
+    },
+    "nhận định": {
+     "n": 2154,
+     "dates": 320,
+     "share_of_forecasts": 0.221
+    },
+    "nhiễu, không quy lỗi": {
+     "n": 1455,
+     "dates": 289,
+     "share_of_forecasts": 0.1493
+    },
+    "scored": 9745
+   },
+   "10": {
+    "dữ liệu": {
+     "n": 0,
+     "dates": 0,
+     "share_of_forecasts": 0.0
+    },
+    "mô hình": {
+     "n": 1339,
+     "dates": 267,
+     "share_of_forecasts": 0.1358
+    },
+    "nhận định": {
+     "n": 1418,
+     "dates": 113,
+     "share_of_forecasts": 0.1438
+    },
+    "nhiễu, không quy lỗi": {
+     "n": 1997,
+     "dates": 304,
+     "share_of_forecasts": 0.2025
+    },
+    "scored": 9863
+   }
+  },
+  "test": {
+   "1": {
+    "dữ liệu": {
+     "n": 0,
+     "dates": 0,
+     "share_of_forecasts": 0.0
+    },
+    "mô hình": {
+     "n": 849,
+     "dates": 257,
+     "share_of_forecasts": 0.0944
+    },
+    "nhận định": {
+     "n": 2527,
+     "dates": 332,
+     "share_of_forecasts": 0.2809
+    },
+    "nhiễu, không quy lỗi": {
+     "n": 986,
+     "dates": 281,
+     "share_of_forecasts": 0.1096
+    },
+    "scored": 8996
+   },
+   "5": {
+    "dữ liệu": {
+     "n": 0,
+     "dates": 0,
+     "share_of_forecasts": 0.0
+    },
+    "mô hình": {
+     "n": 1318,
+     "dates": 269,
+     "share_of_forecasts": 0.1362
+    },
+    "nhận định": {
+     "n": 2006,
+     "dates": 313,
+     "share_of_forecasts": 0.2072
+    },
+    "nhiễu, không quy lỗi": {
+     "n": 1254,
+     "dates": 288,
+     "share_of_forecasts": 0.1295
+    },
+    "scored": 9680
+   },
+   "10": {
+    "dữ liệu": {
+     "n": 0,
+     "dates": 0,
+     "share_of_forecasts": 0.0
+    },
+    "mô hình": {
+     "n": 1515,
+     "dates": 258,
+     "share_of_forecasts": 0.1572
+    },
+    "nhận định": {
+     "n": 1243,
+     "dates": 118,
+     "share_of_forecasts": 0.129
+    },
+    "nhiễu, không quy lỗi": {
+     "n": 1658,
+     "dates": 310,
+     "share_of_forecasts": 0.172
+    },
+    "scored": 9638
+   }
+  }
+ },
+ "partitions": {
+  "train": {
+   "from": "2021-01-19",
+   "to": "2022-11-09",
+   "dates": 451,
+   "n": 40014
+  },
+  "val": {
+   "from": "2022-11-10",
+   "to": "2024-03-21",
+   "dates": 339,
+   "n": 30510
+  },
+  "test": {
+   "from": "2024-03-22",
+   "to": "2025-07-31",
+   "dates": 339,
+   "n": 30120
+  }
+ },
+ "weekly_strategy": {
+  "period": [
+   "2024-03-22",
+   "2025-08-01"
+  ],
+  "weeks": 70,
+  "costs_per_week_pct": 0.6,
+  "strategy": {
+   "total_return_pct": 8.3,
+   "annual_return_pct": 6.1,
+   "max_drawdown_pct": 13.71,
+   "profit_factor_periods": 1.154,
+   "n": 70,
+   "trials": 9,
+   "sharpe_year": 0.391,
+   "ci95_year": [
+    -1.3,
+    2.081
+   ],
+   "sharpe_needed_year": 1.32,
+   "deflated_sharpe_prob": 0.1419,
+   "verdict": "CHUA_CHUNG_MINH",
+   "reason": "Có thể chỉ là may mắn sau 9 lần thử",
+   "allow_recommendation": false
+  },
+  "weekly_win": {
+   "n": 70,
+   "winrate": 0.5286,
+   "winrate_ci95": [
+    0.4132,
+    0.641
+   ],
+   "avg_win_pct": 2.17,
+   "avg_loss_pct": 2.108,
+   "payoff_ratio": 1.029,
+   "profit_factor": 1.154,
+   "expectancy_pct": 0.1532,
+   "breakeven_winrate": 0.4928,
+   "note": "Chưa đủ lệnh để nói về winrate (cần từ 100 lệnh)"
+  },
+  "equal_weight": {
+   "total_return_pct": -8.11,
+   "annual_return_pct": -6.09,
+   "max_drawdown_pct": 19.06,
+   "profit_factor_periods": 0.879
+  },
+  "equal_weight_win": {
+   "n": 70,
+   "winrate": 0.5,
+   "winrate_ci95": [
+    0.386,
+    0.614
+   ],
+   "avg_win_pct": 1.433,
+   "avg_loss_pct": 1.631,
+   "payoff_ratio": 0.879,
+   "profit_factor": 0.879,
+   "expectancy_pct": -0.0988,
+   "breakeven_winrate": 0.5322,
+   "note": "Chưa đủ lệnh để nói về winrate (cần từ 100 lệnh)"
+  },
+  "matches_v41_holdout": true
+ },
+ "seconds": 62.8
+}
