@@ -22,7 +22,10 @@ class SSIError(Exception):
 def backoff(attempt, base=1.0, cap=30.0, retry_after=None, rng=random.random):
     """Thời gian chờ trước lần thử thứ `attempt` (từ 1): lùi dần theo cấp số nhân, có nhiễu; ưu tiên Retry-After của máy chủ."""
     if retry_after is not None:
-        return min(cap, max(0.0, float(retry_after)))
+        try:
+            return min(cap, max(0.0, float(retry_after)))
+        except (TypeError, ValueError):                     # Retry-After dạng ngày giờ HTTP: bỏ qua, dùng lùi dần (G43-17)
+            pass
     return min(cap, base * 2 ** (attempt - 1)) * (0.5 + rng() / 2)
 
 
@@ -31,8 +34,8 @@ class Client:
         self.base, self.opener, self.sleep, self.clock, self.tries, self.timeout = base, opener, sleep, clock, tries, timeout
         self.cache, self.calls = {}, 0
 
-    def request(self, method, path, params=None, body=None, token=None, ttl=0):
-        """Trả (dữ liệu JSON, thông tin nguồn). ttl > 0 thì kết quả GET được giữ lại chừng đó giây."""
+    def request(self, method, path, params=None, body=None, token=None, ttl=0, valid=None):
+        """Trả (dữ liệu JSON, thông tin nguồn). ttl > 0 thì kết quả GET được giữ lại chừng đó giây, nhưng chỉ khi valid(kết quả) đúng (G43-11)."""
         url = self.base + path + ("?" + urllib.parse.urlencode(params) if params else "")
         key = (method, url)
         if ttl and key in self.cache and self.clock() - self.cache[key][0] < ttl:
@@ -48,7 +51,7 @@ class Client:
             try:
                 with self.opener(urllib.request.Request(url, data=data, headers=headers, method=method), timeout=self.timeout) as f:
                     out = json.loads(f.read().decode("utf-8"))
-                if ttl:
+                if ttl and (valid is None or valid(out)):
                     self.cache[key] = (self.clock(), out)
                 return out, {"cached": False, "age_seconds": 0, "url": self.base + path}
             except urllib.error.HTTPError as e:

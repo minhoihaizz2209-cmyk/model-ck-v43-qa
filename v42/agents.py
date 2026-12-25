@@ -253,10 +253,15 @@ class Portfolio(Agent):
     """Tổng hợp và theo dõi sổ mô phỏng. Chỉ đề xuất tỷ trọng khi cổng chiến lược đạt."""
     name, needs = "portfolio", "*"
 
-    def run(self, ctx):
-        rows = ctx.con.execute("""SELECT symbol, sum(quantity) quantity, sum(quantity * buy_price) cost,
+    @staticmethod
+    def holdings(ctx):
+        """Vị thế của sổ mô phỏng tới ngày ctx.asof. V4.3 thay hàm này bằng bản đọc cả sổ giao dịch (đã trừ lệnh bán)."""
+        return ctx.con.execute("""SELECT symbol, sum(quantity) quantity, sum(quantity * buy_price) cost,
                                          (SELECT close FROM prices WHERE symbol=p.symbol AND date<=? ORDER BY date DESC LIMIT 1) last
                                   FROM positions p WHERE book='SIM' AND buy_date<=? GROUP BY symbol""", (ctx.asof, ctx.asof)).fetchall()      # QA-05: gộp các lô cùng mã
+
+    def run(self, ctx):
+        rows = self.holdings(ctx)
         rows = [r for r in rows if r["last"] and r["symbol"] in ctx.view.px]
         gate = ctx.gate
         m = {"gate": gate["verdict"], "weights_proposed": None, "positions": len(rows)}

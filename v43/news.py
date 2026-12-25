@@ -9,10 +9,13 @@ Hệ thống KHÔNG tự viết tóm tắt và KHÔNG tự đoán chiều tác �
   python -m v43.news load FILE.csv  # cột như v42.ingest; symbol để * cho tin chung của thị trường
 """
 import csv
+import ipaddress
 import json
 import re
+import socket
 import sys
 import unicodedata
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
@@ -110,12 +113,37 @@ def load(con, rows, now=None):
             if not r.get("title") or not r.get("source"):
                 raise ValueError("thiếu tiêu đề hoặc nguồn")
             ev = ingest.when(r["event_at"], now, future_ok=True) if r.get("event_at") else None
-            cur = con.execute("INSERT OR IGNORE INTO news VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (sym, pub, ev, r["title"][:300], r.get("category") or None, r["source"], r.get("source_rank") or None, r.get("url") or None))
+            cur = con.execute("INSERT OR IGNORE INTO news VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (sym, pub, ev, r["title"][:300], r.get("category") or None, r["source"], r.get("source_rank") or None, r["url"] if r.get("url", "").startswith("https://") else None))      # chỉ giữ liên kết https; javascript: và các dạng khác bị bỏ
             out["added" if cur.rowcount else "same"] += 1
         except (ValueError, KeyError) as e:
             out["errors"].append(f"dòng {n}: {e}")
     con.commit()
     return out
+
+
+def _when(raw):
+    """Ngày của một mục tin: ISO-8601 hoặc RFC 2822 (có hay không có thứ trong tuần)."""
+    try:
+        return core.dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return parsedate_to_datetime(raw)
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError(f"nguồn tin chuyển hướng (HTTP {code}); không theo, để không bị dẫn tới địa chỉ nội bộ")
+
+
+def public_host(url):
+    """G43-04: từ chối tên miền trỏ về chính máy này hoặc mạng nội bộ."""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    for info in socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP):
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if not ip.is_global:
+            raise ValueError(f"{host} trỏ về địa chỉ không công khai ({ip}); không đọc")
+
+
+SAFE_OPEN = urllib.request.build_opener(_NoRedirect).open
 
 
 def parse_feed(xml, feed, symbols):
@@ -132,7 +160,7 @@ def parse_feed(xml, feed, symbols):
         if not title or not raw:
             continue
         try:
-            when = parsedate_to_datetime(raw) if "," in raw else core.dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            when = _when(raw)
         except (ValueError, TypeError):
             continue
         hit = [s for s in re.findall(r"\b[A-Z][A-Z0-9]{2}\b", title) if s in symbols] or ["*"]
@@ -141,7 +169,7 @@ def parse_feed(xml, feed, symbols):
     return rows
 
 
-def fetch(con, opener=urllib.request.urlopen):
+def fetch(con, opener=SAFE_OPEN, resolve=public_host):
     """Chỉ chạy khi người dùng gọi. Chỉ đọc các địa chỉ https do người dùng tự khai; không có địa chỉ mặc định."""
     feeds = json.loads(FEEDS.read_text(encoding="utf-8")).get("feeds", []) if FEEDS.exists() else []
     symbols, out = {r[0] for r in con.execute("SELECT DISTINCT symbol FROM prices")}, []
@@ -149,6 +177,7 @@ def fetch(con, opener=urllib.request.urlopen):
         try:
             if not str(feed.get("url", "")).startswith("https://") or not feed.get("source"):
                 raise ValueError("cần url https và tên nguồn")
+            resolve(feed["url"])
             req = urllib.request.Request(feed["url"], headers={"User-Agent": "model-ck-local/4.3"})
             with opener(req, timeout=20) as f:
                 rows = parse_feed(f.read(2_000_000), feed, symbols)

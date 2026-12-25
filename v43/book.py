@@ -5,7 +5,10 @@ Bảng `ledger` chỉ ghi thêm. Lô mở đầu (nằm sẵn trong `positions`,
 Hằng đẳng thức được test: NAV - vốn góp ròng = lãi/lỗ đã thực hiện + lãi/lỗ chưa thực hiện.
 Không có lệnh thật: mọi giao dịch là do người dùng tự ghi.
 """
+import bisect
+import contextlib
 import math
+import threading
 
 from v4 import core
 from v41 import store as s41
@@ -22,6 +25,20 @@ CREATE TABLE IF NOT EXISTS watchlist (symbol TEXT PRIMARY KEY, added_at TEXT NOT
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL);
 """
 K = 1000                                                    # nghìn đồng -> đồng
+LOCK = threading.RLock()                                    # trong một tiến trình, các lần ghi sổ chạy lần lượt (G43-01)
+
+
+@contextlib.contextmanager
+def _writing(con):
+    """Kiểm tra và ghi nằm trong MỘT giao dịch CSDL giữ khóa ghi từ đầu: hai lệnh cùng lúc không thể cùng qua bước kiểm tra, và lỗi giữa chừng không để lại gì."""
+    with LOCK:
+        con.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+            con.commit()
+        except BaseException:
+            con.rollback()
+            raise
 
 
 def fee_rate(con):
@@ -51,16 +68,22 @@ def _load(con):
 
 def replay(lots, events, days, upto=None):
     """Chạy lại sổ theo thứ tự thời gian tới hết ngày `upto`. Báo ValueError nếu có lúc tiền âm hoặc bán quá số cổ đã về tài khoản."""
-    pos = {d: i for i, d in enumerate(days)}
+    at = lambda d: bisect.bisect_left(days, d)             # ngày không có phiên (nghỉ lễ, trước dữ liệu) tính như phiên kế tiếp (G43-16)
     lots = [l | {"left": l["quantity"]} for l in lots if upto is None or l["buy_date"] <= upto]
-    s = {"cash": 0, "contributed": sum(l["quantity"] * l["buy_price"] * K for l in lots if l["opening"]), "realized": 0, "fees": 0, "taxes": 0, "lots": lots, "closed": []}
+    opening = sum(l["quantity"] * l["buy_price"] * K for l in lots if l["opening"])
+    s = {"cash": 0, "contributed": opening, "gross_in": opening, "realized": 0, "fees": 0, "taxes": 0, "lots": lots, "closed": [], "unsettled": []}
     for e in events:
         if upto is not None and e["trade_date"] > upto:
             break
         if e["kind"] == "DEPOSIT":
             s["cash"] += e["amount"]
             s["contributed"] += e["amount"]
+            s["gross_in"] += e["amount"]
         elif e["kind"] == "WITHDRAW":
+            # G43-02: tiền bán cổ phiếu về sau 2 phiên. Trong lúc chờ vẫn dùng mua được (sức mua), nhưng chưa rút được.
+            waiting = sum(n for i, n in s["unsettled"] if at(e["trade_date"]) - i < rules.SETTLE_SESSIONS)
+            if waiting and s["cash"] - waiting < e["amount"] - 0.5:
+                raise ValueError(f"ngày {e['trade_date']}: chỉ rút được {max(0, round(s['cash'] - waiting)):,} đ; {round(waiting):,} đ tiền bán cổ phiếu chưa về tài khoản (T+2)")
             s["cash"] -= e["amount"]
             s["contributed"] -= e["amount"]
         elif e["kind"] == "BUY":
@@ -69,7 +92,7 @@ def replay(lots, events, days, upto=None):
         else:
             need, cost = e["quantity"], 0.0
             for l in lots:
-                if need and l["symbol"] == e["symbol"] and l["left"] and pos[e["trade_date"]] - pos[l["buy_date"]] >= rules.SETTLE_SESSIONS:
+                if need and l["symbol"] == e["symbol"] and l["left"] and at(e["trade_date"]) - at(l["buy_date"]) >= rules.SETTLE_SESSIONS:
                     take = min(need, l["left"])
                     cost += take * l["buy_price"] * K + l["fee"] * take / l["quantity"]
                     l["left"] -= take
@@ -78,6 +101,7 @@ def replay(lots, events, days, upto=None):
                 raise ValueError(f"ngày {e['trade_date']}: bán {e['quantity']} {e['symbol']} nhưng số cổ đã về tài khoản (T+2) thiếu {need}")
             net = e["amount"] - e["fee"] - e["tax"]
             s["cash"] += net
+            s["unsettled"].append((at(e["trade_date"]), net))
             s["realized"] += net - cost
             s["fees"] += e["fee"]
             s["taxes"] += e["tax"]
@@ -93,36 +117,40 @@ def summary(con):
     days = sessions(con)
     last, rate = (days[-1] if days else None), fee_rate(con)
     s = replay(lots, events, days)
-    pos, rows = {d: i for i, d in enumerate(days)}, []
+    at, rows = (lambda d: bisect.bisect_left(days, d)), []
     for sym in sorted({l["symbol"] for l in s["lots"] if l["left"]}):
         mine = [l for l in s["lots"] if l["symbol"] == sym and l["left"]]
         qty, cost = sum(l["left"] for l in mine), sum(l["left"] * l["buy_price"] * K + l["fee"] * l["left"] / l["quantity"] for l in mine)
         px = [tuple(r) for r in con.execute("SELECT date, close FROM prices WHERE symbol=? ORDER BY date DESC LIMIT 2", (sym,))]
         price, pdate, ref = (px[0][1], px[0][0], px[1][1] if len(px) > 1 else None) if px else (None, None, None)
-        value = qty * price * K if price is not None else None
-        sellable = sum(l["left"] for l in mine if last and pos[last] - pos[l["buy_date"]] >= rules.SETTLE_SESSIONS)
-        fee, tax = rules.sell_costs(value, rate) if value else (0, 0)
+        priced = price is not None
+        value = qty * price * K if priced else cost            # G43-06: thiếu giá thì ghi theo giá vốn (lãi/lỗ 0), không coi như mất trắng; mã được nêu trong missing_price
+        today = bool(priced and ref and pdate == last)         # mã không có giá phiên mới nhất thì không có thay đổi trong phiên
+        sellable = sum(l["left"] for l in mine if last and at(last) - at(l["buy_date"]) >= rules.SETTLE_SESSIONS)
+        fee, tax = rules.sell_costs(value, rate) if priced else (0, 0)
+        # cổ mua ngay trong phiên mới nhất: lãi/lỗ trong phiên tính từ giá mua, không phải từ giá tham chiếu
+        day = round(sum(l["left"] * (price - (l["buy_price"] if l["buy_date"] == last and not l["opening"] else ref)) for l in mine) * K) if today else None
         ex = rules.exchange(sym)
         rows.append({"symbol": sym, "exchange": ex, "sector": s41.SECTOR.get(sym, "Khác"), "quantity": qty, "sellable": sellable, "pending": qty - sellable, "lots": len(mine),
                      "first_buy": min(l["buy_date"] for l in mine), "avg_price": cost / qty / K, "cost": round(cost), "price": price, "price_date": pdate, "ref": ref,
-                     "color": rules.color(price, ref, ex), "day_change": price / ref - 1 if price and ref else None, "day_pnl": round(qty * (price - ref) * K) if price and ref else None,
-                     "value": round(value) if value is not None else None, "unrealized": round(value - cost) if value is not None else None,
-                     "unrealized_pct": value / cost - 1 if value is not None and cost else None, "exit_costs": fee + tax,
-                     "unrealized_net": round(value - cost - fee - tax) if value is not None else None})
+                     "color": rules.color(price, ref, ex) if today else "REF", "day_change": price / ref - 1 if today else None, "day_pnl": day,
+                     "value": round(value), "unrealized": round(value - cost), "unrealized_pct": value / cost - 1 if priced and cost else None, "exit_costs": fee + tax,
+                     "unrealized_net": round(value - cost - fee - tax), "priced": priced})
     mv, cost = sum(r["value"] or 0 for r in rows), sum(r["cost"] for r in rows)
     nav = s["cash"] + mv
     for r in rows:
         r["weight"] = r["value"] / nav if r["value"] and nav else None
-    pending = sum(e["amount"] - e["fee"] - e["tax"] for e in events if e["kind"] == "SELL" and last and pos[last] - pos[e["trade_date"]] < rules.SETTLE_SESSIONS)
+    pending = sum(e["amount"] - e["fee"] - e["tax"] for e in events if e["kind"] == "SELL" and last and at(last) - at(e["trade_date"]) < rules.SETTLE_SESSIONS)
     starts = [l["buy_date"] for l in lots if l["opening"]] + [e["trade_date"] for e in events if e["kind"] == "DEPOSIT"]
     day_pnl = sum(r["day_pnl"] or 0 for r in rows)
     by_sector = [{"name": name, "value": v, "weight": v / nav if nav else None, "positions": n}
                  for name in sorted({r["sector"] for r in rows}) for v, n in [(sum(r["value"] or 0 for r in rows if r["sector"] == name), sum(r["sector"] == name for r in rows))]]
-    total = {"nav": round(nav), "cash": round(s["cash"]), "cash_pending": round(pending), "cash_available": round(s["cash"] - pending), "invested": round(cost), "market_value": round(mv),
-             "realized": round(s["realized"]), "realized_pct": s["realized"] / s["contributed"] if s["contributed"] else None,
+    total = {"nav": round(nav), "cash": round(s["cash"]), "cash_pending": round(pending), "cash_available": max(0, round(s["cash"] - pending)), "invested": round(cost), "market_value": round(mv),
+             "realized": round(s["realized"]), "realized_pct": s["realized"] / s["gross_in"] if s["gross_in"] else None,
              "unrealized": round(mv - cost), "unrealized_pct": mv / cost - 1 if cost else None, "unrealized_net": sum(r["unrealized_net"] or 0 for r in rows),
-             "fees_paid": round(s["fees"]), "taxes_paid": round(s["taxes"]), "contributed": round(s["contributed"]),
-             "cum_return": (nav - s["contributed"]) / s["contributed"] if s["contributed"] else None, "baseline_date": min(starts) if starts else None,
+             "fees_paid": round(s["fees"]), "taxes_paid": round(s["taxes"]), "contributed": round(s["contributed"]), "contributed_gross": round(s["gross_in"]),
+             # G43-05: chia cho TỔNG vốn đã góp (không trừ tiền rút), nên rút vốn hay rút lãi không làm đổi dấu hoặc thổi phồng tỷ suất
+             "cum_return": (nav - s["contributed"]) / s["gross_in"] if s["gross_in"] else None, "baseline_date": min(starts) if starts else None,
              "day_pnl": day_pnl, "day_pct": day_pnl / (nav - day_pnl) if nav - day_pnl else None, "price_date": last, "fee_rate": rate, "sell_tax": rules.SELL_TAX,
              "positions": len(rows), "missing_price": [r["symbol"] for r in rows if r["price"] is None]}
     return {"summary": total, "holdings": rows, "by_sector": by_sector, "closed": s["closed"][::-1], "curve": curve(con, lots, events, days, total["baseline_date"]),
@@ -138,8 +166,9 @@ def curve(con, lots, events, days, start, limit=750):
     syms = sorted({l["symbol"] for l in lots})
     close = {}
     for sym in syms:
-        last = None
-        have = dict(con.execute("SELECT date, close FROM prices WHERE symbol=? AND date>=?", (sym, span[0] if span else start)))
+        first = span[0] if span else start
+        last = (con.execute("SELECT close FROM prices WHERE symbol=? AND date<? ORDER BY date DESC LIMIT 1", (sym, first)).fetchone() or [None])[0]      # G43-20: lấy giá gần nhất trước khoảng vẽ
+        have = dict(con.execute("SELECT date, close FROM prices WHERE symbol=? AND date>=?", (sym, first)))
         for d in span:
             last = have.get(d, last)
             close[sym, d] = last
@@ -182,8 +211,9 @@ def cash(con, kind, amount, date, note=None):
     if not math.isfinite(amount) or amount <= 0 or amount != int(amount) or amount > 10 ** 13:
         raise ValueError("số tiền phải là số nguyên dương (đồng)")
     e = {"kind": kind, "trade_date": _day(con, date), "amount": int(amount), "fee": 0, "tax": 0, "note": str(note or "")[:200] or None}
-    _check(con, e)
-    _insert(con, e)
+    with _writing(con):
+        _check(con, e)
+        _insert(con, e)
     return e
 
 
@@ -202,21 +232,20 @@ def trade(con, side, symbol, quantity, price, date, note=None):
     lo, hi = (bar["low"], bar["high"]) if bar["high"] is not None and bar["low"] is not None else (bar["close"], bar["close"])
     if not math.isfinite(p) or not lo - 1e-9 <= p <= hi + 1e-9:
         raise ValueError(f"giá {p:g} nằm ngoài khoảng giao dịch của {sym} ngày {day} ({lo:g} đến {hi:g} nghìn đồng)")
-    held = sum(l["left"] for l in replay(*_load(con), sessions(con))["lots"] if l["symbol"] == sym)
-    if q % rules.LOT and not (side == "SELL" and q == held):
-        raise ValueError(f"số lượng phải là bội số của lô chẵn {rules.LOT} cổ (bán hết phần lẻ còn lại thì được)")
-    amount, rate = round(q * p * K), fee_rate(con)
-    e = {"kind": side, "trade_date": day, "symbol": sym, "quantity": q, "price": p, "amount": amount, "fee": round(amount * rate), "tax": 0, "note": str(note or "")[:200] or None}
-    if side == "SELL":
-        e["fee"], e["tax"] = rules.sell_costs(amount, rate)
-    else:
-        e["lot_id"] = f"sim-{sym}-{day}-{con.execute('SELECT count(*) FROM positions').fetchone()[0] + 1}"
-    _check(con, e)
-    if side == "BUY":
-        r = core.import_positions(con, [{"book": "SIM", "lot_id": e["lot_id"], "symbol": sym, "quantity": q, "buy_price": p, "buy_date": day}])
-        if r["errors"] or not r["added"]:
-            raise ValueError("; ".join(r["errors"] + r["conflicts"]) or "không ghi được lô mua")
-    _insert(con, e)
+    with _writing(con):                                     # G43-01: từ đây tới khi ghi xong là một giao dịch CSDL giữ khóa ghi
+        held = sum(l["left"] for l in replay(*_load(con), sessions(con), upto=day)["lots"] if l["symbol"] == sym)      # số cổ tính tới ngày giao dịch (G43-16)
+        if q % rules.LOT and not (side == "SELL" and q == held):
+            raise ValueError(f"số lượng phải là bội số của lô chẵn {rules.LOT} cổ (bán hết phần lẻ còn lại thì được)")
+        amount, rate = round(q * p * K), fee_rate(con)
+        e = {"kind": side, "trade_date": day, "symbol": sym, "quantity": q, "price": p, "amount": amount, "fee": round(amount * rate), "tax": 0, "note": str(note or "")[:200] or None}
+        if side == "SELL":
+            e["fee"], e["tax"] = rules.sell_costs(amount, rate)
+        else:                                                   # mã lô lấy số thứ tự trong lúc đang giữ khóa ghi nên không trùng
+            e["lot_id"] = f"sim-{sym}-{day}-{con.execute('SELECT count(*) FROM positions').fetchone()[0] + 1}"
+        _check(con, e)
+        if side == "BUY":                                       # lô mua và dòng sổ được commit cùng nhau; lỗi ở bước nào cũng hoàn tác cả hai
+            con.execute("INSERT INTO positions VALUES ('SIM', ?, ?, ?, ?, ?)", (e["lot_id"], sym, q, p, day))
+        _insert(con, e)
     return e
 
 

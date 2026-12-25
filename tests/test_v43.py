@@ -10,6 +10,7 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -145,6 +146,10 @@ class News(Base):
         con = self.db()
         out = news.load(con, self.rows(), self.NOW)
         self.assertEqual((out["added"], out["errors"]), (5, []))
+        news.load(con, [{"symbol": "T01", "published_at": "2026-01-05 12:00", "title": "liên kết độc", "source": "x", "url": "javascript:alert(1)"},
+                        {"symbol": "T01", "published_at": "2026-01-05 12:01", "title": "liên kết thường", "source": "x", "url": "https://example.vn/x"}], self.NOW)
+        self.assertEqual([r[0] for r in con.execute("SELECT url FROM news WHERE symbol='T01' ORDER BY published_at")], [None, "https://example.vn/x"])      # javascript: không được lưu
+        con.execute("DELETE FROM news WHERE symbol='T01'")
         items = news.ranked(con, {"T00"}, {"T09"}, self.NOW)
         self.assertEqual(len(items), 4)                                       # hai bài cùng sự kiện của T00 gộp làm một
         self.assertEqual([i["symbols"] for i in items][:2], [["T00"], ["T09"]])      # danh mục trước, rồi watchlist
@@ -225,6 +230,12 @@ class Web(Base):
         super().setUp()
         self.db().close()
         self.cons.clear()
+        self.real = mock.patch.object(pv, "demo", lambda con: False, create=True)      # các test dưới kiểm tra nhãn của CSDL thật; nhãn DEMO của CSDL thử có test riêng (G43-13)
+        self.real.start()
+        self.addCleanup(self.real.stop)
+        off = mock.patch.object(server.s42, "worker_state", lambda: {"status": "OFFLINE"})      # test không được phụ thuộc hay tác động tới worker thật đang chạy trên máy
+        off.start()
+        self.addCleanup(off.stop)
         self.srv = app.make_server(self.dir / "a.db", 0, server.Handler)
         self.url = f"http://127.0.0.1:{self.srv.server_address[1]}"
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
@@ -251,6 +262,8 @@ class Web(Base):
         self.assertIn(m["data_status"], pv.STATUSES, where)
         self.assertNotIn(m["data_status"], ("LIVE", "DELAYED") if m["data_source"] != "LOCAL_DB" or "tính" in where else (), where)
         for k in ("as_of_timestamp", "fetched_at"):
+            if k == "as_of_timestamp" and m[k] is None and "news" in where:      # chưa có tin nào: không có thời điểm để ghi
+                continue
             self.assertRegex(m[k], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$", where)
         self.assertIsInstance(m["is_stale"], bool, where)
         if m["is_stale"]:
@@ -338,8 +351,46 @@ class Web(Base):
         self.assertEqual(self.post("/api/khongco", {})[0], 404)
         self.assertEqual(self.post("/api/run", {})[0], 409)                                # worker không chạy trong test: phải báo OFFLINE, không giả vờ xếp hàng
 
+    def test_g13_test_db_is_labelled_demo(self):
+        self.real.stop()                                                                   # CSDL của test mang kind=TEST: mọi phong bì phải là DEMO
+        try:
+            for path in self.GETS:
+                m = self.get(path)["meta"]
+                self.assertEqual((m["data_source"], m["data_status"]), ("DEMO_FIXTURE", "DEMO"), path)
+            self.assertEqual(self.get("/api/home")["data"]["book"]["provenance"]["data_status"], "DEMO")
+        finally:
+            self.real.start()
+        perf = self.get("/api/performance")["data"]
+        self.assertIsNone(perf["backtest"])                                                # báo cáo backtest của dữ liệu thật không được ghép vào CSDL thử
+        self.assertEqual(self.get("/api/forecasts")["data"]["verdicts"], {})
+
+    def test_g13_g14_settings_and_write_envelopes(self):
+        d = self.get("/api/settings")
+        self.assertEqual(d["meta"]["data_status"], "LIVE")                                 # trạng thái tiến trình là số đo trực tiếp
+        self.assertEqual((d["data"]["data_provenance"]["data_status"], d["data"]["data_provenance"]["is_stale"]), ("CACHED", True))      # còn nguồn giá và CSDL thì không
+        self.assertLessEqual({"ledger", "watchlist", "settings"}, {t["name"] for t in d["data"]["database"]["tables"]})
+        self.assertEqual(d["data"]["database"]["missing_locks"], [])
+        con = sqlite3.connect(self.dir / "a.db")
+        con.execute("DROP TRIGGER ledger_delete")
+        con.commit()
+        con.close()
+        self.assertEqual(self.get("/api/settings")["data"]["database"]["missing_locks"], ["ledger_delete"])      # trang Cài đặt phải báo thiếu khóa của sổ V4.3
+        day = self.get("/api/book")["data"]["summary"]["price_date"]
+        code, r = self.post("/api/ledger", {"kind": "DEPOSIT", "amount": 1e6, "date": day})
+        self.assertEqual(code, 200)
+        self.check_meta(r["meta"], "POST /api/ledger")
+        self.assertEqual(r["meta"]["data_status"], "SIMULATED")
+
+    def test_g15_g18_by_symbol_and_empty_news(self):
+        n = self.get("/api/news")["data"]
+        self.assertEqual((n["total_rows"], n["provenance"]["as_of_timestamp"]), (0, None))        # chưa có tin thì không mượn ngày của giá cổ phiếu
+        for r in self.get("/api/performance")["data"]["by_symbol"]:
+            self.assertGreaterEqual(r["n_all"], r["n"])
+            self.assertGreaterEqual(r["n"], r["hits"] or 0)
+
     def test_page(self):
         html = urllib.request.urlopen(self.url + "/", timeout=30).read().decode("utf-8")
+        self.assertIn("b.disabled = true", html)                                           # G43-01: khóa nút trong lúc gửi để bấm đúp không tạo hai dòng sổ
         nav = re.search(r"const NAV = \[(.*?)\];", html, re.S).group(1)
         self.assertEqual(re.findall(r"\['[a-z]+', '([^']+)'", nav), MODULES)
         self.assertIn("KHÔNG CÓ GIÁ THỜI GIAN THỰC", html)
@@ -395,7 +446,7 @@ class SSI(unittest.TestCase):
         self.assertIn("fromDate=01%2F01%2F2026", q["url"])                    # ngày dạng dd/mm/yyyy theo tài liệu
         self.assertIn("symbol=SSI", q["url"])
         self.assertEqual((q["method"], q["auth"]), ("GET", "Bearer tok-1"))
-        self.assertEqual(r["data"][0], {"symbol": "SSI", "date": "02/01/2026", "open": 28600.0, "high": 29000.0, "low": 28500.0, "close": 28900.0, "volume": 1200300.0, "value": None})
+        self.assertEqual(r["data"][0], {"symbol": "SSI", "date": "2026-01-02", "open": 28600.0, "high": 29000.0, "low": 28500.0, "close": 28900.0, "volume": 1200300.0, "value": None})
         self.assertEqual((r["meta"]["data_source"], r["meta"]["data_status"], r["meta"]["is_stale"]), ("SSI_FC_DATA", "DELAYED", False))
         again = md.daily_ohlc("SSI", "2026-01-01", "2026-01-05")              # trong thời hạn đệm: không gọi mạng lần nữa
         self.assertEqual((len(self.fake.seen), again["meta"]["data_status"]), (2, "CACHED"))

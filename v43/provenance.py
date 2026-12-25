@@ -29,9 +29,19 @@ def price_asof(con):
     return day + "T15:00:00+07:00", stale, f"Giá mới nhất là ngày {day}, cũ {age} ngày; chưa có nguồn giá trực tuyến (SSI FastConnect chưa cấu hình)" if stale else None
 
 
+def demo(con):
+    """CSDL thử nghiệm (kind=TEST) chỉ chứa dữ liệu dựng sẵn."""
+    try:
+        return core.db_kind(con) == "TEST"
+    except Exception:
+        return False
+
+
 def envelope(con, source="LOCAL_DB", status="CACHED", as_of=None, stale=None, reason=None):
     if source not in SOURCES or status not in STATUSES:
         raise ValueError(f"nguồn hoặc trạng thái dữ liệu không hợp lệ: {source}, {status}")
+    if demo(con):                                           # G43-13: số dựng sẵn không bao giờ mang nhãn nào khác ngoài DEMO
+        source, status = "DEMO_FIXTURE", "DEMO"
     p_asof, p_stale, p_reason = price_asof(con)
     return {"data_source": source, "data_status": status, "as_of_timestamp": as_of or p_asof, "fetched_at": stamp(),
             "is_stale": p_stale if stale is None else stale, "stale_reason": (p_reason if stale is None else reason)}

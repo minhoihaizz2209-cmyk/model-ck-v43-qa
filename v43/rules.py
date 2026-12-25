@@ -30,17 +30,23 @@ def tick(price, ex="HOSE"):
 def limits(ref, ex="HOSE"):
     """(sàn, trần) của phiên kế tiếp tính từ giá tham chiếu."""
     b, t_hi, t_lo = BAND[ex], tick(ref * (1 + BAND[ex]), ex), tick(ref * (1 - BAND[ex]), ex)
-    return round(math.ceil(ref * (1 - b) / t_lo - 1e-9) * t_lo, 2), round(math.floor(ref * (1 + b) / t_hi + 1e-9) * t_hi, 2)
+    lo, hi = round(math.ceil(ref * (1 - b) / t_lo - 1e-9) * t_lo, 2), round(math.floor(ref * (1 + b) / t_hi + 1e-9) * t_hi, 2)
+    if hi <= ref:                                           # giá rất thấp: biên độ nhỏ hơn một bước giá thì trần cách tham chiếu một bước giá
+        hi = round(ref + tick(ref, ex), 2)
+    if lo >= ref:
+        lo = round(max(tick(ref, ex), ref - tick(ref, ex)), 2)
+    return lo, hi
 
 
 def color(close, ref, ex="HOSE"):
-    """Mã màu 5 mức. Chạm trần/sàn được nhận khi thay đổi cách biên độ không quá một bước giá (ước tính, xem ghi chú đầu file)."""
+    """Mã màu 5 mức. Trần/sàn chỉ được nhận khi giá cách mức trần/sàn tính được dưới nửa bước giá (G43-07); vẫn là ước tính vì giá đã điều chỉnh."""
     if not ref or close is None:
         return "REF"
-    ch, slack = close / ref - 1, tick(ref, ex) / ref
-    if ch >= BAND[ex] - slack - 1e-9:
+    ch, half = close / ref - 1, tick(ref, ex) / 2
+    lo, hi = limits(ref, ex)
+    if ch > 1e-9 and close > hi - half:
         return "CEILING"
-    if ch <= -BAND[ex] + slack + 1e-9:
+    if ch < -1e-9 and close < lo + half:
         return "FLOOR"
     return "UP" if ch > 1e-9 else "DOWN" if ch < -1e-9 else "REF"
 

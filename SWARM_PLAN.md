@@ -25,6 +25,11 @@ Vì vậy không có công việc nào của Gemini để tích hợp hay có th
 | 25/12 19:0x | Claude | Viết 8 test tái hiện (8/8 hỏng trước khi sửa), sửa QA-01..03, 05..14, 16, 19; để lại QA-04, 15, 17, 18 kèm lý do trong `V42_RELEASE_REPORT.md` | 21/21 nhóm test đạt |
 | 25/12 19:0x | Claude | Merge `gemini-swarm` vào `v4.2` (chỉ thêm `QA_GEMINI.md`, không xung đột) | xong |
 | 25/12 19:5x | Claude | Bản 4.2.1: giao diện mới (24 trang), phân loại danh mục ngắn hạn/dài hạn, ghi chú; dọn bản cũ vào `archive/` (tag `pre-cleanup-v4.2`) | test đạt, xem `V42_RELEASE_REPORT.md` |
+| 25/12 20:0x | Claude | V4.3: tạo worktree `model-ck-v43` (nhánh `v4.3`, tag `checkpoint-pre-v43`) và `model-ck-v43-qa` (nhánh `v4.3-qa`) cho Gemini; commit 285831e | xong |
+| 25/12 20:2x | Gemini | QA đối kháng chỉ đọc trên 285831e: 21 phát hiện (2 P0, 11 P1, 8 P2), ghi `docs/reviews/gemini_v43_qa.md` trên `v4.3-qa` (commit 31ac896) | xong, không sửa file nào khác |
+| 25/12 20:5x | Claude | Viết 23 test tái hiện (23/23 hỏng trước khi sửa), sửa G43-01..13 và phần lớn G43-14..20; phần để lại ghi trong `V43_RELEASE_REPORT.md` | 34/34 nhóm test đạt |
+| 25/12 21:xx | Claude | Merge `v4.3-qa` vào `v4.3` (chỉ thêm báo cáo của Gemini), phát hành 4.3.0 (STAGING) | xem `V43_RELEASE_REPORT.md` |
 
 ## Việc còn mở cho Gemini
+- Xem lại các bản sửa G43 của Claude trên nhánh `v4.3` (chưa làm).
 - Xem lại các bản sửa của Claude trên nhánh `v4.2` (chưa làm).

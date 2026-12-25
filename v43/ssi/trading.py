@@ -8,14 +8,18 @@ Tên endpoint theo tài liệu SSI (NewOrder, ModifyOrder, CancelOrder) chỉ đ
 
 Thứ làm được ở đây là xem trước một lệnh: kiểm tra lô chẵn, biên độ và ước tính phí, thuế. Kết quả luôn mang nhãn SIMULATED.
 """
+import math
+
 from .. import rules
 from . import config
 from .http import SSIError
 
 
-def preview(side, symbol, quantity, price, ref, fee_rate=rules.DEFAULT_FEE):
-    """Kiểm tra một lệnh định đặt theo quy tắc thị trường. Không gửi đi đâu."""
-    ex = rules.exchange(symbol)
+def preview(side, symbol, quantity, price, ref, fee_rate=rules.DEFAULT_FEE, exchange=None):
+    """Kiểm tra một lệnh định đặt theo quy tắc thị trường. Không gửi đi đâu. exchange: HOSE, HNX hoặc UPCOM; bỏ trống thì lấy theo danh mục mã."""
+    ex = exchange or rules.exchange(symbol)
+    if ex not in rules.BAND or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (quantity, price, ref)) or ref <= 0:
+        raise ValueError("sàn phải là HOSE, HNX hoặc UPCOM; số lượng, giá và giá tham chiếu phải là số hữu hạn; giá tham chiếu phải dương")
     lo, hi = rules.limits(ref, ex)
     problems = []
     if side not in ("BUY", "SELL"):
@@ -24,6 +28,9 @@ def preview(side, symbol, quantity, price, ref, fee_rate=rules.DEFAULT_FEE):
         problems.append(f"số lượng phải là bội số của {rules.LOT}")
     if not lo <= price <= hi:
         problems.append(f"giá ngoài biên độ {lo:g} đến {hi:g}")
+    step = rules.tick(price, ex)
+    if abs(round(price / step) * step - price) > 1e-6:
+        problems.append(f"giá không đúng bước giá {step * 1000:g} đ")
     value = round(quantity * price * 1000)
     fee, tax = rules.sell_costs(value, fee_rate) if side == "SELL" else (round(value * fee_rate), 0)
     return {"data_status": "SIMULATED", "sent": False, "valid": not problems, "problems": problems, "value": value, "fee": fee, "tax": tax,

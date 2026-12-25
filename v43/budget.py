@@ -50,7 +50,7 @@ def history(con, symbols):
     days = sorted(set.intersection(*(set(v) for v in px.values()))) if px else []
     adv = {}
     for s in symbols:
-        rows = con.execute("SELECT p.close * b.volume FROM prices p JOIN bars b ON b.symbol=p.symbol AND b.date=p.date WHERE p.symbol=? ORDER BY p.date DESC LIMIT ?", (s, ADV_WINDOW)).fetchall()
+        rows = con.execute("SELECT p.close * b.volume FROM prices p JOIN bars b ON b.symbol=p.symbol AND b.date=p.date WHERE p.symbol=? AND b.volume IS NOT NULL ORDER BY p.date DESC LIMIT ?", (s, ADV_WINDOW)).fetchall()
         adv[s] = statistics.fmean(r[0] for r in rows) * K if rows else None
     return days, {s: [px[s][d] for d in days] for s in symbols}, adv
 
@@ -58,11 +58,13 @@ def history(con, symbols):
 def cap(weights, limit, groups=None, group_limit=None):
     """Chặn tỷ trọng từng mã (và từng ngành), phần dư chia lại cho các mã chưa chạm trần theo tỷ lệ. Tổng có thể nhỏ hơn mục tiêu nếu mọi mã đã chạm trần."""
     w, target = dict(weights), sum(weights.values())
-    for _ in range(50):
+    grouped = bool(groups) and group_limit is not None
+
+    def clamp():
         over = {s for s in w if w[s] > limit + 1e-12}
         for s in over:
             w[s] = limit
-        if groups and group_limit:
+        if grouped:
             for g in set(groups.values()):
                 tot = sum(w[s] for s in w if groups[s] == g)
                 if tot > group_limit + 1e-12:
@@ -70,13 +72,19 @@ def cap(weights, limit, groups=None, group_limit=None):
                         if groups[s] == g:
                             w[s] *= group_limit / tot
                     over |= {s for s in w if groups[s] == g}
-        free = [s for s in w if s not in over and w[s] < limit - 1e-12 and (not groups or sum(w[x] for x in w if groups[x] == groups[s]) < group_limit - 1e-12)]
+        return over
+
+    for _ in range(50):
+        over = clamp()
+        free = [s for s in w if s not in over and w[s] < limit - 1e-12 and (not grouped or sum(w[x] for x in w if groups[x] == groups[s]) < group_limit - 1e-12)]
         gap = target - sum(w.values())
         if gap <= 1e-9 or not free:
             break
-        base = sum(w[s] for s in free) or len(free)
+        snap = {s: w[s] for s in free}                      # G43-10: chụp tỷ trọng trước khi chia, để các mã đang 0 được chia đều
+        base = sum(snap.values())
         for s in free:
-            w[s] += gap * ((w[s] / base) if sum(w[x] for x in free) else 1 / len(free))
+            w[s] += gap * (snap[s] / base if base else 1 / len(free))
+    clamp()                                                 # lần chặn cuối: không bao giờ trả về tỷ trọng vượt trần
     return w
 
 
@@ -116,6 +124,14 @@ def plan(con, raw, strategies=None):
            "universe": universe, "suggested": TOLERANCE[inp["risk_tolerance"]], "scenarios": [], "price_date": b["summary"]["price_date"],
            "notes": ["Đề xuất để so sánh. Hệ thống không đặt lệnh.", "Phạm vi: các mã đang nắm giữ và trong watchlist. Thêm mã vào watchlist để mở rộng.",
                      "Tỷ trọng mục tiêu tỷ lệ nghịch với biến động lịch sử của từng mã; mô hình dự báo KHÔNG được dùng để chọn mã vì chưa chứng minh được lợi thế."]}
+    latest = dict(con.execute("SELECT symbol, max(date) FROM prices GROUP BY symbol"))
+    old = [s for s in universe if latest.get(s) != b["summary"]["price_date"]]
+    if old:                                                 # G43-08: mã không có giá phiên mới nhất bị để ngoài, để mọi mã được tính trên cùng một ngày giá
+        universe = [s for s in universe if s not in old]
+        capital -= sum(held[s]["value"] for s in old if s in held)
+        out |= {"universe": universe, "capital": capital, "excluded": old}
+        out["notes"].append(f"Để ngoài kế hoạch: {', '.join(old)} (không có giá phiên {b['summary']['price_date']}). Phần vốn đang nằm trong các mã này được giữ nguyên và không tính vào tổng vốn phân bổ.")
+    out["notes"].append("T+2: tiền bán về sau 2 phiên mới rút được; cổ mới mua sau 2 phiên mới bán được. Mã chưa bán được ngay được nêu trong cảnh báo.")
     if not universe or capital <= 0:
         out["blocked"] = "Chưa có mã nào trong danh mục hoặc watchlist, hoặc tổng vốn bằng 0."
         return out
@@ -132,25 +148,38 @@ def plan(con, raw, strategies=None):
         raw_w = {s: (1 - reserve) * inv[s] / sum(inv.values()) for s in universe}
         w = cap(raw_w, single, sector, sc["sector"])
         unit = {s: x / sum(w.values()) for s, x in w.items()} if sum(w.values()) else {}
-        r = risk(days, basket(days, closes, unit)) if unit else None
-        scale, guard = 1.0, None
-        if r and sum(w.values()) * -r["max_drawdown"] > inp["max_drawdown"]:        # sụt giảm lịch sử của rổ vượt mức người dùng chấp nhận -> giảm phần cổ phiếu
-            scale = inp["max_drawdown"] / (sum(w.values()) * -r["max_drawdown"])
-            guard = f"Giảm phần cổ phiếu còn {scale:.0%} mức ban đầu để mức sụt giảm lịch sử của cả danh mục không vượt {inp['max_drawdown']:.0%}."
-        w = {s: x * scale for s, x in w.items()}
-        rows, spent, costs = [], 0, 0
-        for s in universe:
-            shares = rules.round_lot(w[s] * capital / (last[s] * K))
+        r0 = risk(days, basket(days, closes, unit)) if unit else None
+        scale, guard, base = 1.0, None, w
+        if r0 and sum(w.values()) * -r0["max_drawdown"] > inp["max_drawdown"]:      # ước lượng đầu: sụt giảm lịch sử của rổ vượt mức người dùng chấp nhận -> giảm phần cổ phiếu
+            scale = inp["max_drawdown"] / (sum(w.values()) * -r0["max_drawdown"])
+
+        def line(s, shares):
             value, now = shares * last[s] * K, held.get(s, {}).get("quantity", 0)
             delta = shares - now
             order = abs(delta) * last[s] * K
             fee = round(order * rate) + (round(order * rules.SELL_TAX) if delta < 0 else 0)
-            spent, costs = spent + value, costs + fee
-            rows.append({"symbol": s, "sector": sector[s], "strategy": (strategies or {}).get(s), "price": last[s], "target_weight": w[s], "shares": shares, "value": round(value),
-                         "weight": value / capital, "current_shares": now, "delta_shares": delta, "order_value": round(order), "est_costs": fee,
-                         "adv_value": round(adv[s]) if adv[s] else None, "adv_share": order / adv[s] if adv[s] else None,
-                         "liquidity_flag": bool(adv[s] and order / adv[s] > ADV_LIMIT)})
-        eq = spent / capital
+            return {"symbol": s, "sector": sector[s], "strategy": (strategies or {}).get(s), "price": last[s], "target_weight": w[s], "shares": shares, "value": round(value),
+                    "weight": value / capital, "current_shares": now, "delta_shares": delta, "order_value": round(order), "est_costs": fee,
+                    "adv_value": round(adv[s]) if adv[s] else None, "adv_share": order / adv[s] if adv[s] else None,
+                    "liquidity_flag": bool(adv[s] and order / adv[s] > ADV_LIMIT)}
+
+        for _ in range(8):                                  # G43-09: rủi ro và chốt chặn sụt giảm tính trên danh mục THẬT sau khi làm tròn lô, lặp tới khi đạt
+            w = {s: x * scale for s, x in base.items()}
+            rows = [line(s, rules.round_lot(w[s] * capital / (last[s] * K))) for s in universe]
+            while capital - sum(x["value"] + x["est_costs"] for x in rows) < reserve * capital - 1 and any(x["shares"] for x in rows):
+                big = max(rows, key=lambda x: x["value"])   # phí, thuế làm dự trữ tiền tụt dưới mức tối thiểu: bớt một lô của mã lớn nhất
+                rows[rows.index(big)] = line(big["symbol"], big["shares"] - rules.LOT)
+            spent, costs = sum(x["value"] for x in rows), sum(x["est_costs"] for x in rows)
+            eq = spent / capital
+            rets = basket(days, closes, {x["symbol"]: x["value"] / spent for x in rows if x["value"]}) if spent else []
+            r, rp = risk(days, rets), risk(days, [x * eq for x in rets])      # r: riêng rổ cổ phiếu; rp: cả danh mục gồm tiền mặt (tỷ trọng giữ cố định)
+            if not rp or -rp["max_drawdown"] <= inp["max_drawdown"] + 1e-9:
+                break
+            scale *= inp["max_drawdown"] / -rp["max_drawdown"] * 0.99
+        if scale < 1:
+            guard = f"Giảm phần cổ phiếu còn {scale:.0%} mức ban đầu để mức sụt giảm lịch sử của cả danh mục không vượt {inp['max_drawdown']:.0%}."
+        over = f"Sụt giảm lịch sử của cả danh mục là {-rp['max_drawdown']:.1%}, vẫn vượt mức {inp['max_drawdown']:.0%} bạn chấp nhận." if rp and -rp["max_drawdown"] > inp["max_drawdown"] + 1e-9 else None
+        stuck = [x["symbol"] for x in rows if -x["delta_shares"] > held.get(x["symbol"], {}).get("sellable", 0)]      # phải bán nhiều hơn số cổ đã về tài khoản
         sectors = sorted(({"name": g, "weight": sum(x["weight"] for x in rows if x["sector"] == g)} for g in set(sector.values())), key=lambda x: -x["weight"])
         buckets = {k: sum(x["value"] for x in rows if x["strategy"] == k) for k in ("SHORT", "LONG", None)}
         hyp = None
@@ -162,18 +191,19 @@ def plan(con, raw, strategies=None):
             "cash_reserve": round(capital - spent - costs), "cash_weight": 1 - eq - costs / capital, "equity_weight": eq, "allocations": [x for x in rows if x["shares"] or x["current_shares"]],
             "concentration": {"max_stock": max((x["weight"] for x in rows), default=0), "top3": sum(sorted((x["weight"] for x in rows), reverse=True)[:3]),
                               "hhi": sum(x["weight"] ** 2 for x in rows), "sectors": [x for x in sectors if x["weight"] > 0]},
-            "risk": r and {"basis": "HISTORICAL", "equity_vol_annual": r["vol_annual"], "portfolio_vol_annual": r["vol_annual"] * eq, "equity_max_drawdown": r["max_drawdown"],
-                           "portfolio_max_drawdown": r["max_drawdown"] * eq, "worst_20d": r["worst_20d"] * eq, "worst_20d_period": r["worst_20d_period"], "var95_20d": r["var95_20d"] * eq,
-                           "worst_20d_loss_vnd": round(r["worst_20d"] * eq * capital), "sessions": r["sessions"], "from": r["from"], "to": r["to"]},
-            "returns": {"HISTORICAL": r and {"annual_return_on_equity": r["annual_return"], "portfolio_annual_return": r["annual_return"] * eq, "from": r["from"], "to": r["to"],
+            "risk": r and {"basis": "HISTORICAL", "equity_vol_annual": r["vol_annual"], "portfolio_vol_annual": rp["vol_annual"], "equity_max_drawdown": r["max_drawdown"],
+                           "portfolio_max_drawdown": rp["max_drawdown"], "worst_20d": rp["worst_20d"], "worst_20d_period": rp["worst_20d_period"], "var95_20d": rp["var95_20d"],
+                           "worst_20d_loss_vnd": round(rp["worst_20d"] * capital), "sessions": r["sessions"], "from": r["from"], "to": r["to"]},
+            "returns": {"HISTORICAL": r and {"annual_return_on_equity": r["annual_return"], "portfolio_annual_return": rp["annual_return"], "from": r["from"], "to": r["to"],
                                              "caveat": "Lợi nhuận quá khứ của chính các mã đã chọn; có thiên lệch sống sót (rổ VN30 của 2025) và không dự báo tương lai."},
                         "MODEL_FORECAST": None, "MODEL_FORECAST_reason": "Không dùng: mô hình v42_baseline chưa hơn mốc so sánh ngoài mẫu.", "HYPOTHETICAL_ASSUMPTION": hyp},
             "buckets": {"target_short": round(spent * inp["short_share"]), "target_long": round(spent * (1 - inp["short_share"])), "classified_short": round(buckets["SHORT"]),
                         "classified_long": round(buckets["LONG"]), "unclassified": round(buckets[None])},
-            "rebalance": {"buys": sum(x["order_value"] for x in rows if x["delta_shares"] > 0), "sells": sum(x["order_value"] for x in rows if x["delta_shares"] < 0), "est_costs": costs,
+            "rebalance": {"buys": sum(x["order_value"] for x in rows if x["delta_shares"] > 0), "sells": sum(x["order_value"] for x in rows if x["delta_shares"] < 0), "est_costs": costs, "t2_blocked": stuck,
                           "feasible": sum(x["order_value"] for x in rows if x["delta_shares"] > 0) + costs <= b["summary"]["cash"] + inp["extra_budget"] + sum(x["order_value"] for x in rows if x["delta_shares"] < 0) + 1},
             "warnings": [x for x in [
-                guard, f"Thời hạn {inp['horizon_months']} tháng là ngắn so với tỷ trọng cổ phiếu {eq:.0%}." if inp["horizon_months"] < 12 and eq > 0.5 else None,
+                guard, over, "Chưa bán được ngay vì cổ chưa về tài khoản (T+2): " + ", ".join(stuck) if stuck else None,
+                f"Thời hạn {inp['horizon_months']} tháng là ngắn so với tỷ trọng cổ phiếu {eq:.0%}." if inp["horizon_months"] < 12 and eq > 0.5 else None,
                 "Có lệnh vượt 10% giá trị giao dịch bình quân 20 phiên: " + ", ".join(x["symbol"] for x in rows if x["liquidity_flag"]) if any(x["liquidity_flag"] for x in rows) else None,
                 f"Trần một mã {single:.0%} và trần ngành {sc['sector']:.0%} khiến không dùng hết phần vốn dành cho cổ phiếu; phần dư để tiền mặt." if eq < (1 - reserve) * scale - 0.03 else None] if x]})
     return out

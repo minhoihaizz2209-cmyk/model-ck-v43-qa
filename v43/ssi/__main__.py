@@ -1,5 +1,5 @@
 """  python -m v43.ssi status   # các tích hợp đã khai chưa (không in bí mật)
-  python -m v43.ssi check    # nếu đã khai khóa Data: xin token và đọc thử 5 phiên OHLC của một mã. Chỉ đọc.
+  python -m v43.ssi check    # nếu đã khai khóa Data: xin token và đọc thử tối đa 10 phiên OHLC của một mã. Chỉ đọc.
 """
 import datetime as dt
 import sys
@@ -22,7 +22,7 @@ def main(argv=None):
             return 1
         try:
             end = dt.date.today()
-            r = MarketData().daily_ohlc(a[1] if len(a) > 1 else "SSI", end - dt.timedelta(days=10), end, size=5)
+            r = MarketData().daily_ohlc(a[1] if len(a) > 1 else "SSI", end - dt.timedelta(days=10), end, size=10)
         except SSIError as e:
             print(f"KHÔNG ĐẠT [{e.kind}]: {e}")
             return 1

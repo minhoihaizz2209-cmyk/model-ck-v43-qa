@@ -180,8 +180,13 @@ def stock_api(con, q):
 
 
 # ---------- AI ----------
-def verdicts():
-    bt = s42.backtest_api(None).get("backtest") or {}
+def backtest(con):
+    """Báo cáo backtest trên đĩa thuộc về CSDL nghiên cứu thật; CSDL thử nghiệm không được mượn số đó (G43-13)."""
+    return s42.backtest_api(None) if core.db_kind(con) == "RESEARCH" else {"backtest": None, "registry": None}
+
+
+def verdicts(con):
+    bt = backtest(con).get("backtest") or {}
     out = {}
     for h, parts in (bt.get("horizons") or {}).items():
         sc = parts["test"]["score"]
@@ -192,7 +197,7 @@ def verdicts():
 def forecasts_api(con):
     o = s42.overview(con)
     run = o.get("run")
-    return {"model_version": ag.Model.version, "run": run and {k: run[k] for k in ("asof", "finished_at", "status")}, "warning": o.get("warning"), "verdicts": verdicts(),
+    return {"model_version": ag.Model.version, "run": run and {k: run[k] for k in ("asof", "finished_at", "status")}, "warning": o.get("warning"), "verdicts": verdicts(con),
             "rows": [{k: r[k] for k in ("symbol", "sector", "close", "forecast", "model_status", "risk", "trend")} for r in o.get("rows", [])],
             "rationale": "Xác suất là tần suất lịch sử của chính mã đó trong các trạng thái thị trường tương tự; độ tự tin hiển thị bị chặn ở 60% vì chưa được hiệu chỉnh.",
             "invalidation": "Dự báo hết hiệu lực khi đến hạn hoặc khi giá ra ngoài khoảng 80% (q10 đến q90).", "disclaimer": DISCLAIMER}
@@ -203,14 +208,15 @@ def performance_api(con):
     m = ag.Model.version
     counts = {(r[0], r[1]): (r[2], r[3]) for r in con.execute("""SELECT f.protocol, f.part, count(*), count(o.realized) FROM replay_forecast f LEFT JOIN replay_outcome o USING (protocol, symbol, asof)
                                                                  WHERE f.model=? GROUP BY 1, 2""", (m,))}
-    key = tuple(sorted(counts.items()))
+    key = (con.execute("PRAGMA database_list").fetchone()[2], tuple(sorted(counts.items())))      # G43-15: khóa đệm gồm cả file CSDL
     if _cache.get("perf_key") != key:
         _cache["perf_key"], _cache["by_symbol"] = key, s42.s41._rows(con, """
-            SELECT f.symbol, f.sessions, count(*) n, sum((f.p_up > f.p_down) = (o.realized > f.ref)) hits, avg(abs(o.realized - f.q50) / f.ref) mae,
+            SELECT f.symbol, f.sessions, count(*) n_all, sum(f.p_up <> f.p_down AND o.realized <> f.ref) n,
+                   sum(f.p_up <> f.p_down AND o.realized <> f.ref AND (f.p_up > f.p_down) = (o.realized > f.ref)) hits, avg(abs(o.realized - f.q50) / f.ref) mae,
                    avg((o.realized - f.q50) * (o.realized - f.q50) / (f.ref * f.ref)) mse, avg(o.realized BETWEEN f.q10 AND f.q90) coverage
             FROM replay_forecast f JOIN replay_outcome o USING (protocol, symbol, asof)
-            WHERE f.model=? AND f.part='test' AND f.protocol IN ('D1', 'D5', 'D10') AND f.p_up <> f.p_down AND o.realized <> f.ref GROUP BY 1, 2 ORDER BY 1, 2""", m)
-    bt = s42.backtest_api(None)
+            WHERE f.model=? AND f.part='test' AND f.protocol IN ('D1', 'D5', 'D10') GROUP BY 1, 2 ORDER BY 1, 2""", m)      # sai số và độ phủ tính trên MỌI dự báo; chỉ tỷ lệ đúng hướng mới bỏ các ca hòa
+    bt = backtest(con)
     b = book.summary(con)
     part = lambda names: {f"T+{p[1:]}": {"sealed": sum(counts.get((p, n), (0, 0))[0] for n in names), "resolved": sum(counts.get((p, n), (0, 0))[1] for n in names)} for p in ("D1", "D5", "D10")}
     live = part(["open"])
@@ -231,9 +237,12 @@ def news_api(con):
     held = {h["symbol"] for h in book.summary(con)["holdings"]}
     v = news.views(con, held, book.watchlist(con))
     latest = v["latest_published"]
+    prov = pv.envelope(con, "LOCAL_DB", "CACHED", as_of=(latest + "+07:00") if latest else None, stale=not latest or latest[:10] < core.now_ict().date().isoformat(),
+                       reason="Chưa có tin nào được nạp" if not latest else f"Tin mới nhất đăng lúc {latest}")
+    if not latest:
+        prov["as_of_timestamp"] = None                      # G43-18: chưa có tin thì không mượn ngày của giá cổ phiếu
     return v | {"held": sorted(held), "how_to": "py -3.13 -m v43.news load FILE.csv   hoặc khai nguồn RSS trong config/news_feeds.json rồi chạy  py -3.13 -m v43.news fetch",
-                "provenance": pv.envelope(con, "LOCAL_DB", "CACHED", as_of=(latest + "+07:00") if latest else None, stale=not latest or latest[:10] < core.now_ict().date().isoformat(),
-                                          reason="Chưa có tin nào được nạp" if not latest else f"Tin mới nhất đăng lúc {latest}")}
+                "provenance": prov}
 
 
 def home_api(con):
@@ -262,8 +271,12 @@ def home_api(con):
 # ---------- điều khiển và cài đặt ----------
 def settings_api(con):
     info, system = s42.info(con), s42.system(con)
-    system["logs"] = sorted(f"[{name}] {line}" for name, file in (("backend", "v43_server.log"), ("worker", "v42_worker.log")) for line in s42.tail(core.ROOT / "logs" / file))
-    return {"system": system, "database": info["database"], "sources": info["sources"], "integrations": ssi_config.status(), "version": pv.version(),
+    system["logs"] = sorted((f"[{name}] {line}" for name, file in (("backend", "v43_server.log"), ("worker", "v42_worker.log")) for line in s42.tail(core.ROOT / "logs" / file)),
+                            key=lambda x: x.split("] ", 1)[1])      # xếp theo giờ ghi, không theo tên tiến trình
+    have = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='trigger'")}
+    database = info["database"] | {"missing_locks": sorted(LOCKS - have),      # G43-14: tính cả khóa của sổ V4.3 và liệt kê bảng V4.3
+                                   "tables": info["database"]["tables"] + [{"name": t, "rows": con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]} for t in ("ledger", "watchlist", "settings")]}
+    return {"system": system, "database": database, "data_provenance": pv.envelope(con, "LOCAL_DB", "CACHED"), "sources": info["sources"], "integrations": ssi_config.status(), "version": pv.version(),
             "fees": {"fee_rate": book.fee_rate(con), "default_fee_rate": rules.DEFAULT_FEE, "sell_tax": rules.SELL_TAX, "lot": rules.LOT, "settle_sessions": rules.SETTLE_SESSIONS, "bands": rules.BAND},
             "runtime": {"python": info["python"], "root": info["root"], "entry_point": "START_V43.ps1", "port": Handler.port}}
 
@@ -327,7 +340,12 @@ class Handler(s42.Handler):
                 raise ValueError("nội dung phải là một đối tượng JSON")
             con = core.connect(self.server.db, readonly=raw)
             try:
-                data = action(con, body)
+                if raw:
+                    data = action(con, body)
+                else:
+                    with book.LOCK:                            # G43-01: hai yêu cầu ghi không bao giờ chạy xen nhau
+                        data = action(con, body)
+                    meta = pv.envelope(con, "LOCAL_DB", "SIMULATED")
             finally:
                 con.close()
         except (ValueError, KeyError, TypeError) as e:
@@ -338,7 +356,7 @@ class Handler(s42.Handler):
         if raw:
             return self.reply(200, data)
         logging.info("Người dùng ghi %s", self.path)
-        self.reply(200, {"ok": True, "data": data})
+        self.reply(200, {"ok": True, "meta": meta, "data": data})
 
 
 def main():
