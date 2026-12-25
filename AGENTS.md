@@ -10,3 +10,4 @@
 - Không in hoặc commit khóa bí mật.
 - Trước khi commit: `py -3.13 -m unittest discover -s tests`. Sau khi sửa host: `py -3.13 scripts/check_host.py data/v4_test.db`.
 - Nhánh `v4.1`: đọc `docs/v4.1/CHECKPOINT.md`. Tập khóa đã dùng, không chấm lại. Sửa lỗi thì đi qua `py -3.13 -m v41.repair try`.
+- Nhánh `v4.2`: đọc `V42_RELEASE_REPORT.md` và `SWARM_PLAN.md`. Gemini chỉ ghi `docs/v4.2/QA_GEMINI.md` trên nhánh `gemini-swarm`. Phát hiện của QA phải có test tái hiện trước khi sửa.

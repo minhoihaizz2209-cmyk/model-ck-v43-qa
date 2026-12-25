@@ -314,5 +314,107 @@ class Live(Base):
             s.server_close()
 
 
+class GeminiQA(Base):
+    """Mỗi test tái hiện một phát hiện trong docs/v4.2/QA_GEMINI.md."""
+
+    def out(self, con, run):
+        return {k: json.loads(v) for k, v in self.payloads(con, run["run_id"]).items()}
+
+    def test_qa01_risk_five_day_returns(self):
+        con = self.db()
+        m = self.out(con, orchestrator.run(con))["risk", "T00"]["metrics"]
+        c = panel().px["T00"][1]
+        r5 = sorted(b / a - 1 for a, b in zip(c[-505:], c[-500:][5:] if len(c) > 505 else c[5:]))
+        self.assertAlmostEqual(m["worst_5d"], round(r5[0], 4))
+        self.assertLess(m["var5_5d"], 0)
+
+    def test_qa02_qa10_ingest_time_and_bad_rows(self):
+        con, d = self.db(), DAYS[400]
+        n = lambda t, title, **kw: {"symbol": "T00", "published_at": t, "title": title, "source": "nguồn"} | kw
+        r = ingest.load(con, "news", [n(f"{d}T08:30+00:00", "UTC, tức 15:30 giờ Việt Nam"), n(f"{d}T15:00:30", "sau đóng cửa 30 giây"), n(f"{d}T14:59:00", "kịp", event_at="2999-01-01"),
+                                      n(f"{d}T10:00", None), {"symbol": "T00", "published_at": f"{d}T10:00", "title": "thiếu nguồn", "source": None}], NOW)
+        self.assertEqual((r["added"], len(r["errors"])), (3, 2))
+        self.assertEqual(con.execute("SELECT published_at FROM news WHERE title LIKE 'UTC%'").fetchone()[0][:16], f"{d}T15:30")
+        self.assertEqual([f["text"] for f in self.out(con, orchestrator.run(con, d))["news", "T00"]["facts"]], ["kịp"])
+        same_day = core.dt.datetime.fromisoformat(d + "T18:00")
+        self.assertEqual(ingest.load(con, "news", [n(d, "chỉ có ngày, nạp cùng ngày")], same_day)["added"], 1)
+        self.assertEqual(self.out(con, orchestrator.run(con, d))["news", "T00"]["metrics"]["count_7d"], 1)
+
+    def test_qa03_past_run_does_not_cite_later_reports(self):
+        con = self.db()
+        o = self.out(con, orchestrator.run(con, DAYS[299]))            # năm 2022, trước mọi báo cáo kiểm định
+        self.assertIn("chưa có phép kiểm IC", " ".join(f["text"] for f in o["quant", "T00"]["facts"]))
+        self.assertEqual(o["portfolio", "*"]["metrics"]["gate"], "CHUA_CO")
+
+    def test_qa05_qa06_lots_and_halted_symbol(self):
+        con = self.db()
+        con.execute("DELETE FROM prices WHERE symbol='T01' AND date IN (?,?,?)", DAYS[-40:-37])        # T01 nghỉ giao dịch 3 phiên
+        lot = lambda i, s, q, px: {"book": "SIM", "lot_id": i, "symbol": s, "quantity": q, "buy_price": px, "buy_date": DAYS[380]}
+        core.import_positions(con, [lot("a", "T00", 100, 100), lot("b", "T00", 300, 120), lot("c", "T01", 100, 100)], NOW)
+        run = orchestrator.run(con)
+        m = self.out(con, run)["portfolio", "*"]["metrics"]
+        px = lambda s: con.execute("SELECT close FROM prices WHERE symbol=? AND date=?", (s, DAYS[-1])).fetchone()[0]
+        self.assertAlmostEqual(m["cost"], 56000, places=1)
+        self.assertAlmostEqual(m["value"], 400 * px("T00") + 100 * px("T01"), places=1)
+        self.assertEqual(m["positions"], 2)
+        rows = {r["symbol"]: r for r in server.overview(con)["rows"]}
+        self.assertEqual((rows["T00"]["sim"]["quantity"], rows["T00"]["sim"]["buy_price"]), (400, 115))
+        ds = [d for d in DAYS if d not in DAYS[-40:-37]][-121:]         # 120 ngày chung gần nhất
+        ret = lambda s, a, b: con.execute("SELECT (SELECT close FROM prices WHERE symbol=? AND date=?) / (SELECT close FROM prices WHERE symbol=? AND date=?) - 1", (s, b, s, a)).fetchone()[0]
+        w0 = 400 * px("T00") / m["value"]
+        port = [w0 * ret("T00", a, b) + (1 - w0) * ret("T01", a, b) for a, b in zip(ds, ds[1:])]
+        from statistics import stdev
+        self.assertAlmostEqual(m["vol_annual"], round(stdev(port) * 252 ** .5, 4), places=4)
+
+    def test_qa07_overlapping_days_are_not_independent_clusters(self):
+        self.assertEqual(backtest.clusters(DAYS[:20], 10), 2)
+        self.assertEqual(backtest.clusters(DAYS[:20], 1), 20)
+        self.assertEqual(backtest.clusters([], 5), 0)
+
+    def test_qa09_short_fx_series_and_empty_db(self):
+        con = self.db()
+        con.execute("DELETE FROM market WHERE series='USDVND' AND date < ?", (DAYS[-6],))
+        self.assertEqual(orchestrator.run(con)["status"], "DAT")
+        empty = db.open_db(self.dir / "empty.db", "TEST")
+        self.cons.append(empty)
+        with self.assertRaisesRegex(ValueError, "chưa có dữ liệu giá"):
+            orchestrator.run(empty)
+
+    def test_qa11_qa12_rejected_run_and_dropped_trigger(self):
+        class Loud(ag.Model):
+            def run(self, ctx):
+                for o in super().run(ctx):
+                    o["metrics"]["h5"] |= {"shown_confidence": .9, "p_up": .99, "p_down": .005, "p_flat": .005}
+                    yield o
+
+        con = self.db()
+        good = orchestrator.run(con)
+        bad = orchestrator.run(con, pipeline=[c() if c is not ag.Model else Loud() for c in ag.PIPELINE])
+        self.assertEqual(bad["status"], "BAC_BO")
+        o = server.overview(con)
+        self.assertEqual((o["run"]["run_id"], o["run"]["status"]), (good["run_id"], "DAT"))
+        self.assertLess(o["rows"][0]["forecast"]["h5"]["p_up"], .9)
+        self.assertIn("BAC_BO", o["warning"])
+        self.assertEqual(server.health(con)["status"], "ok")
+        con.execute("DROP TRIGGER replay_forecast_update")
+        self.assertNotEqual(server.health(con)["status"], "ok")
+
+    def test_qa13_qa16_qa19(self):
+        con = self.db()
+        orchestrator.run(con)
+        self.assertEqual(con.execute("SELECT count(*) FROM replay_forecast WHERE regime IS NULL").fetchone()[0], 0)
+        late = ag.out("news", "T00", "2022-01-03", "BOI_CANH", "x", facts=[ag.fact("tin sau giờ đóng cửa", "nguồn", "2022-01-03T15:30")])
+        self.assertTrue(ag.validate(late, "2022-01-03"))
+
+        class Twice(ag.Macro):
+            def run(self, ctx):
+                yield from list(super().run(ctx)) * 2
+
+        r = orchestrator.run(con, pipeline=[c() if c is not ag.Macro else Twice() for c in ag.PIPELINE])
+        self.assertEqual((r["status"], r["failed"]), ("LOI", ["macro"]))
+        with self.assertRaisesRegex(ValueError, "quá ít"):
+            backtest.parts(DAYS[:2], DAYS[1])
+
+
 if __name__ == "__main__":
     unittest.main()

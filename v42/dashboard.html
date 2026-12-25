@@ -50,6 +50,7 @@ pre { margin:0; padding:10px 12px; font:12px/1.5 Consolas, monospace; white-spac
 <main>
   <div class="bar" style="justify-content:space-between"><h1>model-ck V4.2: Financial Intelligence</h1><button id="reload">Tải lại</button></div>
   <p id="state" class="muted" role="status"></p>
+  <p id="warn" class="off" role="alert"></p>
   <div class="legend" aria-label="Chú giải loại dữ liệu">
     <span><span class="tag k-hist">LỊCH SỬ</span>giá đóng cửa thật trong quá khứ</span>
     <span><span class="tag k-sim">MÔ PHỎNG</span>giá mua giả lập, không có lệnh thật</span>
@@ -254,8 +255,8 @@ function drawOverview() {
   const h = $('oh').value, rows = O.rows.filter(r => !$('onlysim').checked || r.sim);
   table('watch', [['Mã', r => el('button', { className: 'link', textContent: r.symbol, onclick: () => openSymbol(r.symbol) }), 't'], ['Ngành', r => r.sector, 't'],
     ['Giá đóng cửa (lịch sử)', r => num(r.close, 2)], ['1 phiên', r => [spct(r.ret_1d), tone(r.ret_1d)]], ['5 phiên', r => [spct(r.ret_5d), tone(r.ret_5d)]], ['20 phiên', r => [spct(r.ret_20d), tone(r.ret_20d)]],
-    ['Giá mua (mô phỏng)', r => r.sim ? num(r.sim.buy_price, 2) : '–'], ['Ngày mua (mô phỏng)', r => r.sim ? r.sim.buy_date : '–'],
-    ['Lãi/lỗ (mô phỏng)', r => r.sim ? [spct(r.close / r.sim.buy_price - 1), tone(r.close - r.sim.buy_price)] : '–'],
+    ['Giá mua TB (mô phỏng)', r => r.sim ? num(r.sim.buy_price, 2) : '–'], ['Ngày mua (mô phỏng)', r => r.sim ? r.sim.buy_date : '–'],
+    ['Lãi/lỗ (mô phỏng)', r => r.sim && r.close != null ? [spct(r.close / r.sim.buy_price - 1), tone(r.close - r.sim.buy_price)] : '–'],
     ['Dự báo AI: tăng / giảm / ngang', r => probs(r.forecast[h])], ['Hướng nghiêng', r => LEAN[(r.forecast[h] || {}).lean] || '–', 't'], ['Độ tự tin', r => pct((r.forecast[h] || {}).shown_confidence, 0)],
     ['Đến hạn', r => (r.forecast[h] || {}).due || '–', 't'], ['Rủi ro', r => ({ CAO: 'Cao', VUA: 'Vừa', THAP: 'Thấp' })[r.risk] || '–', 't'], ['Cơ bản', r => st(r.fundamental), 't'], ['Tin tức', r => st(r.news), 't']],
     rows, 'Không có mã nào.');
@@ -286,7 +287,7 @@ function chart(prices, sim) {
 }
 
 const FIELDS = {
-  quant: [['trend', 'Xu hướng', v => LEAN[v] || v], ['ret_1d', '1 phiên', spct], ['ret_5d', '5 phiên', spct], ['ret_20d', '20 phiên', spct], ['ret_60d', '60 phiên', spct], ['rsi14', 'RSI 14', v => num(v, 1)],
+  quant: [['trend', 'Xu hướng', v => LEAN[v] || v], ['ret_1d', '1 phiên', spct], ['ret_5d', '5 phiên', spct], ['ret_20d', '20 phiên', spct], ['ret_60d', '60 phiên', spct], ['rsi14', 'RSI 14 (trung bình đơn)', v => num(v, 1)],
     ['ma50', 'MA50', v => num(v, 2)], ['ma200', 'MA200', v => num(v, 2)], ['vol_annual', 'Biến động năm', pct], ['volume_ratio', 'Khối lượng 5 phiên so với 60 phiên', v => num(v, 2) + ' lần'], ['mom_rank', 'Hạng động lượng (-0,5 đến 0,5)', v => num(v, 2)]],
   risk: [['level', 'Mức rủi ro', v => ({ CAO: 'Cao', VUA: 'Vừa', THAP: 'Thấp' })[v]], ['vol_annual', 'Biến động năm', pct], ['mdd_250', 'Sụt giảm lớn nhất 250 phiên', pct], ['var5_5d', 'Mức lỗ 5 phiên ở phân vị 5%', spct],
     ['worst_5d', '5 phiên tệ nhất', spct], ['liquidity_bn', 'Giá trị giao dịch mỗi phiên (ước lượng)', v => num(v, 1) + ' tỷ'], ['risk_reward_h5', 'Lợi nhuận/rủi ro T+5 (q90 so với q10)', v => num(v, 2)]],
@@ -310,7 +311,7 @@ async function openSymbol(s) {
   show('symbol'); $('sym').value = s;
   const d = await get('/api/symbol?s=' + encodeURIComponent(s)), last = d.prices.at(-1), sim = d.sim[0], m = d.outputs.model;
   fill('symhead', `${d.sector}. `, el('span', { className: 'tag k-hist', textContent: 'LỊCH SỬ' }), last ? `đóng cửa ${num(last[1], 2)} ngày ${last[0]}. ` : 'chưa có giá. ',
-    sim ? el('span', { className: 'tag k-sim', textContent: 'MÔ PHỎNG' }) : null, sim ? `mua ${num(sim.quantity)} cổ ở ${num(sim.buy_price, 2)} ngày ${sim.buy_date}, lãi/lỗ ${spct(last[1] / sim.buy_price - 1)}.` : null);
+    sim ? el('span', { className: 'tag k-sim', textContent: 'MÔ PHỎNG' }) : null, sim ? `mua ${num(sim.quantity)} cổ ở ${num(sim.buy_price, 2)} ngày ${sim.buy_date}, lãi/lỗ ${last ? spct(last[1] / sim.buy_price - 1) : '–'}.` : null);
   chart(d.prices, sim);
   table('pxtable', [['Ngày', p => p[0], 't'], ['Đóng cửa', p => num(p[1], 2)]], d.prices.slice(-20).reverse());
   $('modelsum').textContent = m ? `${st(m.status)}. ${m.summary} ${m.flags.join('. ')}.` : 'Chưa có dự báo.';
@@ -344,9 +345,9 @@ function drawBacktest() {
     ['Sharpe năm', r => r[1].sharpe_year == null ? '–' : num(r[1].sharpe_year, 2)], ['Tuần có lãi', r => pct(r[2].winrate)], ['Khoảng 95%', r => pct(r[2].winrate_ci95[0]) + ' – ' + pct(r[2].winrate_ci95[1])],
     ['Tỷ lệ hòa vốn', r => pct(r[2].breakeven_winrate)], ['Lãi TB tuần thắng', r => num(r[2].avg_win_pct, 2) + '%'], ['Lỗ TB tuần thua', r => num(r[2].avg_loss_pct, 2) + '%']],
     [['Chiến lược', w.strategy, sw], ['Mua đều 30 mã', w.equal_weight, ew]]);
-  const er = []; for (const h of ['1', '5', '10']) for (const [c, v] of Object.entries(b.errors.test[h])) if (c !== 'scored') er.push({ h, c, v, val: b.errors.val[h][c], n: b.errors.test[h].scored });
+  const er = []; for (const h of ['1', '5', '10']) for (const [c, v] of Object.entries(b.errors.test[h] || {})) if (c !== 'scored') er.push({ h, c, v, val: (b.errors.val[h] || {})[c] || {} });
   table('errs', [['Kỳ hạn', r => 'T+' + r.h, 't'], ['Loại sai', r => r.c[0].toUpperCase() + r.c.slice(1), 't'], ['Số lần (ngoài mẫu)', r => num(r.v.n)], ['Trên mọi dự báo ngoài mẫu', r => pct(r.v.share_of_forecasts)],
-    ['Trên mọi dự báo kiểm định', r => pct(r.val.share_of_forecasts)], ['Số phiên', r => num(r.v.dates)]], er);
+    ['Trên mọi dự báo kiểm định', r => pct(r.val.share_of_forecasts)], ['Số phiên', r => num(r.v.dates)], ['Khối thời gian không chồng lấn', r => num(r.v.clusters)]], er);
   table('trials', [['Mã', r => r.id, 't'], ['Thay đổi', r => r.change, 't'], ['Chênh Brier', r => num(r.brier_gap, 5)], ['Khoảng 99%', r => num(r.ci99_low, 5) + ' đến ' + num(r.ci99_high, 5)],
     ['Đúng hướng', r => pct(r.directional)], ['Quyết định', r => ({ BO: 'Bỏ', GIU: 'Giữ', HUY: 'Hủy vì lỗi code' })[r.decision] || r.decision, 't']], B.v41_dev_trials);
   table('registry', [['Phiên bản', r => r.version, 't'], ['Ngày', r => r.date, 't'], ['Từ', r => r.parent || '–', 't'], ['Thay đổi', r => r.change, 't w'],
@@ -369,6 +370,7 @@ async function load() {
     const M = await get('/api/memory');
     $('banner').textContent = `KHÔNG CÓ GIÁ THỜI GIAN THỰC. Giá mới nhất trong dữ liệu là ngày ${H.latest_price_date}, cũ ${num(H.price_age_days)} ngày. Mọi con số là lịch sử hoặc mô phỏng, không phải khuyến nghị mua bán.`;
     $('state').textContent = `Máy chủ ${H.status === 'ok' ? 'hoạt động' : 'có lỗi'}. ${num(H.price_rows)} dòng giá của ${H.price_symbols} mã. ${num(H.sealed_forecasts)} dự báo đã khóa. Lượt chạy agent gần nhất: ${H.last_run ? H.last_run.finished_at.slice(0, 19).replace('T', ' ') + ', ' + st(H.last_run.status) : 'chưa có'}.`;
+    $('warn').textContent = O.warning || (H.missing_locks ? 'CẢNH BÁO: thiếu khóa chống sửa sổ dự báo: ' + H.missing_locks.join(', ') : '');
     const syms = (O.rows || []).map(r => r.symbol), old = $('sym').value; $('sym').replaceChildren(...syms.map(s => new Option(s, s))); if (syms.includes(old)) $('sym').value = old;
     drawOverview(); drawBacktest(); drawAgents(); drawHistory(); drawSystem(); drawLive();
     table('memory', [['Loại', r => ({ ERROR: 'Lỗi', SEMANTIC: 'Kiến thức', PROCEDURAL: 'Quy trình' })[r.kind], 't'], ['Khóa', r => r.key, 't'], ['Bản', r => r.version], ['Nội dung', r => r.content, 't w'], ['Trạng thái', r => st(r.status), 't'],

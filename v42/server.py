@@ -31,8 +31,25 @@ def _json(path):
 
 
 def last_run(con):
-    r = con.execute("SELECT * FROM runs WHERE finished_at IS NOT NULL ORDER BY started_at DESC LIMIT 1").fetchone()
+    r = con.execute("SELECT * FROM runs WHERE finished_at IS NOT NULL ORDER BY started_at DESC, rowid DESC LIMIT 1").fetchone()
     return dict(r) | {"note": json.loads(r["note"] or "{}")} if r else None
+
+
+def good_run(con):
+    """Lượt chạy đạt kiểm định gần nhất: chỉ output của lượt này mới được hiển thị (QA-11)."""
+    r = con.execute("SELECT * FROM runs WHERE status='DAT' ORDER BY started_at DESC, rowid DESC LIMIT 1").fetchone()
+    return dict(r) | {"note": json.loads(r["note"] or "{}")} if r else None
+
+
+def warning(con, shown):
+    latest = last_run(con)
+    if latest and (not shown or latest["run_id"] != shown["run_id"]):
+        return f"Lượt chạy agent mới nhất ({latest['finished_at'][:19]}) không đạt ({latest['status']}) nên không được hiển thị." + (" Đang xem lượt đạt gần nhất." if shown else "")
+    return None
+
+
+SIM = "SELECT symbol, sum(quantity) quantity, sum(quantity * buy_price) / sum(quantity) buy_price, min(buy_date) buy_date, count(*) lots FROM positions WHERE book='SIM'"
+LOCKS = {f"{t}_{op}" for t in ("replay_forecast", "replay_outcome", "memory") for op in ("update", "delete")} | {"replay_sealed_first"}
 
 
 def outputs(con, run_id, symbol=None):
@@ -46,15 +63,18 @@ def outputs(con, run_id, symbol=None):
 def health(con):
     h, run = s41.health(con), last_run(con)
     age = (core.now_ict().date() - core.dt.date.fromisoformat(h["latest_price_date"])).days if h["latest_price_date"] else None
+    missing = sorted(LOCKS - {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='trigger'")})          # QA-12
+    if missing:
+        h = h | {"status": "error", "missing_locks": missing}
     return h | {"version": "4.2", "last_run": run and {k: run[k] for k in ("run_id", "asof", "status", "finished_at")}, "price_age_days": age, "realtime": False}
 
 
 def overview(con):
-    run = last_run(con)
+    run = good_run(con)
     if not run:
-        return {"run": None}
+        return {"run": None, "warning": warning(con, None)}
     o = outputs(con, run["run_id"])
-    sim = {r["symbol"]: dict(r) for r in con.execute("SELECT symbol, quantity, buy_price, buy_date FROM positions WHERE book='SIM'")}
+    sim = {r["symbol"]: dict(r) for r in con.execute(SIM + " GROUP BY symbol")}
     rows = []
     for s, m in sorted(o.get("model", {}).items()):
         q, risk = o.get("quant", {}).get(s, {}), o.get("risk", {}).get(s, {})
@@ -65,19 +85,19 @@ def overview(con):
                                   for k, v in m["metrics"].items() if isinstance(v, dict)},
                      "model_status": m["status"], "risk": risk.get("metrics", {}).get("level"), "liquidity_bn": risk.get("metrics", {}).get("liquidity_bn"),
                      "fundamental": o.get("fundamental", {}).get(s, {}).get("status"), "news": o.get("news", {}).get(s, {}).get("status")})
-    return {"run": run, "macro": o.get("macro", {}).get("*"), "portfolio": o.get("portfolio", {}).get("*"), "validation": o.get("validation", {}).get("*"), "rows": rows}
+    return {"run": run, "warning": warning(con, run), "macro": o.get("macro", {}).get("*"), "portfolio": o.get("portfolio", {}).get("*"), "validation": o.get("validation", {}).get("*"), "rows": rows}
 
 
 def symbol(con, q):
     s = core._symbol((q.get("s") or [""])[0])
-    run = last_run(con)
+    run = good_run(con)
     px = [tuple(r) for r in con.execute("SELECT date, close FROM (SELECT date, close FROM prices WHERE symbol=? ORDER BY date DESC LIMIT 250) ORDER BY date", (s,))]
     hist = s41._rows(con, """SELECT f.protocol, f.asof, f.due, f.sessions, f.ref, f.p_up, f.p_down, f.p_flat, f.band, f.q10, f.q50, f.q90, f.part, o.realized
         FROM replay_forecast f LEFT JOIN replay_outcome o USING (protocol, symbol, asof)
         WHERE f.model=? AND f.symbol=? AND f.protocol IN ('D1','D5','D10') AND f.asof >= (SELECT min(date) FROM (SELECT DISTINCT date FROM prices WHERE symbol=? ORDER BY date DESC LIMIT 15))
         ORDER BY f.asof DESC, f.sessions""", ag.Model.version, s, s)
     return {"symbol": s, "sector": ag.SECTOR.get(s, "Khác"), "prices": px, "outputs": {a: v.get(s) or v.get("*") for a, v in outputs(con, run["run_id"], s).items()} if run else {},
-            "history": hist, "sim": s41._rows(con, "SELECT quantity, buy_price, buy_date FROM positions WHERE book='SIM' AND symbol=?", s)}
+            "history": hist, "sim": s41._rows(con, SIM + " AND symbol=? GROUP BY symbol", s)}
 
 
 def history(con, q):
@@ -98,7 +118,7 @@ def backtest_api(_):
 
 
 def activity(con):
-    runs = s41._rows(con, "SELECT * FROM runs ORDER BY started_at DESC LIMIT 10")
+    runs = s41._rows(con, "SELECT * FROM runs ORDER BY started_at DESC, rowid DESC LIMIT 10")
     for r in runs:
         r["note"] = json.loads(r["note"] or "{}")
         r["agents"] = s41._rows(con, "SELECT agent, started_at, ms, status, outputs, error FROM agent_runs WHERE run_id=? ORDER BY started_at, rowid", r["run_id"])
@@ -179,7 +199,7 @@ def system(con):
     services = [s | {"key": k} for s, k in zip(services, keys)]
     f = con.execute("""SELECT model, protocol, symbol, asof, due, p_up, p_down, p_flat, sealed_at FROM replay_forecast WHERE asof=(SELECT max(asof) FROM replay_forecast)
                        ORDER BY sealed_at DESC, sessions DESC, symbol LIMIT 1""").fetchone()
-    m = con.execute("SELECT started_at, ms, status, outputs, error FROM agent_runs WHERE agent='model' ORDER BY started_at DESC LIMIT 1").fetchone()
+    m = con.execute("SELECT started_at, ms, status, outputs, error FROM agent_runs WHERE agent='model' ORDER BY started_at DESC, rowid DESC LIMIT 1").fetchone()
     logs = sorted(f"[{name}] {line}" for name, file in (("backend", "v42_server.log"), ("giám sát", "v42_supervisor.log"), ("worker", "v42_worker.log")) for line in tail(s41.LOGS / file))
     return {"time": h["time"], "services": services,
             "host": {"cpu_pct": sysinfo.cpu(), "ram_total": mem and mem[0], "ram_used": mem and mem[0] - mem[1], "backend_rss": sysinfo.rss(os.getpid()), "worker_rss": w.get("rss")},
@@ -202,6 +222,8 @@ class Handler(app.Handler):
         self.q = parse_qs(u.query)
         REQ[u.path] += 1
         Handler.port = self.server.server_port
+        if self.headers.get("Host", "").rsplit(":", 1)[0] not in ("127.0.0.1", "localhost"):
+            return self.reply(403, {"error": "host không được phép"})
         try:                                           # tham số sai là lỗi của người gọi (400), không phải lỗi máy chủ
             if u.path == "/api/symbol":
                 core._symbol((self.q.get("s") or [""])[0])

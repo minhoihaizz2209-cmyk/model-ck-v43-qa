@@ -23,20 +23,24 @@ def _json(path):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-def evidence():
-    dev = _json(OUT41 / "dev.json") or {"trials": []}
+def evidence(asof):
+    """Bằng chứng IC chỉ được dùng cho ngày dữ liệu sau khi tập kiểm định đã kết thúc (QA-03)."""
+    dev = _json(OUT41 / "dev.json")
+    if not dev or dev.get("holdout_from", "9999") > asof:
+        return {}
     return next((t["evidence"] for t in dev["trials"] if t.get("evidence")), {})
 
 
-def gate():
+def gate(asof):
     h = _json(OUT41 / "holdout.json")
     s = h and h["protocols"]["CAL7"]["v4_baseline"]["holdout"].get("strategy")
-    return {"verdict": s["verdict"], "reason": s["reason"]} if s else {"verdict": "CHUA_CO", "reason": "chưa chạy cổng chiến lược"}
+    to = h and (h["protocols"]["CAL7"].get("_sample") or {}).get("to")
+    return {"verdict": s["verdict"], "reason": s["reason"]} if s and to and to <= asof else {"verdict": "CHUA_CO", "reason": "chưa có kết quả cổng chiến lược tính đến ngày này"}
 
 
-def seal(con, asof, outputs):
+def seal(con, asof, outputs, reg=None):
     """Khóa dự báo còn mở vào lịch sử dự báo. Đã có thì không ghi lại."""
-    n, reg = 0, None
+    n = 0
     for o in outputs:
         for k, f in o["metrics"].items():
             if not isinstance(f, dict):
@@ -66,6 +70,8 @@ def resolve(con):
 
 
 def run(con, asof=None, pipeline=None, on_event=None):
+    if not con.execute("SELECT 1 FROM prices LIMIT 1").fetchone() or not con.execute("SELECT 1 FROM market WHERE series='VNINDEX' LIMIT 1").fetchone():
+        raise ValueError("chưa có dữ liệu giá hoặc chỉ số; nạp dữ liệu trước khi chạy agent")
     panel = s41.Panel.load(con)
     asof = asof or panel.sessions()[-1]
     view = panel.view(asof)
@@ -73,7 +79,7 @@ def run(con, asof=None, pipeline=None, on_event=None):
     skipped = sorted(set(view.px) - set(symbols))
     run_id = f"{asof}@{core.now_ict().isoformat(timespec='microseconds')}-{uuid.uuid4().hex[:6]}"      # hai lượt trong cùng một giây không được trùng mã
     con.execute("INSERT INTO runs (run_id, asof, started_at) VALUES (?,?,?)", (run_id, asof, s41.stamp()))
-    done, failed, ev, g = {}, [], evidence(), gate()
+    done, failed, ev, g = {}, [], evidence(asof), gate(asof)
     for agent in pipeline or [cls() for cls in ag.PIPELINE]:
         inbox = dict(done) if agent.needs == "*" else {k: done.get(k) for k in agent.needs}
         t0, started, err, outs = time.perf_counter(), s41.stamp(), None, []
@@ -84,6 +90,8 @@ def run(con, asof=None, pipeline=None, on_event=None):
             bad = [e for o in outs for e in ag.validate(o, asof)]
             if bad:
                 raise ValueError("output sai schema: " + "; ".join(bad[:3]))
+            if len({o["symbol"] for o in outs}) != len(outs):
+                raise ValueError("output trùng mã")
         except Exception as e:                         # cô lập lỗi của từng agent
             err, outs = f"{type(e).__name__}: {e}", []
             agent.log.exception("%s: hỏng", asof)
@@ -96,7 +104,7 @@ def run(con, asof=None, pipeline=None, on_event=None):
         con.executemany("INSERT INTO agent_outputs VALUES (?,?,?,?,?)", [(run_id, agent.name, o["symbol"], o["status"], json.dumps(o, ensure_ascii=False)) for o in outs])
     val = done.get("validation") or []
     status = "LOI" if failed else val[0]["status"] if val else "LOI"
-    sealed = seal(con, asof, done.get("model") or []) if status == "DAT" else 0
+    sealed = seal(con, asof, done.get("model") or [], ((done.get("macro") or [{}])[0].get("metrics") or {}).get("regime")) if status == "DAT" else 0
     note = {"symbols": len(symbols), "skipped": skipped, "failed": failed, "sealed": sealed}
     con.execute("UPDATE runs SET finished_at=?, status=?, note=? WHERE run_id=?", (s41.stamp(), status, json.dumps(note, ensure_ascii=False), run_id))
     con.commit()

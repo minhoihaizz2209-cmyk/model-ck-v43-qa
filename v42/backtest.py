@@ -42,8 +42,15 @@ def regimes(panel):
     return {d: x["regime"] for d, x in panel.labels.items()}
 
 
+def clusters(dates, h):
+    """Số khối thời gian không chồng lấn: các ngày liền nhau của kỳ hạn h phiên không độc lập với nhau (QA-07)."""
+    return -(-len(set(dates)) // h)
+
+
 def parts(dates, test_from):
     pre = [d for d in dates if d < test_from]
+    if len(pre) < 10 or len(pre) == len(dates):
+        raise ValueError("quá ít phiên trước hoặc sau mốc ngoài mẫu")
     cut = pre[round(len(pre) * 4 / 7)]
     return lambda d: "test" if d >= test_from else "val" if d >= cut else "train"
 
@@ -61,13 +68,13 @@ def error_classes(rows):
         count[k] += 1
         dates.setdefault(k, set()).add(r["date"])
     n = Counter(r["h"] for r, *_ in scored)
-    return {str(h): {c: {"n": count[h, c], "dates": len(dates.get((h, c), ())), "share_of_forecasts": round(count[h, c] / n[h], 4)} for c in PROPOSAL} | {"scored": n[h]}
+    return {str(h): {c: {"n": count[h, c], "dates": len(dates.get((h, c), ())), "clusters": clusters(dates.get((h, c), ()), h), "share_of_forecasts": round(count[h, c] / n[h], 4)} for c in PROPOSAL} | {"scored": n[h]}
             for h in sorted(n)}
 
 
 def run(con, tag="", out=OUT, dev=None):
     proto = {h: f"D{h}{tag}" for h in ag.HORIZONS}
-    if con.execute("SELECT 1 FROM replay_outcome WHERE protocol=?", (proto[5],)).fetchone():
+    if con.execute("SELECT 1 FROM replay_outcome WHERE protocol IN (?,?,?)", tuple(proto.values())).fetchone():
         sys.exit(f"Backtest {proto[5]} đã chạy và đã khóa. Dùng --tag để chạy một bản mới.")
     t0 = time.time()
     dev = dev or ex.OUT.joinpath("dev.json")
@@ -77,6 +84,7 @@ def run(con, tag="", out=OUT, dev=None):
     for s, (ds, c, hi, lo, _) in panel.px.items():
         raw += replay_symbol(s, ds, c, hi, lo)
     part, now = parts(sorted({r[2] for r in raw}), test_from), s41.stamp()
+    weekly = weekly_strategy(con)                      # tính trước khi khóa: hỏng ở đây thì chưa có gì bị ghi (QA-19)
     con.executemany("INSERT OR IGNORE INTO replay_forecast VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     [(MODEL, proto[h], s, d, due, h, f["ref_price"], f["p_up"], f["p_down"], f["p_flat"], f["flat_band_pct"], f["q10"], f["q50"], f["q90"], f["raw_score"], reg.get(d), part(d), now)
                      for s, h, d, due, f, *_ in raw])
@@ -84,9 +92,19 @@ def run(con, tag="", out=OUT, dev=None):
     con.executemany("INSERT INTO replay_outcome VALUES (?,?,?,?,?,?,?)", [(proto[h], s, d, real, lo, hi, s41.stamp()) for s, h, d, _, _, real, lo, hi in raw])
     mismatch = con.execute("SELECT count(*) FROM replay_forecast f JOIN prices p ON p.symbol=f.symbol AND p.date=f.asof WHERE f.model=? AND abs(p.close-f.ref)>1e-9", (MODEL,)).fetchone()[0]
     con.commit()
-    rows = [{"id": f"{s}:{d}:{h}", "symbol": s, "model": MODEL, "date": d, "h": h, "ref": f["ref_price"], "band": f["flat_band_pct"], "p": (f["p_up"], f["p_down"], f["p_flat"]),
-             "q": (f["q10"], f["q50"], f["q90"]), "score": f["raw_score"], "regime": reg.get(d), "sector": s41.SECTOR.get(s, "Khác"), "signal": None, "warn": False, "due": due,
-             "real": real, "invalid": False, "part": part(d)} for s, h, d, due, f, real, *_ in raw]
+    return report(con, proto, test_from, out, mismatch, weekly, t0)
+
+
+def report(con, proto, test_from, out=OUT, mismatch=None, weekly=None, t0=None):
+    """Lập báo cáo từ chính các dòng đã khóa trong CSDL, nên chạy lại bao nhiêu lần cũng ra cùng số."""
+    t0, now = t0 or time.time(), s41.stamp()
+    rows = [{"id": f"{r['symbol']}:{r['asof']}:{r['sessions']}", "symbol": r["symbol"], "model": MODEL, "date": r["asof"], "h": r["sessions"], "ref": r["ref"], "band": r["band"],
+             "p": (r["p_up"], r["p_down"], r["p_flat"]), "q": (r["q10"], r["q50"], r["q90"]), "score": r["score"], "regime": r["regime"], "sector": s41.SECTOR.get(r["symbol"], "Khác"),
+             "signal": None, "warn": False, "due": r["due"], "real": r["realized"], "invalid": False, "part": r["part"]}
+            for r in con.execute("""SELECT f.*, o.realized FROM replay_forecast f JOIN replay_outcome o USING (protocol, symbol, asof)
+                                    WHERE f.model=? AND f.protocol IN (?,?,?) AND f.part IN ('train', 'val', 'test')""", (MODEL, *proto.values()))]
+    if mismatch is None:
+        mismatch = con.execute("SELECT count(*) FROM replay_forecast f JOIN prices p ON p.symbol=f.symbol AND p.date=f.asof WHERE f.model=? AND abs(p.close-f.ref)>1e-9", (MODEL,)).fetchone()[0]
     res = {"created_at": now, "model": MODEL, "protocols": proto, "test_from": test_from, "calculation_mismatches": mismatch,
            "note": "Giai đoạn test trùng tập khóa V4.1 đã dùng một lần; không có lựa chọn nào dựa trên nó.", "horizons": {}, "errors": {}, "partitions": {}}
     for p in ("train", "val", "test"):
@@ -95,7 +113,7 @@ def run(con, tag="", out=OUT, dev=None):
         res["errors"][p] = error_classes(sub)
         for h in ag.HORIZONS:
             res["horizons"].setdefault(str(h), {})[p] = summarize([r for r in sub if r["h"] == h], h)
-    res["weekly_strategy"] = weekly_strategy(con)
+    res["weekly_strategy"] = weekly or weekly_strategy(con)
     res["seconds"] = round(time.time() - t0, 1)
     ex.write_json("backtest.json", res, out)
     return res
@@ -125,12 +143,12 @@ def feedback(con, res):
     made = 0
     for h in map(str, ag.HORIZONS):
         for cls, proposal in PROPOSAL.items():
-            a, b = (res["errors"][p].get(h, {}).get(cls, {"n": 0, "dates": 0, "share_of_forecasts": 0}) for p in ("val", "test"))
-            ok = min(a["n"], b["n"]) >= 30 and min(a["dates"], b["dates"]) >= 8
-            text = f"Sai do {cls}: {a['share_of_forecasts']:.1%} số dự báo ở val, {b['share_of_forecasts']:.1%} ở test. {proposal}"
+            a, b = (res["errors"][p].get(h, {}).get(cls, {"n": 0, "dates": 0, "clusters": 0, "share_of_forecasts": 0}) for p in ("val", "test"))
+            ok = min(a["n"], b["n"]) >= 30 and min(a["clusters"], b["clusters"]) >= 8
+            text = f"Sai do {cls}: {a['share_of_forecasts']:.1%} số dự báo ở val, {b['share_of_forecasts']:.1%} ở test ({a['clusters'] + b['clusters']} khối thời gian không chồng lấn). {proposal}"
             if a["n"] + b["n"] and last.get(("ERROR", f"T+{h} {cls}")) != text:
                 s41.remember(con, "ERROR", f"T+{h} {cls}", text, {"val": a, "test": b}, "v42.backtest, classify_misses", "cao" if ok else "thấp",
-                             "DA_KIEM_CHUNG" if ok else "DE_XUAT", a["n"] + b["n"], a["dates"] + b["dates"])
+                             "DA_KIEM_CHUNG" if ok else "DE_XUAT", a["n"] + b["n"], a["clusters"] + b["clusters"])
                 made += 1
     return made
 
@@ -156,9 +174,10 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--rescore", action="store_true", help="lập lại báo cáo từ các dự báo đã khóa, không ghi dự báo hay kết quả mới")
     a = ap.parse_args()
     con = db.open_db()
-    res = run(con, a.tag)
+    res = report(con, {h: f"D{h}{a.tag}" for h in ag.HORIZONS}, json.loads(ex.OUT.joinpath("dev.json").read_text(encoding="utf-8"))["holdout_from"]) if a.rescore else run(con, a.tag)
     if not a.tag:
         register(res)
     print(f"Trí nhớ: thêm {feedback(con, res)} mục. Thời gian {res['seconds']} giây. Sai lệch tính toán: {res['calculation_mismatches']}.")

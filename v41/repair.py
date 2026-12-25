@@ -27,7 +27,7 @@ LOG = ROOT / "reports" / "v41" / "repairs.jsonl"
 GROUPS = {"unit": ["tests.test_v4.Data", "tests.test_v4.TradingRules", "tests.test_v41.Windows", "tests.test_v41.Store", "tests.test_v42.Schema", "tests.test_v42.Ingest"],
           "integration": ["tests.test_v4.Host", "tests.test_v4.Guard", "tests.test_v41_server", "tests.test_v42.Pipeline", "tests.test_v42.Web", "tests.test_v42.Live"],
           "regression": ["tests.test_v4.Forecast", "tests.test_v41.NoLookAhead", "tests.test_v41.Learning", "tests.test_v41.Golden", "tests.test_v41.Measure",
-                         "tests.test_v41.Calibration", "tests.test_v41.HoldoutOnce", "tests.test_v42.Backtest"]}
+                         "tests.test_v41.Calibration", "tests.test_v41.HoldoutOnce", "tests.test_v42.Backtest", "tests.test_v42.GeminiQA"]}
 FORBIDDEN = re.compile(r"^(data/|cloud_original/|v41/repair\.py|docs/v4\.1/PROTOCOL\.md|reports/|\.git)")
 CLASSES = [("CU_PHAP", r"SyntaxError|IndentationError"), ("THIEU_MODULE", r"ModuleNotFoundError|ImportError"), ("DU_LIEU", r"sqlite3\.|IntegrityError"),
            ("MANG", r"URLError|ConnectionRefused|HTTPError"), ("SAI_KET_QUA", r"AssertionError"), ("LOI_CHAY", r"\w+Error")]

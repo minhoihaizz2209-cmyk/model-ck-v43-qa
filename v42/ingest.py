@@ -17,21 +17,25 @@ COLS = {"fundamentals": ["symbol", "period", "metric", "value", "published_at", 
         "news": ["symbol", "published_at", "event_at", "title", "category", "source", "source_rank", "url"]}
 
 
-def when(v, now):
+def when(v, now, future_ok=False):
+    """Giờ Việt Nam, đến giây. Có múi giờ thì đổi sang giờ Việt Nam chứ không cắt bỏ (QA-02)."""
     s = str(v).strip()
-    t = dt.datetime.fromisoformat(s)
-    if len(s) <= 10:
-        t = t.replace(hour=23, minute=59)
-    if t.replace(tzinfo=None) > now.replace(tzinfo=None):
+    t, day_only = dt.datetime.fromisoformat(s), len(s) <= 10
+    local = lambda x: x.astimezone(core.ICT).replace(tzinfo=None) if x.tzinfo else x
+    t, now = local(t), local(now)
+    if day_only:
+        t = t.replace(hour=23, minute=59, second=59)
+    if not future_ok and (t.date() > now.date() if day_only else t > now):
         raise ValueError(f"thời điểm công bố ở tương lai: {s}")
-    return t.replace(tzinfo=None).isoformat(timespec="minutes")
+    return t.isoformat(timespec="seconds")
 
 
 def load(con, table, rows, now=None):
     now, out = now or core.now_ict(), {"added": 0, "same": 0, "errors": []}
     for n, r in enumerate(rows, 2):
+        r = {k: "" if v is None else str(v).strip() for k, v in r.items() if isinstance(k, str)}       # QA-10: ô trống của CSV là None
         try:
-            sym, pub, src = core._symbol(r["symbol"]), when(r["published_at"], now), str(r["source"]).strip()
+            sym, pub, src = core._symbol(r["symbol"]), when(r["published_at"], now), r["source"]
             if not src:
                 raise ValueError("thiếu nguồn")
             if table == "fundamentals":
@@ -42,7 +46,7 @@ def load(con, table, rows, now=None):
             else:
                 if not str(r["title"]).strip():
                     raise ValueError("thiếu tiêu đề")
-                ev = when(r["event_at"], now) if str(r.get("event_at") or "").strip() else None
+                ev = when(r["event_at"], now, future_ok=True) if r.get("event_at") else None
                 row = (sym, pub, ev, r["title"].strip(), (r.get("category") or "").strip() or None, src, (r.get("source_rank") or "").strip() or None, (r.get("url") or "").strip() or None)
         except (KeyError, ValueError, TypeError) as e:
             out["errors"].append(f"dòng {n}: {e}")
@@ -58,7 +62,7 @@ def main():
     if len(sys.argv) != 3 or sys.argv[1] not in COLS:
         print(__doc__)
         return 2
-    out = load(db.open_db(), sys.argv[1], core.read_csv(sys.argv[2], COLS[sys.argv[1]][:2] + ["source"]))
+    out = load(db.open_db(), sys.argv[1], core.read_csv(sys.argv[2], COLS["fundamentals"] if sys.argv[1] == "fundamentals" else ["symbol", "published_at", "title", "source"]))
     print(json.dumps(out, ensure_ascii=False, indent=1))
     return 1 if out["errors"] else 0
 

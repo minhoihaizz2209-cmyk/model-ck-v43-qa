@@ -54,8 +54,8 @@ check("tập huấn luyện, kiểm định, ngoài mẫu không chồng ngày",
 ov = get("/api/overview")
 for r in ov["rows"]:
     close = con.execute("SELECT close FROM prices WHERE symbol=? AND date=?", (r["symbol"], ov["run"]["asof"])).fetchone()
-    sim = con.execute("SELECT buy_price FROM positions WHERE book='SIM' AND symbol=?", (r["symbol"],)).fetchone()
-    if close is None or close[0] != r["close"] or (sim is None) != (r["sim"] is None) or (sim and sim[0] != r["sim"]["buy_price"]):
+    sim = con.execute("SELECT sum(quantity * buy_price) / sum(quantity) FROM positions WHERE book='SIM' AND symbol=? GROUP BY symbol", (r["symbol"],)).fetchone()
+    if close is None or close[0] != r["close"] or (sim is None) != (r["sim"] is None) or (sim and abs(sim[0] - r["sim"]["buy_price"]) > 1e-9):
         check(f"{r['symbol']}: giá trên trang khớp CSDL", False)
         break
 else:

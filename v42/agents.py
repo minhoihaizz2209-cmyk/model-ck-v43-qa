@@ -53,7 +53,7 @@ def validate(o, asof):
     for f in o["facts"]:
         if not (isinstance(f, dict) and f.get("text") and f.get("source") and f.get("as_of")):
             errs.append(f"{who}: sự kiện thiếu text, source hoặc as_of")
-        elif str(f["as_of"])[:10] > asof:
+        elif str(f["as_of"])[:10] > asof or (str(f["as_of"])[:10] == asof and str(f["as_of"])[11:16] >= "15:00"):
             errs.append(f"{who}: sự kiện có ngày {f['as_of']} sau ngày dự báo")
     try:
         json.dumps(o, allow_nan=False)
@@ -78,7 +78,7 @@ def agent_logger(name):
 class Ctx:
     def __init__(self, con, view, asof, symbols, inbox, evidence, gate):
         self.con, self.view, self.asof, self.symbols, self.inbox, self.evidence, self.gate = con, view, asof, symbols, inbox, evidence, gate
-        self.cutoff = asof + "T15:00"                  # tin và báo cáo công bố sau giờ đóng cửa chỉ dùng được cho phiên sau
+        self.cutoff = asof + "T15:00:00"                # tin và báo cáo công bố sau giờ đóng cửa chỉ dùng được cho phiên sau
 
     def of(self, agent, symbol):
         return next((o for o in self.inbox.get(agent) or [] if o["symbol"] == symbol), None)
@@ -133,7 +133,7 @@ class Fundamental(Agent):
 
     def run(self, ctx):
         for s in ctx.symbols:
-            rows = ctx.con.execute("SELECT metric, value, period, published_at, source FROM fundamentals WHERE symbol=? AND published_at<=? ORDER BY published_at",
+            rows = ctx.con.execute("SELECT metric, value, period, published_at, source FROM fundamentals WHERE symbol=? AND published_at<? ORDER BY published_at, period",
                                    (s, ctx.cutoff)).fetchall()
             if not rows:
                 yield out(self.name, s, ctx.asof, "THIEU_DU_LIEU", "Chưa có báo cáo tài chính kèm ngày công bố.", flags=["nạp bằng: py -3.13 -m v42.ingest fundamentals FILE.csv"])
@@ -157,7 +157,7 @@ class Macro(Agent):
     def run(self, ctx):
         ds, c = ctx.view.market["VNINDEX"]
         lab, fx, fxd = a41.market_state(ctx.view)
-        stale = fxd is None or (core.dt.date.fromisoformat(ctx.asof) - core.dt.date.fromisoformat(fxd)).days > 7
+        stale = fx is None or fxd is None or (core.dt.date.fromisoformat(ctx.asof) - core.dt.date.fromisoformat(fxd)).days > 7
         px = [ctx.view.px[s][1] for s in ctx.symbols]
         ok = [p for p in px if len(p) > 50]
         m = {"index_close": c[-1], "index_date": ds[-1], "index_1d": _r(c[-1] / c[-2] - 1), "index_5d": _r(c[-1] / c[-6] - 1), "index_20d": _r(c[-1] / c[-21] - 1),
@@ -179,7 +179,7 @@ class News(Agent):
     def run(self, ctx):
         since = (core.dt.date.fromisoformat(ctx.asof) - core.dt.timedelta(days=7)).isoformat()
         for s in ctx.symbols:
-            rows = ctx.con.execute("SELECT * FROM news WHERE symbol=? AND published_at<=? AND published_at>=? ORDER BY published_at DESC", (s, ctx.cutoff, since)).fetchall()
+            rows = ctx.con.execute("SELECT * FROM news WHERE symbol=? AND published_at<? AND published_at>=? ORDER BY published_at DESC", (s, ctx.cutoff, since)).fetchall()
             if not rows:
                 yield out(self.name, s, ctx.asof, "THIEU_DU_LIEU", "Chưa có tin kèm giờ công bố.", flags=["nạp bằng: py -3.13 -m v42.ingest news FILE.csv"])
                 continue
@@ -234,7 +234,8 @@ class Risk(Agent):
             for x in w:
                 peak = max(peak, x)
                 mdd = max(mdd, 1 - x / peak)
-            r5 = sorted(b / a - 1 for a, b in zip(c[-505:], c[-500:]))
+            w5 = c[-505:]
+            r5 = sorted(b / a - 1 for a, b in zip(w5, w5[5:]))            # QA-01: c[-500:] trùng c[-505:] khi chuỗi ngắn
             liq = mean(a * b for a, b in zip(c[-20:], v[-20:])) / 1e6
             f = ((ctx.of("model", s) or {}).get("metrics") or {}).get("h5")
             rr = (f["q90"] - f["ref_price"]) / (f["ref_price"] - f["q10"]) if f and f["ref_price"] > f["q10"] else None
@@ -253,20 +254,23 @@ class Portfolio(Agent):
     name, needs = "portfolio", "*"
 
     def run(self, ctx):
-        rows = ctx.con.execute("""SELECT symbol, quantity, buy_price, (SELECT close FROM prices WHERE symbol=p.symbol AND date<=? ORDER BY date DESC LIMIT 1) last
-                                  FROM positions p WHERE book='SIM' AND buy_date<=?""", (ctx.asof, ctx.asof)).fetchall()
+        rows = ctx.con.execute("""SELECT symbol, sum(quantity) quantity, sum(quantity * buy_price) cost,
+                                         (SELECT close FROM prices WHERE symbol=p.symbol AND date<=? ORDER BY date DESC LIMIT 1) last
+                                  FROM positions p WHERE book='SIM' AND buy_date<=? GROUP BY symbol""", (ctx.asof, ctx.asof)).fetchall()      # QA-05: gộp các lô cùng mã
         rows = [r for r in rows if r["last"] and r["symbol"] in ctx.view.px]
         gate = ctx.gate
         m = {"gate": gate["verdict"], "weights_proposed": None, "positions": len(rows)}
         why = f"Cổng chiến lược: {say(gate['verdict'])} ({gate['reason']}), nên chỉ theo dõi, không đề xuất tỷ trọng."
         if rows:
             val = {r["symbol"]: r["quantity"] * r["last"] for r in rows}
-            total, cost = sum(val.values()), sum(r["quantity"] * r["buy_price"] for r in rows)
+            total, cost = sum(val.values()), sum(r["cost"] for r in rows)
             sec = {}
             for s, x in val.items():
                 sec[SECTOR.get(s, "Khác")] = sec.get(SECTOR.get(s, "Khác"), 0) + x / total
-            n = min(120, *(len(ctx.view.px[s][1]) - 1 for s in val))
-            port = [sum(val[s] / total * (ctx.view.px[s][1][-k] / ctx.view.px[s][1][-k - 1] - 1) for s in val) for k in range(1, n + 1)]
+            px = {s: dict(zip(*ctx.view.px[s][:2])) for s in val}
+            days = sorted(set.intersection(*(set(p) for p in px.values())))[-121:]       # QA-06: khớp theo ngày chung, không theo vị trí trong mảng
+            port = [sum(val[s] / total * (px[s][b] / px[s][a] - 1) for s in val) for a, b in zip(days, days[1:])]
+            n = len(port)
             m |= {"value": _r(total, 1), "cost": _r(cost, 1), "pnl": _r(total - cost, 1), "pnl_pct": _r(total / cost - 1), "max_weight": _r(max(val.values()) / total),
                   "sector_weights": {k: _r(x, 3) for k, x in sorted(sec.items())}, "vol_annual": _r(stdev(port) * math.sqrt(252)) if n > 2 else None}
         flags = ["nhóm ngành lớn nhất vượt 40% danh mục"] if rows and max(m["sector_weights"].values()) > .4 else []

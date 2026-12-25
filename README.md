@@ -46,3 +46,7 @@ py -3.13 -m v4.app replay                                         # backtest bas
 ## V4.1
 
 Phòng thí nghiệm dự báo ở nhánh `v4.1`: `py -3.13 -m v41.server --supervise`, mở http://127.0.0.1:8766. Kết quả: `docs/v4.1/REPORT.md`. Dữ liệu: VN30 từ bolongv (MIT), chỉ số từ keithvo (ODbL/DbCL), đều trên Kaggle.
+
+## V4.2
+
+Chạy live trên máy: `powershell -ExecutionPolicy Bypass -File START_V42.ps1` (mở http://127.0.0.1:8767), dừng bằng `STOP_V42.ps1`. Xem `V42_RELEASE_REPORT.md`.

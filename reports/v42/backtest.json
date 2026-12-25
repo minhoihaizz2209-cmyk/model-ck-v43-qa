@@ -1,5 +1,5 @@
 {
- "created_at": "2026-12-25T18:23:39+07:00",
+ "created_at": "2026-12-25T18:53:46+07:00",
  "model": "v42_baseline",
  "protocols": {
   "1": "D1",
@@ -3017,21 +3017,25 @@
     "dữ liệu": {
      "n": 0,
      "dates": 0,
+     "clusters": 0,
      "share_of_forecasts": 0.0
     },
     "mô hình": {
      "n": 1089,
      "dates": 301,
+     "clusters": 301,
      "share_of_forecasts": 0.0879
     },
     "nhận định": {
      "n": 3959,
      "dates": 438,
+     "clusters": 438,
      "share_of_forecasts": 0.3194
     },
     "nhiễu, không quy lỗi": {
      "n": 1118,
      "dates": 332,
+     "clusters": 332,
      "share_of_forecasts": 0.0902
     },
     "scored": 12396
@@ -3040,21 +3044,25 @@
     "dữ liệu": {
      "n": 0,
      "dates": 0,
+     "clusters": 0,
      "share_of_forecasts": 0.0
     },
     "mô hình": {
      "n": 2095,
      "dates": 339,
+     "clusters": 68,
      "share_of_forecasts": 0.16
     },
     "nhận định": {
      "n": 3566,
      "dates": 403,
+     "clusters": 81,
      "share_of_forecasts": 0.2724
     },
     "nhiễu, không quy lỗi": {
      "n": 904,
      "dates": 309,
+     "clusters": 62,
      "share_of_forecasts": 0.0691
     },
     "scored": 13091
@@ -3063,21 +3071,25 @@
     "dữ liệu": {
      "n": 0,
      "dates": 0,
+     "clusters": 0,
      "share_of_forecasts": 0.0
     },
     "mô hình": {
      "n": 3287,
      "dates": 356,
+     "clusters": 36,
      "share_of_forecasts": 0.2497
     },
     "nhận định": {
      "n": 2344,
      "dates": 146,
+     "clusters": 15,
      "share_of_forecasts": 0.1781
     },
     "nhiễu, không quy lỗi": {
      "n": 927,
      "dates": 311,
+     "clusters": 32,
      "share_of_forecasts": 0.0704
     },
     "scored": 13162
@@ -3088,21 +3100,25 @@
     "dữ liệu": {
      "n": 0,
      "dates": 0,
+     "clusters": 0,
      "share_of_forecasts": 0.0
     },
     "mô hình": {
      "n": 775,
      "dates": 248,
+     "clusters": 248,
      "share_of_forecasts": 0.0856
     },
     "nhận định": {
      "n": 2671,
      "dates": 338,
+     "clusters": 338,
      "share_of_forecasts": 0.2951
     },
     "nhiễu, không quy lỗi": {
      "n": 1023,
      "dates": 291,
+     "clusters": 291,
      "share_of_forecasts": 0.113
     },
     "scored": 9050
@@ -3111,21 +3127,25 @@
     "dữ liệu": {
      "n": 0,
      "dates": 0,
+     "clusters": 0,
      "share_of_forecasts": 0.0
     },
     "mô hình": {
      "n": 1169,
      "dates": 260,
+     "clusters": 52,
      "share_of_forecasts": 0.12
     },
     "nhận định": {
      "n": 2154,
      "dates": 320,
+     "clusters": 64,
      "share_of_forecasts": 0.221
     },
     "nhiễu, không quy lỗi": {
      "n": 1455,
      "dates": 289,
+     "clusters": 58,
      "share_of_forecasts": 0.1493
     },
     "scored": 9745
@@ -3134,21 +3154,25 @@
     "dữ liệu": {
      "n": 0,
      "dates": 0,
+     "clusters": 0,
      "share_of_forecasts": 0.0
     },
     "mô hình": {
      "n": 1339,
      "dates": 267,
+     "clusters": 27,
      "share_of_forecasts": 0.1358
     },
     "nhận định": {
      "n": 1418,
      "dates": 113,
+     "clusters": 12,
      "share_of_forecasts": 0.1438
     },
     "nhiễu, không quy lỗi": {
      "n": 1997,
      "dates": 304,
+     "clusters": 31,
      "share_of_forecasts": 0.2025
     },
     "scored": 9863
@@ -3159,21 +3183,25 @@
     "dữ liệu": {
      "n": 0,
      "dates": 0,
+     "clusters": 0,
      "share_of_forecasts": 0.0
     },
     "mô hình": {
      "n": 849,
      "dates": 257,
+     "clusters": 257,
      "share_of_forecasts": 0.0944
     },
     "nhận định": {
      "n": 2527,
      "dates": 332,
+     "clusters": 332,
      "share_of_forecasts": 0.2809
     },
     "nhiễu, không quy lỗi": {
      "n": 986,
      "dates": 281,
+     "clusters": 281,
      "share_of_forecasts": 0.1096
     },
     "scored": 8996
@@ -3182,21 +3210,25 @@
     "dữ liệu": {
      "n": 0,
      "dates": 0,
+     "clusters": 0,
      "share_of_forecasts": 0.0
     },
     "mô hình": {
      "n": 1318,
      "dates": 269,
+     "clusters": 54,
      "share_of_forecasts": 0.1362
     },
     "nhận định": {
      "n": 2006,
      "dates": 313,
+     "clusters": 63,
      "share_of_forecasts": 0.2072
     },
     "nhiễu, không quy lỗi": {
      "n": 1254,
      "dates": 288,
+     "clusters": 58,
      "share_of_forecasts": 0.1295
     },
     "scored": 9680
@@ -3205,21 +3237,25 @@
     "dữ liệu": {
      "n": 0,
      "dates": 0,
+     "clusters": 0,
      "share_of_forecasts": 0.0
     },
     "mô hình": {
      "n": 1515,
      "dates": 258,
+     "clusters": 26,
      "share_of_forecasts": 0.1572
     },
     "nhận định": {
      "n": 1243,
      "dates": 118,
+     "clusters": 12,
      "share_of_forecasts": 0.129
     },
     "nhiễu, không quy lỗi": {
      "n": 1658,
      "dates": 310,
+     "clusters": 31,
      "share_of_forecasts": 0.172
     },
     "scored": 9638
@@ -3309,5 +3345,5 @@
   },
   "matches_v41_holdout": true
  },
- "seconds": 62.8
+ "seconds": 24.7
 }
