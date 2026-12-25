@@ -25,7 +25,9 @@ import strategy_gate as sg  # noqa: E402
 
 OUT = core.ROOT / "reports" / "v41"
 TRIALS = core.ROOT / "docs" / "v4.1" / "trials.csv"
-HYPOTHESES = [("H1", "pool"), ("H2", "mom"), ("H3", "rev"), ("H4", "lowvol"), ("H5", "sector"), ("H6", "regime"), ("H7", "ens"), ("H8", "cal")]
+HYPOTHESES = [("H1", "pool"), ("H2", "mom"), ("H3", "rev"), ("H4", "lowvol"), ("H5", "sector"), ("H6", "regime"), ("H7", "ens"), ("H8b", "cal")]
+VOID = {"id": "H8", "change": "cal", "base": "v4_baseline", "n": 2100, "weeks": 70, "brier_gap": -0.00078, "ci99_low": -0.00258, "ci99_high": 0.00118,
+        "directional": 0.512, "n_directional": 123, "decision": "HUY", "run_at": "2026-12-25T17:58:36+07:00"}      # học nhầm trên đầu ra của chính nó; vẫn tính là một lần thử
 NOMINAL = {"CAL7": 5, "SES7": 7}
 MIN_T, MIN_WEEKS = 2.58, 40
 FEE_BUY, FEE_SELL, TAX, SLIP = .0015, .0015, .001, .001
@@ -113,11 +115,11 @@ def run(parts, weeks, truths, protocol, name, emit=None):
         good = {f: v[0] for f, v in ev.items() if v[1] >= MIN_T}
         weights = {f: v / sum(good.values()) for f, v in good.items()}
         if "cal" in parts and (cmap is None or i % 5 == 0):
-            cmap = calibrate.fit([r for r in rows if r["due"] < wk["P"]], wk["P"])
+            cmap = calibrate.fit([r | {"p": r["raw"]} for r in rows if r["due"] < wk["P"]], wk["P"])      # học trên xác suất CHƯA hiệu chỉnh
         pool = [mean(b[k] for b in wk["base"].values()) for k in ("p_up", "p_down", "p_flat")] if wk["base"] else None
         batch = []
         for s, b in wk["base"].items():
-            p, score = (b["p_up"], b["p_down"], b["p_flat"]), 0.0
+            p = raw = (b["p_up"], b["p_down"], b["p_flat"])
             for c in parts:
                 x = 0.0
                 if c == "pool":
@@ -127,13 +129,13 @@ def run(parts, weeks, truths, protocol, name, emit=None):
                 elif c == "ens":
                     x = .10 * sum(w * wk["ranks"][f].get(s, 0.0) for f, w in weights.items())
                 elif c == "cal":
-                    p = calibrate.apply(cmap, p)[0]
+                    raw, p = p, calibrate.apply(cmap, p)[0]
                 else:
                     x = .10 * wk["ranks"][c].get(s, 0.0)
                 p = tilt(p, x) if x else p
             score = p[0] - p[1]
             batch.append({"id": f"{name}:{s}:{wk['P']}", "symbol": s, "model": name, "date": wk["P"], "h": NOMINAL[protocol], "ref": b["ref_price"], "band": b["flat_band_pct"],
-                          "p": p, "q": (b["q10"], b["q50"], b["q90"]), "score": score, "regime": wk["label"]["regime"], "sector": store.SECTOR.get(s, "Khác"),
+                          "p": p, "raw": raw if "cal" in parts else p, "q": (b["q10"], b["q50"], b["q90"]), "score": score, "regime": wk["label"]["regime"], "sector": store.SECTOR.get(s, "Khác"),
                           "signal": "+".join(parts) or "baseline", "warn": False, "due": wk["E"], "real": None, "invalid": False, "sessions": wk["n"], "part": wk["part"]})
         if emit:
             emit(wk, batch, weights, ev)
@@ -241,6 +243,7 @@ def cmd_dev(con):
         print(table[-1], flush=True)
         if keep:
             champion, old = champion + [part], new
+    table.insert(-1, VOID)
     repair = [c for c in champion if c not in ("ens", "cal")]
     stages = {"v4_baseline": [], "v41_repair": repair, "v41_agents": repair + ["ens"], "v41_learn": repair + ["ens", "cal"]}
     write_json("dev.json", {"trials": table, "champion": champion, "stages": stages, "split": dict(Counter(parts)), "holdout_from": wins[parts.index("test")][0],
@@ -285,7 +288,7 @@ def cmd_holdout(con):
         res = {}
         for name, rows in done.items():
             test = pick(rows, "test")
-            res[name] = {"validation": measure(pick(rows, "val"), 8), "holdout": measure(test, 8), "errors": causes(test)}
+            res[name] = {"validation": measure(pick(rows, "val"), len(dev["trials"])), "holdout": measure(test, len(dev["trials"])), "errors": causes(test)}
             if name != "v4_baseline":
                 gap, n = brier_gap(test, pick(done["v4_baseline"], "test"), .95)
                 res[name]["gap_vs_v4"] = {"n": n, "ci95": [round(x, 5) for x in gap]}

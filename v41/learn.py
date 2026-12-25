@@ -57,7 +57,7 @@ def update(con, dev):
         both = f in flags["val"] and f in flags["test"]
         made += put("ERROR", f"nhóm {f}", "Sai nhiều hơn mức chung ở " + ("cả hai tập" if both else "chỉ một tập, có thể do may rủi") + ".",
                     {p: f in flags[p] for p in flags}, "build_autopsy, đã hiệu chỉnh nhiều phép thử", "trung bình" if both else "thấp", "DE_XUAT")
-    for t in dev["trials"]:
+    for t in (t for t in dev["trials"] if t["decision"] != "HUY"):
         good = t["decision"] == "GIU"
         made += put("SEMANTIC", f"{t['id']} {t['change']}", f"{'Có' if good else 'Chưa thấy'} cải thiện so với {t['base']}: chênh Brier {t['brier_gap']:+.5f} "
                     f"(khoảng 99%: {t['ci99_low']:+.5f} đến {t['ci99_high']:+.5f}).", t, "reports/v41/dev.json, tập kiểm định", "trung bình",

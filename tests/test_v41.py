@@ -143,6 +143,20 @@ class Measure(unittest.TestCase):
         self.assertEqual(ex.reveal(p, wk)["T00"][3], c[ds.index(wk["P"]) + 1])
 
 
+class Calibration(unittest.TestCase):
+    def test_learns_from_raw_probabilities(self):
+        weeks, truths = build(panel(420, 12, momentum=.0008))
+        base = {(r["symbol"], r["date"]): r["p"] for r in ex.run([], weeks, truths, "CAL7", "m")[0]}
+        seen, real = [], ex.calibrate.fit
+        ex.calibrate.fit = lambda rows, asof: (seen.extend(rows), real(rows, asof))[1]
+        try:
+            ex.run(["cal"], weeks, truths, "CAL7", "m")
+        finally:
+            ex.calibrate.fit = real
+        self.assertGreater(len(seen), 300)
+        self.assertTrue(all(r["p"] == base[r["symbol"], r["date"]] for r in seen))
+
+
 class Golden(unittest.TestCase):
     def test_numbers_do_not_drift(self):
         """Đổi code mà làm đổi con số thì phải là cố ý. Giá trị chuẩn ghi ngày 25/12/2026."""
