@@ -61,6 +61,7 @@ knowledge:
   feeds_file: config/v5_news_feeds.json       # {"feeds": [{"url": "https://...", "source": "...", "category": "..."}]}
   max_articles_per_run: 200
   max_chars_per_article: 1500
+  max_background_cards: 40                 # general news without a ticker or macro angle: extractive cards only, never sent to Tier 1
   simhash_distance: 3
   cluster_similarity: 0.5
   card_expiry_days: {macro: 30, sectors: 21, tickers: 14, general_news: 7}

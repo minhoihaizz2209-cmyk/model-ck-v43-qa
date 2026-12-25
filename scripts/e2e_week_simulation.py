@@ -326,7 +326,7 @@ def scenario_5(S):
     check(after_trip.get("execute", []).count("DONE") == 2 and after_trip.get("premarket") == ["DONE"] and "DONE" in after_trip.get("drive_sync", []), f"healthy modules stopped after the trip: {after_trip}")
     # data overload: 150 fixture stories in one evening batch, with a model configured and a small per-run token cap
     flood = [("thi truong", f"[Tin mô phỏng] Sự kiện bất thường số {i} mã thử {hashlib.md5(str(i).encode()).hexdigest()[:6]}",
-              "Tin mô phỏng phục vụ kiểm thử quá tải. " + " ".join(hashlib.md5(f"{i}-{j}".encode()).hexdigest()[:7] for j in range(45))) for i in range(150)]
+              "Tin mô phỏng phục vụ kiểm thử quá tải: biến động lãi suất và tỷ giá. " + " ".join(hashlib.md5(f"{i}-{j}".encode()).hexdigest()[:7] for j in range(45))) for i in range(150)]
     (work / "news_fixture" / "2025-07-28_1930.xml").write_text(rss(flood, dt.datetime(2025, 7, 28, 18, 30)), encoding="utf-8")
     advance(d, clock, dt.datetime(2025, 7, 28, 19, 0), S["hang"])                # the rest of Monday runs normally
     d.env |= {"AIQ_LLM_PROVIDER": "mock", "MAX_TIER1_TOKENS_PER_RUN": "4000"}      # a model is configured only for the overloaded evening batch

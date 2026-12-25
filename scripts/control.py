@@ -8,10 +8,8 @@
   python scripts/control.py run-once <job>        run one job now through the same gates (preflight, breaker, isolated process)
 """
 import argparse
-import datetime as dt
 import json
 import logging
-import os
 import sys
 from pathlib import Path
 
@@ -21,59 +19,8 @@ sys.path.insert(0, str(ROOT))
 from orchestrator import scheduler, settings  # noqa: E402
 from orchestrator.circuit_breaker import CircuitBreaker  # noqa: E402
 from orchestrator.state_store import StateStore  # noqa: E402
+from orchestrator.status import daemon_state, snapshot  # noqa: E402
 from trading import safety  # noqa: E402
-
-
-def pid_alive(pid):
-    if not pid:
-        return False
-    if os.name == "nt":
-        import ctypes
-        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(pid))
-        if not h:
-            return False
-        code = ctypes.c_ulong()
-        ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
-        ctypes.windll.kernel32.CloseHandle(h)
-        return code.value == 259
-    try:
-        os.kill(int(pid), 0)
-        return True
-    except OSError:
-        return False
-
-
-def daemon_state(store, cfg, now):
-    hb = store.heartbeat("daemon")
-    if not hb:
-        return "OFFLINE", "never started"
-    age = (now - dt.datetime.fromisoformat(hb["last_seen_at"])).total_seconds()
-    if hb["status"] == "STOPPED" or not pid_alive(hb["pid"]):
-        return "OFFLINE", f"last seen {hb['last_seen_at']}"
-    if age > cfg["orchestrator"]["heartbeat_stale_sec"]:
-        return "STALE", f"pid {hb['pid']} alive but heartbeat is {int(age)} s old"
-    return ("PAUSED" if hb["status"] == "PAUSED" else "RUNNING"), f"pid {hb['pid']}, heartbeat {int(age)} s ago"
-
-
-def snapshot(cfg, store, now):
-    """Everything `status` prints, as plain data (also served by the web terminal). Read from real state only."""
-    state, detail = daemon_state(store, cfg, now)
-    jobs = []
-    for j in store.jobs():
-        last = store.last_run(j["name"])
-        nxt = scheduler.next_slot(j["schedule_spec"], now)
-        jobs.append({"name": j["name"], "module": j["module"], "tier": j["tier"], "schedule": j["schedule_spec"], "enabled": bool(j["enabled"]), "next_slot": nxt.isoformat() if nxt else None,
-                     "last_status": last["status"] if last else None, "last_slot": last["slot"] if last else None, "last_note": ((last or {}).get("error_summary") or "").splitlines()[0][:140] if last and last.get("error_summary") else None})
-    card = None
-    try:
-        card = json.loads(Path(cfg["resolved"]["scorecard"]).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        pass
-    q = dict(store.con.execute("SELECT status, count(*) FROM pending_sync_queue GROUP BY status").fetchall())
-    return {"as_of": now.isoformat(), "trading_mode": safety.TRADING_MODE, "live_trading_enabled": safety.LIVE_TRADING_ENABLED, "daemon": {"state": state, "detail": detail}, "paused": bool(store.get("paused")),
-            "jobs": jobs, "breakers": CircuitBreaker(store).all(), "tokens_today": {"tier1_used_est": store.tokens_used(now.date()), "tier1_daily_cap": cfg["llm"]["tier1_daily_token_budget"]},
-            "sync_queue": q, "last_handoff": store.get("last_handoff"),
-            "readiness": None if card is None else {"READY_FOR_SSI_INTEGRATION": card["READY_FOR_SSI_INTEGRATION"], "generated_at": card["generated_at"], "missing": card["missing"]}}
 
 
 def print_status(snap):

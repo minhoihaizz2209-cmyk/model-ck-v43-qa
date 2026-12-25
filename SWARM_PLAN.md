@@ -33,3 +33,12 @@ Vì vậy không có công việc nào của Gemini để tích hợp hay có th
 ## Việc còn mở cho Gemini
 - Xem lại các bản sửa G43 của Claude trên nhánh `v4.3` (chưa làm).
 - Xem lại các bản sửa của Claude trên nhánh `v4.2` (chưa làm).
+
+## V5.0 checkpoint (2026-12-25, Claude Code, nhánh `v5.0`)
+
+- Đã xong Phase 0-5 của chỉ thị "Autonomous Local AI Quant & Knowledge OS (Paper Demo)": `orchestrator/`, `knowledge/`, `trading/`, `workflows/`, `backtest/`, `alerts/`, `scripts/control.py`, `scripts/e2e_week_simulation.py`.
+- Đã kiểm chứng: `python -m pytest -q` 177 đạt; `python scripts/e2e_week_simulation.py` 5/5 kịch bản đạt (bằng chứng: `logs/e2e_last_run.json`).
+- V4.x không bị sửa hành vi. Điểm chạm duy nhất: `v41/learn.py` (thêm `knowledge_context`), `v43/server.py` (thêm `/api/v5/status`, `/api/v5/knowledge`, chỉ đọc).
+- Chưa kiểm chứng với dịch vụ thật: nguồn giá SSI Data (chưa có khóa), Tier 1 qua `agy`, Telegram/Discord, cầu nối Drive MCP.
+- Giá trong `data/research.db` dừng ở 2025-08-01: các tác vụ giao dịch sẽ DEFERRED cho tới khi có nguồn giá hằng ngày.
+- Giao dịch thật bị khóa trong `trading/safety.py`. Không agent nào được đổi hai hằng số đó khi chưa có người dùng duyệt.

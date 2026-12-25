@@ -297,6 +297,9 @@ COMPUTE = {"/api/budget": budget_api}                         # tính toán, kh�
 SYMBOL_PATHS = ("/api/symbol", "/api/position")
 
 
+from workflows import api as v5  # noqa: E402  (V5 orchestrator status and knowledge search, read-only)
+
+
 class Handler(s42.Handler):
     server_version, page, port = "model-ck-v43", Path(__file__).with_name("terminal.html"), None
 
@@ -311,6 +314,7 @@ class Handler(s42.Handler):
                 "/api/forecasts": w("MODEL_ENGINE", "PREDICTED", forecasts_api), "/api/history": w("MODEL_ENGINE", "PREDICTED", q(s42.history)),
                 "/api/performance": w("MODEL_ENGINE", "SIMULATED", performance_api), "/api/memory": w("LOCAL_DB", "CACHED", s42.s41.memory),
                 "/api/live": w("LOCAL_DB", "LIVE", s42.live, as_of=pv.stamp(), stale=False), "/api/agents": w("LOCAL_DB", "CACHED", s42.activity),
+                "/api/v5/status": w("LOCAL_DB", "LIVE", v5.status, as_of=pv.stamp(), stale=False), "/api/v5/knowledge": w("LOCAL_DB", "CACHED", q(v5.knowledge)),
                 "/api/agent": w("MODEL_ENGINE", "PREDICTED", q(s42.agent_api)), "/api/settings": w("LOCAL_DB", "LIVE", settings_api, as_of=pv.stamp(), stale=False)}
 
     def do_POST(self):

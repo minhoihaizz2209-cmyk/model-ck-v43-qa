@@ -139,7 +139,7 @@ class Signals:
         if ind["vol"] <= 0:
             return None
         strength = ind["momentum"] / (ind["vol"] * math.sqrt(s["momentum_window"]))
-        p_up = 0.5 + (f["confidence_cap"] - 0.5) * math.tanh(strength)
+        p_up = 0.5 + (f["confidence_cap"] - 0.5) * math.tanh(strength / 2)
         if abs(p_up - 0.5) < f["min_edge"]:
             return None
         up, move = p_up > 0.5, f["band_k"] * ind["vol"] * math.sqrt(f["horizon_sessions"])

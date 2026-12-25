@@ -280,7 +280,7 @@ def test_data_overload_packs_context_and_escalates(kit):
     kit.cfg["llm"]["max_tier1_tokens_per_run"] = 1600
     llm = FakeLLM("[]")
     ctx = ctx_for(kit, llm)
-    flood = [article(f"Sự kiện bất thường số {i} làm rung chuyển thị trường {i * 7919}", f"Diễn biến {i}: " + " ".join(f"từ{i}_{j}" for j in range(60)), f"S{i % 5}") for i in range(40)]
+    flood = [article(f"Sự kiện bất thường số {i} về lãi suất làm rung chuyển thị trường {i * 7919}", f"Diễn biến {i}: " + " ".join(f"từ{i}_{j}" for j in range(60)), f"S{i % 5}") for i in range(40)]
     with pytest.raises(Escalated) as e:
         daily_learner.run(ctx, NOW, articles=flood)
     assert llm.calls == 0 and "vượt trần Tier 1" in str(e.value)                                  # no tokens spent on a batch that cannot fit
@@ -312,3 +312,21 @@ def test_token_budget_is_checked_before_the_call(kit):
     with pytest.raises(TokenBudgetExceeded) as e:
         ctx.llm.complete("xin chào")
     assert e.value.scope == "day" and ctx.llm.client.calls == 0
+
+
+def test_only_market_relevant_clusters_reach_tier1(kit):
+    class Capture(FakeLLM):
+        def complete(self, prompt, timeout=None):
+            self.prompt = prompt
+            return super().complete(prompt, timeout)
+    llm = Capture("[]")
+    kit.cfg["knowledge"]["max_background_cards"] = 1
+    ctx = ctx_for(kit, llm)
+    out = daily_learner.run(ctx, NOW, articles=batch())
+    assert llm.calls == 1 and "NHNN giảm lãi suất" in llm.prompt and "bóng đá" not in llm.prompt and "Giá vàng" not in llm.prompt      # general news costs no tokens
+    assert (out["priority_clusters"], out["clusters"], out["cards"]) == (1, 3, 2)                                                    # background cards are capped; the raw batch keeps everything
+    assert len(kit.vault.read_text("00_Inbox_Raw_News/2025/07/21/raw_0645.jsonl").splitlines()) == 3
+    quiet = [article("Khai mạc lễ hội hoa xuân", "Lễ hội kéo dài ba ngày với nhiều hoạt động văn hóa nghệ thuật đặc sắc dành cho người dân và du khách.", when="2025-07-21T06:30:00")]
+    calls = llm.calls
+    assert daily_learner.run(ctx, NOW + dt.timedelta(hours=1), articles=quiet)["method"] == "extractive_offline" and llm.calls == calls      # nothing relevant: no call at all
+

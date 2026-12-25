@@ -95,12 +95,12 @@ class Daemon:
         return run_id
 
     # ---- launching
-    def _consider(self, job, slot, now, run_id=None, attempt=1, coalesced=0):
+    def _consider(self, job, slot, now, run_id=None, attempt=1, coalesced=0, manual=False):
         if any(r["job"]["name"] == job["name"] for r in self.running.values()):
             return self._defer(job, slot, now, "previous run of this job is still running", run_id, attempt, coalesced)
         if not self.breaker.allows(job["module"], now):
             return self._defer(job, slot, now, f"circuit breaker OPEN for module {job['module']}", run_id, attempt, coalesced, retry=False)
-        ok, reason = self.preflight.check(job, slot, now)
+        ok, reason = self.preflight.check(job, slot, now, heartbeat=not manual)
         if not ok:
             return self._defer(job, slot, now, reason, run_id, attempt, coalesced)
         if len(self.running) >= self.cfg["orchestrator"]["max_parallel"]:
@@ -222,7 +222,7 @@ class Daemon:
         job = self.store.job(name)
         if job is None:
             raise KeyError(name)
-        return self._consider(job, now.replace(second=0, microsecond=0), now)
+        return self._consider(job, now.replace(second=0, microsecond=0), now, manual=True)
 
     def run_forever(self):
         log.info("daemon started (pid %s), %s jobs", os.getpid(), len(self.store.jobs()))

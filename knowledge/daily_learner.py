@@ -50,6 +50,12 @@ def section_of(tickers, text, category):
     return "general_news"
 
 
+def market_relevant(items, symbols):
+    """A cluster earns Tier-1 attention only when it names a known ticker or uses macro vocabulary."""
+    text = " ".join(a.text for a in items)
+    return bool(find_tickers(text, symbols)) or any(w in plain(text) for w in MACRO)
+
+
 def rank_clusters(clusters, symbols, now):
     """Most market-relevant first: named tickers, macro vocabulary, number of sources, freshness."""
     def score(items):
@@ -146,18 +152,22 @@ def run(ctx, slot, articles=None, opener=None):
         return out | {"summary": f"{len(articles)} articles fetched, nothing new"}
     tag = f"{now:%H%M}"
     ctx.vault.write_text(ctx.vault.inbox_path(now, f"raw_{tag}.jsonl"), "\n".join(json.dumps(a.__dict__, ensure_ascii=False) for a in fresh) + "\n")
-    clusters = rank_clusters(nf.cluster(fresh, cfg["cluster_similarity"]), symbols, now)
-    digest = digest_of(clusters, 400)
+    ranked = rank_clusters(nf.cluster(fresh, cfg["cluster_similarity"]), symbols, now)
+    priority = [c for c in ranked if market_relevant(c, symbols)]               # only these may cost Tier-1 tokens
+    background = [c for c in ranked if not market_relevant(c, symbols)][:cfg["max_background_cards"]]      # general news: extractive cards, 0 tokens; the rest stays in the raw inbox
+    clusters = priority + background
+    digest = digest_of(priority, 400)
     need = llm_mod.estimate_tokens(digest)
-    if ctx.llm.available and need + 1500 > ctx.llm.run_cap:                     # data overload: hand the whole batch to Tier 2 instead of trimming it silently
+    if ctx.llm.available and priority and need + 1500 > ctx.llm.run_cap:        # data overload: hand the market-relevant batch to Tier 2 instead of trimming it silently
         for a in fresh:
             seen.add(a, now)
-        raise ctx.escalate(f"Khối lượng tin vượt trần Tier 1: khoảng {need:,} token cho {len(clusters)} cụm tin, trần MAX_TIER1_TOKENS_PER_RUN là {ctx.llm.run_cap:,}", "knowledge", "HIGH",
-                           dataset=f"- {len(fresh)} bài mới trong {len(clusters)} cụm, ước tính {need:,} token sau khi nén\n- Lô tin thô: `{ctx.vault.inbox_path(now, f'raw_{tag}.jsonl')}`",
-                           pack={"digest.md": digest, "clusters.json": json.dumps([[a.__dict__ for a in c] for c in clusters], ensure_ascii=False, indent=1)},
+        raise ctx.escalate(f"Khối lượng tin vượt trần Tier 1: khoảng {need:,} token cho {len(priority)} cụm tin liên quan thị trường, trần MAX_TIER1_TOKENS_PER_RUN là {ctx.llm.run_cap:,}", "knowledge", "HIGH",
+                           dataset=f"- {len(fresh)} bài mới; {len(priority)} cụm liên quan thị trường, ước tính {need:,} token sau khi nén\n- Lô tin thô: `{ctx.vault.inbox_path(now, f'raw_{tag}.jsonl')}`",
+                           pack={"digest.md": digest, "clusters.json": json.dumps([[a.__dict__ for a in c] for c in priority], ensure_ascii=False, indent=1)},
                            attempts=["Tier 0 đã lọc trùng, gom cụm và rút gọn; phần còn lại vẫn vượt trần token nên không gọi Tier 1."],
                            repro_cmd="python scripts/control.py run-once news_learn", verify_cmd="python scripts/control.py status")
-    cards, method = distill(ctx, clusters, symbols, digest)
+    cards, method = distill(ctx, priority, symbols, digest) if priority else ([], "extractive_offline")
+    cards += [extractive_card(c, symbols) for c in background]
     written = []
     for card, items in zip(cards, clusters):
         text = " ".join(a.text for a in items)
@@ -171,11 +181,11 @@ def run(ctx, slot, articles=None, opener=None):
         seen.add(a, now)
     ctx.rag.index_vault(ctx.vault)
     top = written[:8]
-    lines = [f"# Bản tin học tự động {now:%d/%m/%Y %H:%M}", "", f"- Đọc {len(articles)} bài, {len(fresh)} bài mới (bỏ {dropped['exact']} bài trùng hẳn, {dropped['near']} bài gần trùng), gom thành {len(clusters)} cụm.",
-             f"- Cách chưng cất: {'mô hình Tier 1' if method == 'tier1_llm' else 'trích xuất tự động, không dùng mô hình (0 token)'}.", "", "## Tin đáng chú ý", ""]
+    lines = [f"# Bản tin học tự động {now:%d/%m/%Y %H:%M}", "", f"- Đọc {len(articles)} bài, {len(fresh)} bài mới (bỏ {dropped['exact']} bài trùng hẳn, {dropped['near']} bài gần trùng), gom thành {len(ranked)} cụm ({len(priority)} cụm liên quan thị trường).",
+             f"- Cách chưng cất: {'mô hình Tier 1 cho tin liên quan thị trường, tin nền trích xuất tự động' if method == 'tier1_llm' else 'trích xuất tự động, không dùng mô hình (0 token)'}.", "", "## Tin đáng chú ý", ""]
     lines += [f"- [{w['section']}] {w['title']}" + (f" (mã: {', '.join(w['tickers'])})" if w["tickers"] else "") + f", tâm lý {w['sentiment']:+.2f}" for w in top]
     digest_rel = ctx.vault.weekly_path(now.date(), f"news_digest_{now:%Y-%m-%d_%H%M}.md")
     ctx.vault.write_text(digest_rel, "\n".join(lines) + "\n")
     synced = ctx.sync.sync()
     ctx.notify("INFO", f"Đã học {len(written)} thẻ tri thức mới", "\n".join(lines[2:4] + [f"- {w['title']}" for w in top[:5]]))
-    return out | {"cards": len(written), "method": method, "clusters": len(clusters), "artifact": digest_rel, "sync": synced, "summary": f"{len(fresh)} new articles -> {len(written)} cards ({method})"}
+    return out | {"cards": len(written), "method": method, "clusters": len(ranked), "priority_clusters": len(priority), "artifact": digest_rel, "sync": synced, "summary": f"{len(fresh)} new articles -> {len(written)} cards ({method})"}

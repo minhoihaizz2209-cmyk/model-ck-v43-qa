@@ -51,13 +51,13 @@ class Preflight:
             "core_server": lambda: server_ok(o.get("core_server_url")),
         } | (checks or {})
 
-    def check(self, job, slot, now):
+    def check(self, job, slot, now, heartbeat=True):
         """Return (ok, reason). Gate order: database and server health, disk, network, upstream state, token budget."""
         o = self.cfg["orchestrator"]
         if not self.checks["state_db"]():
             return False, "state database failed its integrity check"
         hb = self.store.heartbeat("daemon")
-        if hb and (now - _dt(hb["last_seen_at"])).total_seconds() > o["heartbeat_stale_sec"]:
+        if heartbeat and hb and (now - _dt(hb["last_seen_at"])).total_seconds() > o["heartbeat_stale_sec"]:
             return False, "daemon heartbeat is stale"
         if not self.checks["core_server"]():
             return False, "core server health check failed"

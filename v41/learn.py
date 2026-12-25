@@ -69,12 +69,34 @@ def update(con, dev):
     return made
 
 
+def knowledge_context(query, symbols=None, k=4, asof=None, max_chars=2400):
+    """Context loader for the V5 knowledge vault: the news cards most relevant to a query and symbols (hybrid BM25 + vector search).
+
+    Returns "" when the vault has not been built yet. Read-only; it never changes memory or the model.
+    """
+    from pathlib import Path
+
+    from knowledge.rag_index import RagIndex
+    from orchestrator import settings
+    cfg = settings.load()
+    path = Path(cfg["resolved"]["state_db"]).parent / "rag_index.db"
+    if not path.exists():
+        return ""
+    rag = RagIndex(path)
+    try:
+        return rag.context_for(query, list(symbols) if symbols else None, k, str(asof or settings.now().date()), max_chars)
+    finally:
+        rag.close()
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     con = store.open_db()
     print(f"Đã thêm {update(con, json.loads((OUT / 'dev.json').read_text(encoding='utf-8')))} mục trí nhớ.")
     for r in con.execute("SELECT kind, status, count(*) n FROM memory GROUP BY 1, 2"):
         print(" ", *r)
+    ctx = knowledge_context("thị trường chứng khoán lãi suất tỷ giá")
+    print("Kho tri thức V5:", f"{ctx.count(chr(10) + chr(10)) + 1} thẻ liên quan nhất" if ctx else "chưa có thẻ nào (tác vụ news_learn chưa chạy)")
 
 
 if __name__ == "__main__":

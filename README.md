@@ -64,3 +64,15 @@ Khóa SSI: sao `.env.example` thành `.env` rồi điền. `.env` không vào Gi
 | `data/`, `logs/` | CSDL, sổ dự báo, log. Không đưa vào Git, không xóa |
 
 Hoàn tác về 4.2.1: `git checkout checkpoint-pre-v43` hoặc chạy worktree `model-ck-v42`. CSDL của hai bản là hai file riêng.
+
+## V5: hệ điều phối tự động, kho tri thức và giao dịch giấy (nhánh `v5.0`, PAPER DEMO)
+
+V5 thêm một daemon không treo, kho tri thức đồng bộ Drive, broker giấy theo luật thị trường Việt Nam và vòng kiểm toán, tiến hóa hằng tuần. Giao dịch thật bị khóa trong mã. Chi tiết: `docs/ARCHITECTURE_UPGRADE.md`.
+
+```powershell
+pip install -r requirements.txt
+python scripts/control.py start        # chạy daemon (Ctrl+C để dừng)
+python scripts/control.py status       # tác vụ, bộ ngắt mạch, token, hàng đợi Drive, bảng điểm sẵn sàng
+python -m pytest -q                    # toàn bộ kiểm thử V4.x và V5
+python scripts/e2e_week_simulation.py  # mô phỏng một tuần với 5 kịch bản nghiệm thu
+```
