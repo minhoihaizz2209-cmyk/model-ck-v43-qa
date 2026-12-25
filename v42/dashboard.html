@@ -5,234 +5,129 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>model-ck V4.2</title>
 <style>
-:root { --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --muted:#666666; --line:#e7e7e7; --axis:#c2c2c2; --head:#f1f1f1; --series:#257de0; --up:#006c10; --down:#b3261e;
-  --warn-bg:#fff1cf; --warn-ink:#5c3d00; --hist:#1757ac; --sim:#8a4b00; --ai:#5a3fc9; color-scheme:light; }
-@media (prefers-color-scheme: dark) { :root { --page:#0b0b0b; --surface:#191919; --ink:#efefef; --muted:#9c9c9c; --line:#303030; --axis:#474747; --head:#222222; --series:#338ced; --up:#53c556; --down:#eb6263;
-  --warn-bg:#4a3500; --warn-ink:#ffe2a3; --hist:#84b9f3; --sim:#f2a600; --ai:#b3a6f5; color-scheme:dark; } }
+:root { --page:#f6f7f8; --surface:#ffffff; --side:#fbfbfc; --ink:#16191d; --muted:#5f6772; --line:#e4e7eb; --axis:#c3c8cf; --head:#f1f3f5; --series:#257de0; --accent:#1757ac; --up:#006c10; --down:#b3261e;
+  --warn-bg:#fff4d6; --warn-ink:#5c3d00; --hist:#1757ac; --sim:#8a4b00; --ai:#5a3fc9; --user:#0b6b5c; --sel:#e8f0fb; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --page:#0d0f12; --surface:#171a1e; --side:#121418; --ink:#eceef1; --muted:#9aa2ad; --line:#2a2f36; --axis:#454b54; --head:#1e2227; --series:#338ced;
+  --accent:#84b9f3; --up:#53c556; --down:#eb6263; --warn-bg:#3d2e05; --warn-ink:#ffe2a3; --hist:#84b9f3; --sim:#f2a600; --ai:#b3a6f5; --user:#4fd1bd; --sel:#1b2a3f; color-scheme:dark; } }
+:root[data-theme=dark] { --page:#0d0f12; --surface:#171a1e; --side:#121418; --ink:#eceef1; --muted:#9aa2ad; --line:#2a2f36; --axis:#454b54; --head:#1e2227; --series:#338ced;
+  --accent:#84b9f3; --up:#53c556; --down:#eb6263; --warn-bg:#3d2e05; --warn-ink:#ffe2a3; --hist:#84b9f3; --sim:#f2a600; --ai:#b3a6f5; --user:#4fd1bd; --sel:#1b2a3f; color-scheme:dark; }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width:1280px; margin:0 auto; padding:18px 16px 56px; }
-h1 { font-size:22px; margin:0; } h2 { font-size:17px; margin:28px 0 6px; } h3 { font-size:15px; margin:0 0 4px; }
-p { margin:4px 0 10px; max-width:90ch; } .muted { color:var(--muted); } small { color:var(--muted); }
-#banner { padding:10px 16px; background:var(--warn-bg); color:var(--warn-ink); font-weight:600; text-align:center; }
-.bar { display:flex; gap:10px 16px; align-items:center; flex-wrap:wrap; }
-nav { display:flex; gap:4px; flex-wrap:wrap; margin:16px 0 4px; border-bottom:1px solid var(--axis); }
-nav button { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; padding:8px 12px; }
-nav button[aria-selected=true] { border-bottom-color:var(--series); font-weight:600; }
-button, select { font:inherit; color:inherit; background:var(--surface); border:1px solid var(--axis); border-radius:6px; padding:5px 12px; cursor:pointer; }
-button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid var(--series); outline-offset:2px; }
-button.link { border:0; background:none; padding:0; color:var(--series); font-weight:600; text-decoration:underline; }
-.wrap { overflow:auto; border:1px solid var(--line); border-radius:8px; max-height:560px; background:var(--surface); }
+body { margin:0; background:var(--page); color:var(--ink); font:14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color:var(--accent); } a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px solid var(--series); outline-offset:2px; }
+#app { display:grid; grid-template-columns:232px minmax(0, 1fr); min-height:100vh; }
+#side { background:var(--side); border-right:1px solid var(--line); padding:14px 10px 24px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+#brand { font-size:16px; font-weight:700; padding:2px 10px 0; } #brand + small { display:block; padding:0 10px 10px; color:var(--muted); }
+#side h2 { font-size:11px; letter-spacing:.08em; color:var(--muted); margin:16px 10px 4px; font-weight:600; }
+#side a { display:block; padding:5px 10px; border-radius:6px; color:var(--ink); text-decoration:none; }
+#side a:hover { background:var(--head); } #side a[aria-current=page] { background:var(--sel); color:var(--accent); font-weight:600; }
+main { padding:0 22px 56px; min-width:0; }
+#banner { margin:0 -22px; padding:7px 22px; background:var(--warn-bg); color:var(--warn-ink); font-weight:600; font-size:13px; }
+#top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 0 4px; }
+h1 { font-size:21px; margin:0; } main h2 { font-size:15px; margin:26px 0 8px; } h3 { font-size:14px; margin:0 0 6px; }
+p { margin:4px 0 10px; max-width:95ch; } .muted, small { color:var(--muted); }
+#chips { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin:10px 0 4px; }
+.chip { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 12px; text-decoration:none; color:var(--ink); display:block; }
+.chip span { display:block; font-size:12px; color:var(--muted); } .chip b { font-size:15px; font-weight:600; }
+.bar { display:flex; gap:8px 14px; align-items:center; flex-wrap:wrap; margin:6px 0; }
+button, select, input, textarea { font:inherit; color:inherit; background:var(--surface); border:1px solid var(--axis); border-radius:6px; padding:5px 10px; }
+button { cursor:pointer; } button.primary { background:var(--series); border-color:var(--series); color:#fff; font-weight:600; } button:disabled { opacity:.5; cursor:not-allowed; }
+textarea { width:100%; min-height:64px; resize:vertical; } label.f { display:block; margin:8px 0; } label.f span { display:block; font-size:12px; color:var(--muted); margin-bottom:2px; }
+.wrap { overflow:auto; border:1px solid var(--line); border-radius:8px; max-height:620px; background:var(--surface); }
 table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
-th, td { padding:7px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); vertical-align:top; }
-th { background:var(--head); font-weight:600; font-size:13px; position:sticky; top:0; z-index:1; } tr:last-child td { border-bottom:0; }
-.t { text-align:left; } .w { white-space:normal; min-width:240px; } .up { color:var(--up); } .down { color:var(--down); }
-.tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin:10px 0; }
-.tile, .card { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
-.tile b { display:block; font-size:22px; font-weight:600; } .tile span { font-size:13px; color:var(--muted); }
-.cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:12px; }
+th, td { padding:6px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--head); font-weight:600; font-size:12px; position:sticky; top:0; z-index:1; } tr:last-child td { border-bottom:0; }
+.t { text-align:left; } .w { white-space:normal; min-width:230px; } .up { color:var(--up); } .down { color:var(--down); }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:10px; margin:8px 0; }
+.tile, .card { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:11px 14px; }
+.tile b { display:block; font-size:21px; font-weight:600; } .tile span { font-size:12px; color:var(--muted); }
+.cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:12px; align-items:start; }
 .card dl { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:8px 0; } .card dt { color:var(--muted); } .card dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
 .card ul { margin:6px 0 0; padding-left:18px; } .card li { margin:2px 0; }
-.tag { display:inline-block; font-size:12px; font-weight:600; border:1px solid currentColor; border-radius:4px; padding:0 6px; margin-right:6px; white-space:nowrap; }
-.k-hist { color:var(--hist); } .k-sim { color:var(--sim); } .k-ai { color:var(--ai); } .k-none { color:var(--muted); }
-.legend { display:flex; gap:6px 18px; flex-wrap:wrap; font-size:13px; margin:8px 0; }
-.empty { padding:16px; color:var(--muted); }
-#chart { position:relative; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px; }
-#chart svg { display:block; width:100%; height:300px; } #chart text { fill:var(--muted); font-size:12px; }
-#tip { position:absolute; pointer-events:none; background:var(--surface); border:1px solid var(--axis); border-radius:6px; padding:4px 8px; font-size:13px; display:none; white-space:nowrap; }
-pre { margin:0; padding:10px 12px; font:12px/1.5 Consolas, monospace; white-space:pre-wrap; word-break:break-word; }
+.card.k-hist { border-top:3px solid var(--hist); } .card.k-ai { border-top:3px solid var(--ai); } .card.k-user { border-top:3px solid var(--user); }
+.tag { display:inline-block; font-size:11px; font-weight:700; border:1px solid currentColor; border-radius:4px; padding:0 6px; margin-right:6px; white-space:nowrap; letter-spacing:.02em; }
+.tag.k-hist { color:var(--hist); } .tag.k-sim { color:var(--sim); } .tag.k-ai { color:var(--ai); } .tag.k-user { color:var(--user); } .tag.k-none { color:var(--muted); }
 .on { color:var(--up); font-weight:600; } .off { color:var(--down); font-weight:600; } .ni { color:var(--muted); font-weight:600; } .busy { color:var(--series); font-weight:600; }
-[hidden] { display:none !important; }
+.nibox { border:1px dashed var(--axis); border-radius:8px; padding:10px 14px; color:var(--muted); margin:8px 0; }
+.empty { padding:14px; color:var(--muted); white-space:normal; }
+.note { border-left:3px solid var(--user); padding:4px 10px; margin:8px 0; } .note small { display:block; }
+pre { margin:0; padding:10px 12px; font:12px/1.5 Consolas, monospace; white-space:pre-wrap; word-break:break-word; }
+#chart { position:relative; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px; }
+#chart svg { display:block; width:100%; height:290px; } #chart text { fill:var(--muted); font-size:12px; }
+#tip { position:absolute; pointer-events:none; background:var(--surface); border:1px solid var(--axis); border-radius:6px; padding:4px 8px; font-size:13px; display:none; white-space:nowrap; }
+@media (max-width: 900px) { #app { grid-template-columns:1fr; } #side { position:static; height:auto; display:flex; flex-wrap:wrap; gap:2px 6px; align-items:center; } #side h2 { margin:6px 6px 0; width:100%; } main { padding:0 12px 40px; } #banner { margin:0 -12px; padding:7px 12px; } }
 </style>
 </head>
 <body>
-<div id="banner" role="status">Đang tải…</div>
-<main>
-  <div class="bar" style="justify-content:space-between"><h1>model-ck V4.2: Financial Intelligence</h1><button id="reload">Tải lại</button></div>
-  <p id="state" class="muted" role="status"></p>
-  <p id="warn" class="off" role="alert"></p>
-  <div class="legend" aria-label="Chú giải loại dữ liệu">
-    <span><span class="tag k-hist">LỊCH SỬ</span>giá đóng cửa thật trong quá khứ</span>
-    <span><span class="tag k-sim">MÔ PHỎNG</span>giá mua giả lập, không có lệnh thật</span>
-    <span><span class="tag k-ai">DỰ BÁO AI</span>xác suất do mô hình tính</span>
-    <span><span class="tag k-none">THỜI GIAN THỰC</span>chưa có nguồn, không hiển thị</span>
-  </div>
-  <nav role="tablist" id="tabs"></nav>
-
-  <section id="p-system" hidden>
-    <h2>Live System Monitor</h2>
-    <p id="sysnote" class="muted" role="status"></p>
-    <div class="tiles" id="systiles"></div>
-    <h2>Dịch vụ và tiến trình</h2>
-    <div class="wrap" id="services"></div>
-    <h2>Dữ liệu, mô hình và dự báo mới nhất</h2>
-    <div class="wrap" id="sysdata"></div>
-    <h2>Số request theo đường dẫn (từ khi backend khởi động)</h2>
-    <div class="wrap" id="reqs"></div>
-    <h2>Log hệ thống mới nhất</h2>
-    <div class="wrap"><pre id="logs"></pre></div>
-  </section>
-
-  <section id="p-overview" hidden>
-    <h2>Tổng quan thị trường <span class="tag k-hist">LỊCH SỬ</span></h2>
-    <p id="macro" class="muted"></p>
-    <div class="tiles" id="tiles"></div>
-    <h2>Watchlist</h2>
-    <div class="bar"><label><input type="checkbox" id="onlysim" checked> Chỉ các mã trong sổ mô phỏng</label>
-      <label>Kỳ hạn dự báo <select id="oh"><option value="h1">T+1</option><option value="h5" selected>T+5</option><option value="h10">T+10</option></select></label></div>
-    <p id="simsum" class="muted"></p>
-    <div class="wrap" id="watch"></div>
-    <p class="muted">Bấm vào mã để xem chi tiết. Giá tính bằng nghìn đồng, đã điều chỉnh. Độ tự tin là xác suất của hướng nghiêng, bị chặn ở 60% vì bản hiệu chỉnh chưa chứng minh tốt hơn.</p>
-  </section>
-
-  <section id="p-symbol" hidden>
-    <div class="bar" style="margin-top:16px"><label>Mã <select id="sym"></select></label><span id="symhead" class="muted"></span></div>
-    <h2>Giá đóng cửa 250 phiên <span class="tag k-hist">LỊCH SỬ</span></h2>
-    <div id="chart"><div id="tip"></div></div>
-    <details><summary>Xem dạng bảng (20 phiên gần nhất)</summary><div class="wrap" id="pxtable"></div></details>
-    <h2>Dự báo của mô hình <span class="tag k-ai">DỰ BÁO AI</span></h2>
-    <p id="modelsum" class="muted"></p>
-    <div class="wrap" id="fc"></div>
-    <h2>Phân tích của từng agent</h2>
-    <div class="cards" id="cards"></div>
-    <h2>Dự báo gần đây của mã này so với thực tế</h2>
-    <div class="wrap" id="symhist"></div>
-  </section>
-
-  <section id="p-history" hidden>
-    <h2>Lịch sử dự báo</h2>
-    <div class="bar"><label>Kỳ hạn <select id="hh"><option value="1">T+1</option><option value="5" selected>T+5</option><option value="10">T+10</option></select></label></div>
-    <p id="histsum" class="muted"></p>
-    <div class="wrap" id="hist"></div>
-  </section>
-
-  <section id="p-backtest" hidden>
-    <h2>Kết quả backtest theo kỳ hạn</h2>
-    <p id="btnote" class="muted"></p>
-    <div class="wrap" id="bt"></div>
-    <p class="muted">"Luôn đoán tăng" là mốc so sánh đơn giản nhất. Mục tiêu 70% chỉ được coi là đạt khi cận dưới của khoảng 99% vượt 70%.</p>
-    <h2>Theo nhóm ngành và trạng thái thị trường</h2>
-    <div class="bar"><label>Kỳ hạn <select id="bh"><option value="1">T+1</option><option value="5" selected>T+5</option><option value="10">T+10</option></select></label>
-      <label>Tập <select id="bp"><option value="test">Ngoài mẫu (test)</option><option value="val">Kiểm định (val)</option><option value="train">Huấn luyện (train)</option></select></label></div>
-    <div class="cards"><div class="wrap" id="bsector"></div><div class="wrap" id="bregime"></div></div>
-    <h2>Chiến lược mô phỏng hằng tuần <span class="tag k-sim">MÔ PHỎNG</span></h2>
-    <p id="strat"></p>
-    <div class="wrap" id="strattable"></div>
-    <h2>Phân loại sai số</h2>
-    <div class="wrap" id="errs"></div>
-    <h2>Các thí nghiệm của V4.1 (tập kiểm định)</h2>
-    <div class="wrap" id="trials"></div>
-  </section>
-
-  <section id="p-agents" hidden>
-    <h2>AI Agent Monitor</h2>
-    <div class="bar"><button id="runnow">Chạy chuỗi agent ngay</button><span id="runmsg" class="muted" role="status"></span></div>
-    <p id="workerline" class="muted" role="status"></p>
-    <div class="wrap" id="live"></div>
-    <h2>Chưa tích hợp</h2>
-    <div class="wrap" id="notimpl"></div>
-    <h2>Các lượt chạy gần đây</h2>
-    <p id="runsum" class="muted"></p>
-    <div class="wrap" id="runs"></div>
-    <h2>Kiểm định của lượt chạy mới nhất</h2>
-    <div class="wrap" id="checks"></div>
-    <div class="wrap" id="conflicts" style="margin-top:10px"></div>
-  </section>
-
-  <section id="p-learn" hidden>
-    <h2>Lịch sử phiên bản mô hình</h2>
-    <div class="wrap" id="registry"></div>
-    <h2>Trí nhớ và vòng phản hồi</h2>
-    <p class="muted">Mục "Đề xuất" là giả thuyết, chưa được áp dụng. Hệ thống không tự sửa mô hình: mọi thay đổi phải qua kiểm định ngoài mẫu và vòng sửa lỗi có test.</p>
-    <div class="wrap" id="memory"></div>
-  </section>
-</main>
+<div id="app">
+  <nav id="side" aria-label="Điều hướng chính"><div id="brand">model-ck</div><small id="ver">V4.2</small></nav>
+  <main>
+    <div id="banner" role="status">KHÔNG CÓ GIÁ THỜI GIAN THỰC. Đang tải…</div>
+    <div id="top"><h1 id="title"></h1><div class="bar"><span id="state" class="muted" role="status"></span><button id="theme" title="Đổi giao diện sáng/tối"></button><button id="reload">Tải lại</button></div></div>
+    <p id="warn" class="off" role="alert"></p>
+    <div id="chips"></div>
+    <div id="view"></div>
+  </main>
+</div>
 <script>
 const $ = id => document.getElementById(id);
-const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.filter(k => k != null)); return e; };
-const fill = (id, ...kids) => $(id).replaceChildren(...kids.filter(k => k != null));
+const h = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.flat().filter(k => k != null && k !== false)); return e; };
 const num = (x, d = 0) => x == null ? '–' : Number(x).toLocaleString('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: d });
 const pct = (x, d = 1) => x == null ? '–' : num(100 * x, d) + '%';
 const spct = (x, d = 1) => x == null ? '–' : (x > 0 ? '+' : '') + pct(x, d);
+const snum = (x, d = 0) => x == null ? '–' : (x > 0 ? '+' : '') + num(x, d);
 const tone = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+const tm = x => x ? String(x).slice(0, 19).replace('T', ' ') : '–';
+const gb = x => x == null ? 'không đo được' : num(x / 2 ** 30, 1) + ' GB', mb = x => x == null ? '–' : num(x / 2 ** 20, 0) + ' MB';
 const STATUS = { DUOC_DUNG: 'Được dùng', CHUA_CHUNG_MINH: 'Chưa chứng minh', THIEU_DU_LIEU: 'Thiếu dữ liệu', BOI_CANH: 'Bối cảnh', DAT: 'Đạt', BAC_BO: 'Bác bỏ', DE_XUAT: 'Đề xuất',
   DA_KIEM_CHUNG: 'Đã kiểm chứng', CHI_THEO_DOI: 'Chỉ theo dõi', XONG: 'Xong', LOI: 'Lỗi', CHUA_CO: 'Chưa có' };
 const VERDICT = { CHUA_DU_DU_LIEU: 'Chưa đủ dữ liệu', HON_MOC: 'Hơn mốc', KEM_MOC: 'Kém mốc', KHONG_KHAC_MOC: 'Không khác mốc', KEM_BASELINE: 'Dưới 60%', CHUA_CHUNG_MINH: 'Chưa chứng minh',
   DAT_MUC_TIEU: 'Đạt', VUOT_BASELINE: 'Trên 60%, chưa tới 70%', KHONG_DAT: 'Không đạt', DAT: 'Đạt' };
-const LEAN = { TANG: 'Tăng', GIAM: 'Giảm', KHONG: 'Không nghiêng', DI_NGANG: 'Đi ngang' };
+const LEAN = { TANG: 'Tăng', GIAM: 'Giảm', KHONG: 'Không nghiêng', DI_NGANG: 'Đi ngang' }, LEVEL = { CAO: 'Cao', VUA: 'Vừa', THAP: 'Thấp' };
 const PART = { train: 'Huấn luyện', val: 'Kiểm định', test: 'Ngoài mẫu', open: 'Đang mở' };
 const AGENT = { quant: 'Quant', fundamental: 'Fundamental', macro: 'Macro', news: 'News Intelligence', model: 'Mô hình dự báo', risk: 'Risk Management', portfolio: 'Portfolio', validation: 'Validation' };
-const TABS = [['system', 'Hệ thống (live)'], ['overview', 'Thị trường'], ['symbol', 'Chi tiết mã'], ['history', 'Lịch sử dự báo'], ['backtest', 'Backtest'], ['agents', 'AI Agent (live)'], ['learn', 'Học và phiên bản']];
-const st = x => STATUS[x] || x || '–';
-const RG = { TANG: 'tăng', GIAM: 'giảm', DI_NGANG: 'đi ngang', CAO: 'biến động cao', THAP: 'biến động thấp', THUONG: 'biến động thường', SUKIEN: 'có sự kiện', CHUA_RO: 'chưa rõ' };
-const regime = x => String(x).split('/').map(k => RG[k] || k).join(', ');
-let H, O, B, A;
+const STRAT = { SHORT: 'Ngắn hạn', LONG: 'Dài hạn', CHUA_PHAN_LOAI: 'Chưa phân loại' };
 const SV = { ONLINE: ['ONLINE', 'on'], OFFLINE: ['OFFLINE', 'off'], NOT_IMPLEMENTED: ['NOT IMPLEMENTED', 'ni'], LOI: ['LỖI', 'off'], KHONG_RO: ['KHÔNG RÕ', 'ni'] };
 const PHASE = { CHO: ['Đang chờ', ''], XEP_HANG: ['Xếp hàng', 'busy'], DANG_XU_LY: ['Đang xử lý', 'busy'], XONG: ['Vừa xong', 'on'], LOI: ['Lỗi', 'off'], OFFLINE: ['OFFLINE', 'off'] };
 const WSTATE = { NGHI: 'đang chờ dữ liệu mới', DANG_CHAY: 'đang chạy chuỗi agent', KHOI_DONG: 'đang khởi động' };
-const gb = x => x == null ? 'không đo được' : num(x / 2 ** 30, 1) + ' GB', mb = x => x == null ? '–' : num(x / 2 ** 20, 0) + ' MB';
-const tm = x => x ? String(x).slice(0, 19).replace('T', ' ') : '–';
-const tile = (v, label, cls) => el('div', { className: 'tile' }, el('b', { textContent: v, className: cls || '' }), el('span', { textContent: label }));
-async function drawSystem() {
-  let s;
-  try { s = await get('/api/system'); } catch (e) { $('sysnote').textContent = 'BACKEND KHÔNG TRẢ LỜI (' + e.message + '). Trang này đang hiển thị số liệu cũ.'; $('sysnote').className = 'off'; return; }
-  $('sysnote').className = 'muted'; $('sysnote').textContent = `Cập nhật lúc ${tm(s.time)}, tự làm mới mỗi 3 giây. Mọi trạng thái đọc từ tiến trình, file và CSDL thật.`;
-  const on = n => s.services.find(x => x.name.startsWith(n)), b = on('Backend'), w = on('AI orchestration'), d = on('Database'), h = s.host;
-  fill('systiles', tile(SV[b.status][0], 'Backend API, PID ' + b.pid, SV[b.status][1]), tile('ONLINE', 'Frontend: trang này vừa tải được', 'on'), tile(SV[d.status][0], 'Database', SV[d.status][1]),
-    tile(SV[w.status][0], 'AI worker' + (w.pid ? ', PID ' + w.pid : ''), SV[w.status][1]), tile(h.cpu_pct == null ? 'đang đo' : num(h.cpu_pct, 0) + '%', 'CPU cả máy'),
-    tile(h.ram_total ? pct(h.ram_used / h.ram_total, 0) : 'không đo được', h.ram_total ? `RAM: ${gb(h.ram_used)} / ${gb(h.ram_total)}` : 'RAM'), tile(num(s.requests.total), `request trong ${num(s.requests.since)} giây, ${s.requests.errors} lỗi`),
-    tile(mb(h.backend_rss), 'RAM của backend; worker ' + mb(h.worker_rss)));
-  table('services', [['Thành phần', r => r.name, 't'], ['Trạng thái', r => SV[r.status] || [r.status, ''], 't'], ['PID', r => r.pid ?? '–'], ['Cổng', r => r.port ?? '–'], ['Chi tiết', r => r.detail, 't w']], s.services);
-  const f = s.latest_prediction, m = s.model, mi = m.last_inference;
-  table('sysdata', [['Mục', r => r[0], 't'], ['Giá trị', r => r[1], 't w']], [
-    ['Cập nhật dữ liệu gần nhất', `giá đến ngày ${s.data.latest_price_date} (cũ ${num(s.data.price_age_days)} ngày), nạp lúc ${tm(s.data.last_import_at)}; ${num(s.data.news_rows)} tin, ${num(s.data.fundamental_rows)} chỉ số tài chính`],
-    ['Giá thời gian thực', 'NOT IMPLEMENTED'],
-    ['Dự báo mới nhất', f ? `${f.symbol} ${f.protocol.replace('D', 'T+')}, ngày ${f.asof}, đến hạn ${f.due}: tăng ${pct(f.p_up, 0)}, giảm ${pct(f.p_down, 0)}, đi ngang ${pct(f.p_flat, 0)}; khóa lúc ${tm(f.sealed_at)}` : 'chưa có'],
-    ['Sổ dự báo', `${num(s.sealed_forecasts)} dự báo đã khóa, ${num(s.outcomes)} đã có kết quả`],
-    ['Mô hình', `${m.version} (${m.kind})`],
-    ['Trạng thái suy luận', ({ SAN_SANG: 'Sẵn sàng', LOI: 'Lỗi', CHUA_CHAY: 'Chưa chạy' })[m.status] + (mi ? `; lần gần nhất ${tm(mi.started_at)}, ${num(mi.ms, 0)} ms, ${mi.outputs} mã` + (mi.error ? ', lỗi: ' + mi.error : '') : '')],
-    ['Lượt chạy agent gần nhất', s.last_run ? `${tm(s.last_run.finished_at)}, ngày dữ liệu ${s.last_run.asof}, ${st(s.last_run.status)}` : 'chưa có']]);
-  table('reqs', [['Đường dẫn', r => r[0], 't'], ['Số request', r => num(r[1])]], s.requests.by_path);
-  $('logs').textContent = s.logs.join('\n') || 'Chưa có dòng log nào.';
-}
-async function drawLive() {
-  let d;
-  try { d = await get('/api/live'); } catch (e) { $('workerline').textContent = 'BACKEND KHÔNG TRẢ LỜI (' + e.message + ').'; return; }
-  const w = d.worker, lr = w.last_run;
-  fill('workerline', el('span', { className: SV[w.status][1], textContent: 'Worker ' + SV[w.status][0] }), w.status === 'ONLINE'
-    ? `, PID ${w.pid}, ${WSTATE[w.state] || w.state}${w.current ? ' (' + (AGENT[w.current] || w.current) + ')' : ''}. Nhịp gần nhất ${num(w.heartbeat_age, 0)} giây trước, kiểm tra dữ liệu mỗi ${w.interval} giây, đã chạy ${w.runs} lượt từ ${tm(w.started_at)}.`
-      + (lr ? ` Lượt gần nhất ${tm(lr.at)}: ${st(lr.status)}, lý do: ${lr.reason}.` : '') + (w.last_error ? ' Lỗi vòng gần nhất: ' + w.last_error : '')
-    : `. ${w.detail || 'Tiến trình không còn chạy'}. Bật bằng START_V42.ps1. Bảng dưới là kết quả của lượt chạy cuối cùng còn lưu trong CSDL.`);
-  $('runnow').disabled = w.status !== 'ONLINE';
-  table('live', [['Agent', r => AGENT[r.agent] || r.agent, 't'], ['Trạng thái', r => PHASE[r.state] || [r.state, ''], 't'], ['Nhiệm vụ hiện tại', r => r.task || (r.state === 'OFFLINE' ? '–' : 'không có, chờ dữ liệu mới hoặc yêu cầu chạy'), 't w'],
-    ['Vai trò', r => r.role, 't w'], ['Đọc output của', r => r.needs.join(', ') || '–', 't'], ['Lần chạy gần nhất', r => r.last ? tm(r.last.started_at) : 'chưa chạy', 't'], ['Thời gian xử lý', r => r.last ? num(r.last.ms, 0) + ' ms' : '–'],
-    ['Kết quả trả về', r => r.result || (r.counts.length ? r.counts.map(c => `${c.n} ${st(c.status).toLowerCase()}`).join(', ') : 'không có output'), 't w'], ['Lỗi', r => r.last && r.last.error ? [r.last.error, 'off'] : 'không', 't w']], d.agents);
-  table('notimpl', [['Thành phần', r => r.name, 't'], ['Trạng thái', () => ['NOT IMPLEMENTED', 'ni'], 't'], ['Ghi chú', r => r.detail, 't w']], d.not_implemented);
-  return d;
-}
-async function runNow() {
-  $('runmsg').textContent = 'Đang gửi yêu cầu…';
-  const before = (await get('/api/live')).worker.runs, r = await fetch('/api/run', { method: 'POST', headers: { 'X-Requested-With': 'model-ck' } }), j = await r.json();
-  if (!j.queued) { $('runmsg').textContent = 'Không chạy được: ' + j.error; return; }
-  $('runmsg').textContent = 'Worker đã nhận yêu cầu, đang chờ kết quả…';
-  for (let i = 0; i < 40; i++) { await new Promise(ok => setTimeout(ok, 500)); const d = await drawLive();
-    if (d && d.worker.runs > before && d.worker.state === 'NGHI') { $('runmsg').textContent = `Xong lúc ${tm(d.worker.last_run.at)}: ${st(d.worker.last_run.status)}, khóa ${d.worker.last_run.sealed} dự báo mới.`; A = await get('/api/agents'); O = await get('/api/overview'); drawAgents(); return; } }
-  $('runmsg').textContent = 'Chưa thấy kết quả sau 20 giây; xem log ở thẻ Hệ thống.';
-}
-setInterval(() => { if (!$('p-system').hidden) drawSystem(); if (!$('p-agents').hidden) drawLive(); }, 3000);
+const RG = { TANG: 'tăng', GIAM: 'giảm', DI_NGANG: 'đi ngang', CAO: 'biến động cao', THAP: 'biến động thấp', THUONG: 'biến động thường', SUKIEN: 'có sự kiện', CHUA_RO: 'chưa rõ' };
+const regime = x => String(x).split('/').map(k => RG[k] || k).join(', ');
+const st = x => STATUS[x] || x || '–';
+const S = { h: 'h5', onlysim: false, hh: '5', bh: '5', bp: 'test', strat: null };
+const cache = {};
+let timer = null, seq = 0;
 
-async function get(path) { const r = await fetch(path); if (!r.ok && r.status !== 503) throw new Error(path + ': ' + r.status); return r.json(); }
-function table(id, cols, data, empty) {
-  if (!data || !data.length) return $(id).replaceChildren(el('div', { className: 'empty', textContent: empty || 'Chưa có dữ liệu.' }));
-  const t = document.createElement('table'), head = t.createTHead().insertRow(), body = t.createTBody();
-  cols.forEach(c => head.append(el('th', { scope: 'col', textContent: c[0], className: c[2] || '' })));
-  data.forEach(r => { const tr = body.insertRow(); cols.forEach(c => { const td = tr.insertCell(), v = c[1](r); td.className = (c[2] || '') + ' ' + (Array.isArray(v) ? v[1] : '');
-    const x = Array.isArray(v) ? v[0] : v; x instanceof Node ? td.append(x) : td.textContent = x; }); });
-  $(id).replaceChildren(t);
+// ---------- hạ tầng ----------
+async function api(path, fresh) {
+  if (!fresh && cache[path]) return cache[path];
+  const r = await fetch(path);
+  if (!r.ok && r.status !== 503) throw new Error(path + ': ' + r.status);
+  return cache[path] = await r.json();
 }
-function show(tab) { if (tab === 'system') drawSystem(); if (tab === 'agents') drawLive();
-  TABS.forEach(([k]) => { $('p-' + k).hidden = k !== tab; $('t-' + k).setAttribute('aria-selected', k === tab); }); if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab); }
-const probs = f => f ? `${pct(f.p_up, 0)} / ${pct(f.p_down, 0)} / ${pct(f.p_flat, 0)}` : '–';
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'X-Requested-With': 'model-ck', 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }), j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  for (const k of Object.keys(cache)) if (/portfolio|position|overview/.test(k)) delete cache[k];
+  return j;
+}
+function tbl(cols, data, empty) {
+  const box = h('div', { className: 'wrap' });
+  if (!data || !data.length) { box.append(h('div', { className: 'empty', textContent: empty || 'Chưa có dữ liệu.' })); return box; }
+  const t = document.createElement('table'), head = t.createTHead().insertRow(), body = t.createTBody();
+  cols.forEach(c => head.append(h('th', { scope: 'col', textContent: c[0], className: c[2] || '' })));
+  data.forEach(r => { const tr = body.insertRow(); cols.forEach(c => { const td = tr.insertCell(), v = c[1](r); td.className = (c[2] || '') + ' ' + (Array.isArray(v) ? v[1] : '');
+    const x = Array.isArray(v) ? v[0] : v; x instanceof Node ? td.append(x) : td.textContent = x ?? '–'; }); });
+  box.append(t); return box;
+}
+const tiles = items => h('div', { className: 'tiles' }, items.map(([v, label, cls]) => h('div', { className: 'tile' }, h('b', { textContent: v, className: cls || '' }), h('span', { textContent: label }))));
+const tag = (kind, text) => h('span', { className: 'tag k-' + kind, textContent: text });
+const HIST = () => tag('hist', 'DỮ LIỆU THỰC TẾ'), SIMT = () => tag('sim', 'MÔ PHỎNG'), AIT = () => tag('ai', 'NHẬN ĐỊNH AI'), USERT = () => tag('user', 'GHI CHÚ CỦA BẠN');
+const sec = (title, ...kids) => [h('h2', {}, title), ...kids];
+const para = (text, cls) => h('p', { className: cls ?? 'muted', textContent: text });
+const nibox = (name, why) => h('div', { className: 'nibox' }, h('b', { textContent: name + ': ' }), h('span', { className: 'ni', textContent: 'NOT IMPLEMENTED' }), '. ' + why);
+const link = (hash, text) => h('a', { href: '#' + hash, textContent: text });
+const sym = s => link('symbol/' + s, s), pos = s => link('position/' + s, s);
+const select = (key, options, label) => h('label', {}, label + ' ', h('select', { onchange: e => { S[key] = e.target.value; route(); } }, options.map(([v, t]) => { const o = new Option(t, v); o.selected = String(S[key]) === String(v); return o; })));
+const probs = f => f && f.p_up != null ? `${pct(f.p_up, 0)} / ${pct(f.p_down, 0)} / ${pct(f.p_flat, 0)}` : '–';
 function result(r) {
   if (r.realized == null) return ['Chưa đến hạn', 'muted'];
   const ret = r.realized / r.ref - 1;
@@ -244,144 +139,364 @@ const HIST_COLS = [['Ngày dự báo', r => r.asof, 't'], ['Đến hạn', r => 
   ['Giá thực tế', r => r.realized == null ? '–' : num(r.realized, 2)], ['Thay đổi thực', r => r.realized == null ? '–' : [spct(r.realized / r.ref - 1), tone(r.realized - r.ref)]],
   ['Kết quả', result, 't'], ['Trong khoảng 80%', r => r.realized == null ? '–' : r.q10 <= r.realized && r.realized <= r.q90 ? 'Có' : 'Không', 't'], ['Tập', r => PART[r.part] || r.part, 't']];
 
-function drawOverview() {
-  const m = O.macro && O.macro.metrics, run = O.run;
-  if (!run) { $('macro').textContent = 'Chưa có lượt chạy nào. Chạy: py -3.13 -m v42.orchestrator run'; return; }
-  $('macro').textContent = O.macro ? O.macro.summary + ' ' + O.macro.flags.join('. ') + '.' : 'Agent macro không có output.';
-  if (m) $('tiles').replaceChildren(tile(num(m.index_close, 2), 'VN-Index, đóng cửa ' + m.index_date), tile(spct(m.index_1d), 'VN-Index 1 phiên', tone(m.index_1d)), tile(spct(m.index_20d), 'VN-Index 20 phiên', tone(m.index_20d)),
-    tile(`${m.breadth_up_1d}/${m.n_symbols}`, 'mã tăng trong phiên'), tile(`${m.breadth_above_ma50}/${m.n_symbols}`, 'mã trên MA50'), tile(LEAN[m.trend] || m.trend, 'xu hướng, biến động ' + (m.volatility || '').toLowerCase()));
-  const p = O.portfolio && O.portfolio.metrics;
-  $('simsum').replaceChildren(el('span', { className: 'tag k-sim', textContent: 'MÔ PHỎNG' }), p && p.positions ? `Vốn ${num(p.cost)} nghìn đồng, giá trị ${num(p.value)}. ` + O.portfolio.summary : 'Sổ mô phỏng trống.');
-  const h = $('oh').value, rows = O.rows.filter(r => !$('onlysim').checked || r.sim);
-  table('watch', [['Mã', r => el('button', { className: 'link', textContent: r.symbol, onclick: () => openSymbol(r.symbol) }), 't'], ['Ngành', r => r.sector, 't'],
-    ['Giá đóng cửa (lịch sử)', r => num(r.close, 2)], ['1 phiên', r => [spct(r.ret_1d), tone(r.ret_1d)]], ['5 phiên', r => [spct(r.ret_5d), tone(r.ret_5d)]], ['20 phiên', r => [spct(r.ret_20d), tone(r.ret_20d)]],
-    ['Giá mua TB (mô phỏng)', r => r.sim ? num(r.sim.buy_price, 2) : '–'], ['Ngày mua (mô phỏng)', r => r.sim ? r.sim.buy_date : '–'],
-    ['Lãi/lỗ (mô phỏng)', r => r.sim && r.close != null ? [spct(r.close / r.sim.buy_price - 1), tone(r.close - r.sim.buy_price)] : '–'],
-    ['Dự báo AI: tăng / giảm / ngang', r => probs(r.forecast[h])], ['Hướng nghiêng', r => LEAN[(r.forecast[h] || {}).lean] || '–', 't'], ['Độ tự tin', r => pct((r.forecast[h] || {}).shown_confidence, 0)],
-    ['Đến hạn', r => (r.forecast[h] || {}).due || '–', 't'], ['Rủi ro', r => ({ CAO: 'Cao', VUA: 'Vừa', THAP: 'Thấp' })[r.risk] || '–', 't'], ['Cơ bản', r => st(r.fundamental), 't'], ['Tin tức', r => st(r.news), 't']],
-    rows, 'Không có mã nào.');
+// ---------- OVERVIEW ----------
+async function pMarket() {
+  const o = await api('/api/overview'), m = o.macro && o.macro.metrics;
+  if (!o.run) return [para('Chưa có lượt chạy agent nào đạt kiểm định. Vào AI Control Room > Agent Monitor để chạy.')];
+  const rows = [...o.rows].sort((a, b) => (b.ret_1d ?? -9) - (a.ret_1d ?? -9));
+  return [h('p', {}, HIST(), o.macro ? o.macro.summary + ' ' + o.macro.flags.join('. ') + '.' : 'Agent macro không có output.'),
+    m && tiles([[num(m.index_close, 2), 'VN-Index, đóng cửa ' + m.index_date], [spct(m.index_1d), 'VN-Index 1 phiên', tone(m.index_1d)], [spct(m.index_5d), 'VN-Index 5 phiên', tone(m.index_5d)],
+      [spct(m.index_20d), 'VN-Index 20 phiên', tone(m.index_20d)], [`${m.breadth_up_1d}/${m.n_symbols}`, 'mã tăng trong phiên'], [`${m.breadth_above_ma50}/${m.n_symbols}`, 'mã trên MA50']]),
+    ...sec('30 mã VN30, xếp theo thay đổi trong phiên', tbl([['Mã', r => sym(r.symbol), 't'], ['Ngành', r => r.sector, 't'], ['Giá đóng cửa', r => num(r.close, 2)], ['1 phiên', r => [spct(r.ret_1d), tone(r.ret_1d)]],
+      ['5 phiên', r => [spct(r.ret_5d), tone(r.ret_5d)]], ['20 phiên', r => [spct(r.ret_20d), tone(r.ret_20d)]], ['Xu hướng', r => LEAN[r.trend] || '–', 't'], ['Rủi ro', r => LEVEL[r.risk] || '–', 't'],
+      ['Giá trị giao dịch/phiên (ước lượng)', r => r.liquidity_bn == null ? '–' : num(r.liquidity_bn, 0) + ' tỷ']], rows)),
+    para('Giá tính bằng nghìn đồng, đã điều chỉnh. Đây là phiên gần nhất có trong dữ liệu, không phải hôm nay.')];
+}
+const groupCols = name => [[name, r => STRAT[r.name] || r.name, 't'], ['Số mã', r => num(r.positions)], ['Vốn', r => num(r.cost)], ['Giá trị', r => num(r.value)], ['Lãi/lỗ', r => [snum(r.pnl), tone(r.pnl)]],
+  ['Tỷ suất', r => [spct(r.pnl_pct), tone(r.pnl_pct)]], ['Tỷ trọng', r => pct(r.weight)]];
+async function pPortfolioSummary() {
+  const p = await api('/api/portfolio'), s = p.summary;
+  if (!s.positions) return [h('p', {}, SIMT(), 'Sổ mô phỏng trống. Thêm lô ở '), link('transactions', 'Transaction History')];
+  return [h('p', {}, SIMT(), HIST(), `Giá trị tính theo giá đóng cửa ngày ${s.price_date}. Đơn vị: nghìn đồng. Chưa trừ phí, thuế; chưa cộng cổ tức.`),
+    tiles([[num(s.value), 'giá trị danh mục'], [num(s.cost), 'tổng vốn'], [snum(s.pnl), 'lãi/lỗ chưa thực hiện', tone(s.pnl)], [spct(s.pnl_pct), 'tỷ suất sinh lời', tone(s.pnl_pct)],
+      [spct(s.day_pct, 2), 'thay đổi phiên ' + s.price_date, tone(s.day_pct)], [`${s.positions}`, 'mã đang nắm giữ']]),
+    ...sec('Theo nhóm chiến lược', tbl(groupCols('Nhóm'), s.by_strategy)), ...sec('Theo ngành', tbl(groupCols('Ngành'), s.by_sector)), h('p', {}, 'Chi tiết từng vị thế: ', link('portfolio', 'Portfolio'), '.')];
+}
+async function pSystem() {
+  const s = await api('/api/system', true), on = k => s.services.find(x => x.key === k), b = on('backend'), w = on('worker'), d = on('database'), x = s.host, f = s.latest_prediction, m = s.model, mi = m.last_inference;
+  return [para(`Cập nhật lúc ${tm(s.time)}, tự làm mới. Mọi trạng thái đọc từ tiến trình, file và CSDL thật.`),
+    tiles([[SV[b.status][0], 'Backend API, PID ' + b.pid, SV[b.status][1]], ['ONLINE', 'Frontend: trang này vừa tải được', 'on'], [SV[d.status][0], 'Database', SV[d.status][1]],
+      [SV[w.status][0], 'AI worker' + (w.pid ? ', PID ' + w.pid : ''), SV[w.status][1]], [x.cpu_pct == null ? 'đang đo' : num(x.cpu_pct, 0) + '%', 'CPU cả máy'],
+      [x.ram_total ? pct(x.ram_used / x.ram_total, 0) : 'không đo được', x.ram_total ? `RAM: ${gb(x.ram_used)} / ${gb(x.ram_total)}` : 'RAM'], [num(s.requests.total), `request trong ${num(s.requests.since)} giây, ${s.requests.errors} lỗi`],
+      [mb(x.backend_rss), 'RAM của backend; worker ' + mb(x.worker_rss)]]),
+    ...sec('Dịch vụ và tiến trình', tbl([['Thành phần', r => r.name, 't'], ['Trạng thái', r => SV[r.status] || [r.status, ''], 't'], ['PID', r => r.pid ?? '–'], ['Cổng', r => r.port ?? '–'], ['Chi tiết', r => r.detail, 't w']], s.services)),
+    ...sec('Dữ liệu, mô hình và dự báo mới nhất', tbl([['Mục', r => r[0], 't'], ['Giá trị', r => r[1], 't w']], [
+      ['Cập nhật dữ liệu gần nhất', `giá đến ngày ${s.data.latest_price_date} (cũ ${num(s.data.price_age_days)} ngày), nạp lúc ${tm(s.data.last_import_at)}; ${num(s.data.news_rows)} tin, ${num(s.data.fundamental_rows)} chỉ số tài chính`],
+      ['Giá thời gian thực', 'NOT IMPLEMENTED'],
+      ['Dự báo mới nhất', f ? `${f.symbol} ${f.protocol.replace('D', 'T+')}, ngày ${f.asof}, đến hạn ${f.due}: tăng ${pct(f.p_up, 0)}, giảm ${pct(f.p_down, 0)}, đi ngang ${pct(f.p_flat, 0)}; khóa lúc ${tm(f.sealed_at)}` : 'chưa có'],
+      ['Sổ dự báo', `${num(s.sealed_forecasts)} dự báo đã khóa, ${num(s.outcomes)} đã có kết quả`], ['Mô hình', `${m.version} (${m.kind})`],
+      ['Trạng thái suy luận', ({ SAN_SANG: 'Sẵn sàng', LOI: 'Lỗi', CHUA_CHAY: 'Chưa chạy' })[m.status] + (mi ? `; lần gần nhất ${tm(mi.started_at)}, ${num(mi.ms, 0)} ms, ${mi.outputs} mã` + (mi.error ? ', lỗi: ' + mi.error : '') : '')],
+      ['Lượt chạy agent gần nhất', s.last_run ? `${tm(s.last_run.finished_at)}, ngày dữ liệu ${s.last_run.asof}, ${st(s.last_run.status)}` : 'chưa có']])),
+    ...sec('Số request theo đường dẫn', tbl([['Đường dẫn', r => r[0], 't'], ['Số request', r => num(r[1])]], s.requests.by_path))];
+}
+async function pDaily() {
+  const p = await api('/api/portfolio'), s = p.summary, rows = [...p.rows].sort((a, b) => (b.facts.day_change_pct ?? -9) - (a.facts.day_change_pct ?? -9));
+  if (!s.positions) return [para('Sổ mô phỏng trống.')];
+  return [h('p', {}, SIMT(), HIST(), `Thay đổi của phiên ${s.price_date} so với phiên liền trước. Đây là phiên gần nhất có giá trong dữ liệu, không phải hôm nay.`),
+    tiles([[spct(s.day_pct, 2), 'danh mục trong phiên', tone(s.day_pct)], [snum(s.day_pnl), 'lãi/lỗ trong phiên (nghìn đồng)', tone(s.day_pnl)], [`${rows.filter(r => r.facts.day_change_pct > 0).length}/${rows.length}`, 'mã tăng'], [num(s.value), 'giá trị cuối phiên']]),
+    tbl([['Mã', r => pos(r.symbol), 't'], ['Nhóm', r => STRAT[r.strategy || 'CHUA_PHAN_LOAI'], 't'], ['Giá đóng cửa', r => num(r.facts.price, 2)], ['Thay đổi phiên', r => [spct(r.facts.day_change_pct, 2), tone(r.facts.day_change_pct)]],
+      ['Lãi/lỗ phiên', r => [snum(r.facts.day_pnl), tone(r.facts.day_pnl)]], ['Giá trị', r => num(r.facts.value)], ['Lãi/lỗ từ khi mua', r => [spct(r.facts.pnl_pct), tone(r.facts.pnl_pct)]]], rows)];
 }
 
-function chart(prices, sim) {
-  const NS = 'http://www.w3.org/2000/svg', W = Math.max(320, $('chart').clientWidth - 16), Hh = 300, L = 56, R = 16, T = 12, Bm = 26, box = $('chart'), tip = $('tip');
-  const s = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  box.querySelector('svg')?.remove();
+// ---------- INVESTMENT ----------
+const FACT_COLS = [['Mã', r => pos(r.symbol), 't'], ['Ngày mua đầu', r => r.facts.first_buy, 't'], ['Số lượng', r => num(r.facts.quantity)], ['Giá vốn TB', r => num(r.facts.avg_price, 2)], ['Giá thị trường', r => num(r.facts.price, 2)],
+  ['Ngày giá', r => r.facts.price_date || '–', 't'], ['Tổng vốn', r => num(r.facts.cost)], ['Tổng giá trị', r => num(r.facts.value)], ['Lãi/lỗ', r => [snum(r.facts.pnl), tone(r.facts.pnl)]], ['Tỷ suất', r => [spct(r.facts.pnl_pct), tone(r.facts.pnl_pct)]]];
+const uf = (r, k) => (r.user && r.user.fields[k]) ?? null;
+const cut = (x, n = 60) => x == null ? '–' : String(x).length > n ? String(x).slice(0, n) + '…' : String(x);
+async function pPortfolio() {
+  const p = await api('/api/portfolio');
+  return [h('p', {}, SIMT(), HIST(), 'Sổ mô phỏng, không có lệnh thật. "Giá thị trường" là giá đóng cửa gần nhất trong dữ liệu. Bấm vào mã để phân loại, ghi kế hoạch và ghi chú.'),
+    tbl([...FACT_COLS.slice(0, 1), ['Nhóm', r => r.strategy ? STRAT[r.strategy] : ['Chưa phân loại', 'muted'], 't'], ['Ngành', r => r.sector, 't'], ...FACT_COLS.slice(1),
+      ['AI: hướng T+5', r => r.ai ? LEAN[r.ai.lean] : '–', 't'], ['AI: rủi ro', r => r.ai ? LEVEL[r.ai.risk] || '–' : '–', 't'], ['Ghi chú', r => num(r.notes)]], p.rows, 'Sổ mô phỏng trống. Thêm lô ở Transaction History.'),
+    para('Ba loại thông tin luôn tách riêng: dữ liệu thực tế (từ sổ và giá), nhận định của AI (từ agent), ghi chú của bạn (do bạn nhập).')];
+}
+async function pStrategy(code) {
+  const p = await api('/api/portfolio'), rows = p.rows.filter(r => r.strategy === code);
+  const extra = code === 'SHORT'
+    ? [['Luận điểm', r => cut(uf(r, 'thesis')), 't w'], ['Nắm giữ dự kiến', r => cut(uf(r, 'holding_period'), 30), 't'], ['Rủi ro (tự đánh giá)', r => uf(r, 'risk_level') ?? '–', 't'], ['Giá mục tiêu', r => num(uf(r, 'target_price'), 2)],
+       ['Còn cách mục tiêu', r => uf(r, 'target_price') && r.facts.price ? spct(uf(r, 'target_price') / r.facts.price - 1) : '–'], ['Giá cắt lỗ', r => num(uf(r, 'stop_loss'), 2)],
+       ['Đã chạm cắt lỗ', r => uf(r, 'stop_loss') && r.facts.price ? (r.facts.price <= uf(r, 'stop_loss') ? ['Có', 'down'] : 'Chưa') : '–', 't'], ['Điều kiện thoát', r => cut(uf(r, 'exit_conditions')), 't w'], ['Xem lại gần nhất', r => uf(r, 'last_review') ?? '–', 't']]
+    : [['Luận điểm dài hạn', r => cut(uf(r, 'thesis')), 't w'], ['Đánh giá cơ bản', r => cut(uf(r, 'fundamental_assessment')), 't w'], ['Chất lượng doanh nghiệp', r => cut(uf(r, 'business_quality')), 't w'],
+       ['Tiềm năng tăng trưởng', r => cut(uf(r, 'growth_potential')), 't w'], ['Định giá', r => cut(uf(r, 'valuation')), 't w'], ['Cổ tức', r => cut(uf(r, 'dividend'), 30), 't'], ['Rủi ro dài hạn', r => cut(uf(r, 'risk_factors')), 't w'], ['Lịch xem lại', r => cut(uf(r, 'review_schedule'), 30), 't']];
+  return [h('p', {}, SIMT(), code === 'SHORT' ? 'Các vị thế bạn xếp vào chiến lược ngắn hạn.' : 'Các vị thế bạn xếp vào chiến lược dài hạn.', ' Cột số liệu là ', HIST(), ' các cột kế hoạch là ', USERT()),
+    tbl([...FACT_COLS, ...extra], rows, 'Chưa có vị thế nào được xếp vào nhóm này. Mở một mã trong Portfolio, chọn nhóm rồi lưu kế hoạch.'),
+    code === 'LONG' && para('Cổ tức và đánh giá cơ bản là thông tin do bạn nhập: hệ thống chưa có dữ liệu báo cáo tài chính hay cổ tức.')];
+}
+async function pWatchlist() {
+  const o = await api('/api/overview'), p = await api('/api/portfolio'), held = new Set(p.rows.map(r => r.symbol));
+  const rows = (o.rows || []).filter(r => !S.onlysim || held.has(r.symbol));
+  return [h('div', { className: 'bar' }, h('label', {}, h('input', { type: 'checkbox', checked: S.onlysim, onchange: e => { S.onlysim = e.target.checked; route(); } }), ' Chỉ các mã đang nắm giữ'),
+      select('h', [['h1', 'T+1'], ['h5', 'T+5'], ['h10', 'T+10']], 'Kỳ hạn dự báo')),
+    tbl([['Mã', r => sym(r.symbol), 't'], ['Ngành', r => r.sector, 't'], ['Giá đóng cửa', r => num(r.close, 2)], ['1 phiên', r => [spct(r.ret_1d), tone(r.ret_1d)]], ['5 phiên', r => [spct(r.ret_5d), tone(r.ret_5d)]],
+      ['20 phiên', r => [spct(r.ret_20d), tone(r.ret_20d)]], ['Đang nắm giữ', r => held.has(r.symbol) ? pos(r.symbol) : '–', 't'], ['AI: tăng / giảm / ngang', r => probs(r.forecast[S.h])],
+      ['AI: hướng', r => LEAN[(r.forecast[S.h] || {}).lean] || '–', 't'], ['AI: độ tự tin', r => pct((r.forecast[S.h] || {}).shown_confidence, 0)], ['Rủi ro', r => LEVEL[r.risk] || '–', 't']], rows, 'Không có mã nào.'),
+    nibox('Tự chọn mã cho watchlist', 'hiện watchlist là toàn bộ 30 mã có giá trong CSDL')];
+}
+async function pTransactions() {
+  const p = await api('/api/portfolio'), o = await api('/api/overview'), msg = h('span', { className: 'muted', role: 'status' });
+  const f = { symbol: h('select', {}, (o.rows || []).map(r => new Option(r.symbol, r.symbol))), quantity: h('input', { type: 'number', min: 1, step: 1, value: 100 }), buy_price: h('input', { type: 'number', min: 0, step: 0.01 }), buy_date: h('input', { type: 'date' }) };
+  const add = async () => { try { await post('/api/lot', { symbol: f.symbol.value, quantity: f.quantity.value, buy_price: f.buy_price.value, buy_date: f.buy_date.value }); route(); } catch (e) { msg.textContent = 'Không thêm được: ' + e.message; msg.className = 'off'; } };
+  return [h('p', {}, SIMT(), 'Mọi giao dịch ở đây là mô phỏng do bạn nhập. Hệ thống không kết nối môi giới và không đặt lệnh.'),
+    tbl([['Ngày', r => r.buy_date, 't'], ['Loại', r => 'Mua', 't'], ['Mã', r => pos(r.symbol), 't'], ['Số lượng', r => num(r.quantity)], ['Giá', r => num(r.buy_price, 2)], ['Thành tiền (nghìn đồng)', r => num(r.amount)], ['Sổ', r => 'Mô phỏng', 't'], ['Mã lô', r => r.lot_id, 't']], p.lots, 'Chưa có giao dịch nào.'),
+    ...sec('Thêm lô mua mô phỏng', h('div', { className: 'bar' }, h('label', {}, 'Mã ', f.symbol), h('label', {}, 'Số lượng ', f.quantity), h('label', {}, 'Giá mua (nghìn đồng) ', f.buy_price), h('label', {}, 'Ngày mua ', f.buy_date),
+      h('button', { className: 'primary', textContent: 'Thêm lô', onclick: add }), msg), para('Ngày mua phải là một phiên có giá trong CSDL. Lô đã thêm không sửa và không xóa được từ giao diện.')),
+    nibox('Bán, lãi/lỗ đã thực hiện, phí và thuế', 'sổ hiện chỉ ghi lô mua'), nibox('Sổ giao dịch thật', 'chỉ có sổ mô phỏng')];
+}
+async function pPosition(s) {
+  const d = await api('/api/position?s=' + encodeURIComponent(s)), meta = await api('/api/portfolio'), r = d.position;
+  if (!r) return [para(`${s} không có trong sổ mô phỏng.`), h('p', {}, link('transactions', 'Thêm lô mua mô phỏng'))];
+  const f = r.facts, a = r.ai, dl = pairs => h('dl', {}, pairs.filter(Boolean).flatMap(([k, v, cls]) => [h('dt', { textContent: k }), h('dd', { textContent: v, className: cls || '' })]));
+  let strat = S.strat || r.strategy || 'SHORT';
+  const inputs = {}, form = h('div'), msg = h('span', { className: 'muted', role: 'status' });
+  const draw = () => { form.replaceChildren(...meta.fields[strat].map(fd => { const v = r.user && r.user.strategy === strat ? r.user.fields[fd.key] ?? '' : '';
+    const e = fd.kind === 'text' ? h('textarea', { value: v, maxLength: 2000 }) : fd.kind === 'choice' ? h('select', {}, [new Option('(chưa chọn)', ''), ...meta.risk.map(x => new Option(x, x))])
+      : h('input', { type: fd.kind === 'number' ? 'number' : 'date', value: v, step: 0.01, min: 0 });
+    if (fd.kind === 'choice') e.value = v; inputs[fd.key] = e; return h('label', { className: 'f' }, h('span', { textContent: fd.label + (fd.kind === 'number' ? ' (nghìn đồng)' : '') }), e); })); };
+  const pick = h('select', { onchange: e => { strat = S.strat = e.target.value; for (const k in inputs) delete inputs[k]; draw(); } }, Object.entries({ SHORT: 'Ngắn hạn', LONG: 'Dài hạn' }).map(([v, t]) => { const o = new Option(t, v); o.selected = v === strat; return o; }));
+  const save = async () => { try { await post('/api/plan', { symbol: s, strategy: strat, fields: Object.fromEntries(Object.entries(inputs).map(([k, e]) => [k, e.value])) }); S.strat = null; route(); } catch (e) { msg.textContent = 'Không lưu được: ' + e.message; msg.className = 'off'; } };
+  draw();
+  const kind = h('select', {}, Object.entries(meta.note_kinds).map(([v, t]) => new Option(t, v))), text = h('textarea', { maxLength: 2000, placeholder: 'Nội dung ghi chú' }), nmsg = h('span', { className: 'muted', role: 'status' });
+  const addNote = async () => { try { await post('/api/note', { symbol: s, kind: kind.value, text: text.value }); route(); } catch (e) { nmsg.textContent = 'Không lưu được: ' + e.message; nmsg.className = 'off'; } };
+  return [h('p', {}, SIMT(), `${r.sector}. Nhóm: ${r.strategy ? STRAT[r.strategy] : 'chưa phân loại'}. `, link('symbol/' + s, 'Xem biểu đồ và phân tích của ' + s)),
+    h('div', { className: 'cards' },
+      h('div', { className: 'card k-hist' }, h('h3', {}, HIST(), 'Từ sổ vị thế và giá'), dl([['Ngày mua đầu', f.first_buy], ['Số lô', num(f.lots)], ['Số lượng', num(f.quantity)], ['Giá vốn bình quân', num(f.avg_price, 2)],
+        ['Tổng vốn', num(f.cost)], ['Giá thị trường', f.price == null ? 'thiếu giá' : `${num(f.price, 2)} (đóng cửa ${f.price_date})`], ['Tổng giá trị', num(f.value)], ['Lãi/lỗ chưa thực hiện', snum(f.pnl), tone(f.pnl)],
+        ['Tỷ suất sinh lời', spct(f.pnl_pct), tone(f.pnl_pct)], ['Thay đổi phiên gần nhất', spct(f.day_change_pct, 2), tone(f.day_change_pct)]]), h('small', { textContent: 'Đơn vị giá: nghìn đồng. Chưa trừ phí, thuế; chưa cộng cổ tức.' })),
+      h('div', { className: 'card k-ai' }, h('h3', {}, AIT(), 'Từ các agent'), a ? dl([['Ngày dữ liệu', a.asof], ['Mô hình', st(a.model_status)], ['Hướng nghiêng T+5', LEAN[a.lean]], ['Tăng / giảm / ngang', probs(a)], ['Độ tự tin (chặn 60%)', pct(a.confidence, 0)],
+        ['Khoảng 80% đến ' + a.due, `${num(a.q10, 2)} – ${num(a.q90, 2)}`], ['Xu hướng (Quant)', LEAN[a.trend] || '–'], ['Rủi ro (Risk)', LEVEL[a.risk] || '–'], ['Biến động năm', pct(a.vol_annual)], ['Sụt giảm lớn nhất 250 phiên', pct(a.mdd_250)],
+        ['Fundamental', st(a.fundamental)], ['News', st(a.news)]]) : para('Chưa có output của agent cho mã này.'), h('small', { textContent: 'Mô hình chưa chứng minh được là hơn mốc so sánh. Không phải khuyến nghị mua bán.' })),
+      h('div', { className: 'card k-user' }, h('h3', {}, USERT(), 'Kế hoạch của bạn'), h('label', { className: 'f' }, h('span', { textContent: 'Nhóm chiến lược' }), pick), form,
+        h('div', { className: 'bar' }, h('button', { className: 'primary', textContent: 'Lưu kế hoạch', onclick: save }), msg),
+        h('small', { textContent: r.user ? `Bản ${r.user.versions}, lưu lúc ${tm(r.user.saved_at)}. Mỗi lần lưu tạo một bản mới; bản cũ vẫn nằm trong CSDL.` : 'Chưa có kế hoạch. Hệ thống không tự điền các trường này.' }))),
+    ...sec('Ghi chú đầu tư', h('p', {}, USERT(), 'Chỉ ghi thêm, không sửa và không xóa, để giữ lại suy nghĩ của bạn tại từng thời điểm.'),
+      h('div', { className: 'card k-user' }, h('label', { className: 'f' }, h('span', { textContent: 'Loại ghi chú' }), kind), h('label', { className: 'f' }, h('span', { textContent: 'Nội dung' }), text),
+        h('div', { className: 'bar' }, h('button', { className: 'primary', textContent: 'Thêm ghi chú', onclick: addNote }), nmsg)),
+      d.notes.length ? d.notes.map(n => h('div', { className: 'note' }, h('b', { textContent: n.kind_label }), h('small', { textContent: tm(n.created_at) }), h('div', { textContent: n.text, style: 'white-space:pre-wrap' }))) : para('Chưa có ghi chú nào.')),
+    ...sec('Các lô mua', tbl([['Ngày', x => x.buy_date, 't'], ['Số lượng', x => num(x.quantity)], ['Giá', x => num(x.buy_price, 2)], ['Thành tiền', x => num(x.amount)], ['Mã lô', x => x.lot_id, 't']], d.lots))];
+}
+
+// ---------- INTELLIGENCE ----------
+const agentHead = d => h('p', {}, AIT(), `${d.role} Lượt chạy ${d.run ? tm(d.run.finished_at) + ', ngày dữ liệu ' + d.run.asof : 'chưa có'}.` + (d.warning ? ' ' + d.warning : ''));
+async function pQuant() {
+  const d = await api('/api/agent?a=quant'), m = r => r.metrics;
+  return [agentHead(d), tbl([['Mã', r => sym(r.symbol), 't'], ['Trạng thái', r => st(r.status), 't'], ['Xu hướng', r => LEAN[m(r).trend] || '–', 't'], ['1 phiên', r => [spct(m(r).ret_1d), tone(m(r).ret_1d)]],
+    ['5 phiên', r => [spct(m(r).ret_5d), tone(m(r).ret_5d)]], ['20 phiên', r => [spct(m(r).ret_20d), tone(m(r).ret_20d)]], ['60 phiên', r => [spct(m(r).ret_60d), tone(m(r).ret_60d)]], ['RSI 14 (TB đơn)', r => num(m(r).rsi14, 1)],
+    ['MA50', r => num(m(r).ma50, 2)], ['MA200', r => num(m(r).ma200, 2)], ['Biến động năm', r => pct(m(r).vol_annual)], ['Khối lượng 5/60 phiên', r => m(r).volume_ratio == null ? '–' : num(m(r).volume_ratio, 2) + ' lần'],
+    ['Hạng động lượng', r => num(m(r).mom_rank, 2)]], d.outputs), para('Các tín hiệu này chưa được chứng minh ngoài mẫu nên mô hình đặt trọng số 0. Chúng là mô tả, không phải dự báo.')];
+}
+async function pDataAgent(name, how) {
+  const d = await api('/api/agent?a=' + name), have = d.outputs.filter(o => o.status !== 'THIEU_DU_LIEU');
+  return [agentHead(d), tiles([[`${have.length}/${d.outputs.length}`, 'mã có dữ liệu'], [have.length ? 'Có dữ liệu' : 'Thiếu dữ liệu', 'trạng thái agent', have.length ? 'on' : 'ni']]),
+    tbl([['Mã', r => sym(r.symbol), 't'], ['Trạng thái', r => st(r.status), 't'], ['Tóm tắt', r => r.summary, 't w'], ['Sự kiện, nguồn và thời điểm', r => r.facts.map(f => `${f.text} (${f.source}, ${tm(f.as_of)})`).join(' | ') || '–', 't w'],
+      ['Cảnh báo', r => r.flags.join('; ') || '–', 't w']], d.outputs),
+    ...sec('Cách nạp dữ liệu', h('pre', { textContent: how }), nibox('Nạp file từ giao diện', 'hiện chỉ nạp bằng dòng lệnh'))];
+}
+async function pMacro() {
+  const d = await api('/api/agent?a=macro'), o = d.outputs[0];
+  if (!o) return [agentHead(d), para('Agent macro chưa có output.')];
+  const m = o.metrics;
+  return [agentHead(d), h('p', {}, HIST(), o.summary), tiles([[num(m.index_close, 2), 'VN-Index ' + m.index_date], [spct(m.index_20d), '20 phiên', tone(m.index_20d)], [regime(m.regime), 'trạng thái thị trường'],
+      [`${m.breadth_above_ma50}/${m.n_symbols}`, 'mã trên MA50'], [m.usdvnd_20d == null ? 'không có số mới' : spct(m.usdvnd_20d, 2), 'USD/VND 20 phiên, số mới nhất ' + (m.usdvnd_date || '–')]]),
+    ...sec('Sự kiện và nguồn', tbl([['Nội dung', f => f.text, 't w'], ['Nguồn', f => f.source, 't'], ['Tính đến', f => tm(f.as_of), 't']], o.facts)),
+    ...sec('Chưa có dữ liệu', m.missing.map(x => nibox(x[0].toUpperCase() + x.slice(1), 'chưa có nguồn dữ liệu theo ngày công bố')))];
+}
+async function pPredictions() {
+  const o = await api('/api/overview'), hist = await api('/api/history?h=' + S.hh);
+  return [h('p', {}, AIT(), 'Xác suất do mô hình tính từ tần suất lịch sử của từng mã. Mô hình chưa hơn mốc so sánh; xem ', link('model', 'Model Performance'), '.'),
+    h('div', { className: 'bar' }, select('h', [['h1', 'T+1'], ['h5', 'T+5'], ['h10', 'T+10']], 'Kỳ hạn')),
+    tbl([['Mã', r => sym(r.symbol), 't'], ['Giá tham chiếu', r => num(r.close, 2)], ['P tăng', r => pct((r.forecast[S.h] || {}).p_up)], ['P giảm', r => pct((r.forecast[S.h] || {}).p_down)], ['P đi ngang', r => pct((r.forecast[S.h] || {}).p_flat)],
+      ['Vùng đi ngang', r => '±' + num((r.forecast[S.h] || {}).flat_band_pct, 2) + '%'], ['Hướng nghiêng', r => LEAN[(r.forecast[S.h] || {}).lean] || '–', 't'], ['Độ tự tin (chặn 60%)', r => pct((r.forecast[S.h] || {}).shown_confidence, 0)],
+      ['Đã hiệu chỉnh', r => (r.forecast[S.h] || {}).calibrated ? 'Có' : 'Chưa', 't'], ['Khoảng 80%', r => num((r.forecast[S.h] || {}).q10, 2) + ' – ' + num((r.forecast[S.h] || {}).q90, 2)], ['Đến hạn', r => (r.forecast[S.h] || {}).due || '–', 't']], o.rows || []),
+    ...sec('Lịch sử dự báo so với thực tế', h('div', { className: 'bar' }, select('hh', [['1', 'T+1'], ['5', 'T+5'], ['10', 'T+10']], 'Kỳ hạn')),
+      para(`Đã khóa ${num(hist.total)} dự báo T+${hist.horizon}, ${num(hist.resolved)} đã có kết quả. Hiển thị 12 ngày dự báo gần nhất. Dự báo được khóa trước khi kết quả được ghi và không sửa được.`),
+      tbl([['Mã', r => sym(r.symbol), 't'], ...HIST_COLS], hist.rows, 'Chưa có dự báo.'))];
+}
+function chart(box, prices, mark) {
+  const NS = 'http://www.w3.org/2000/svg', W = Math.max(320, box.clientWidth - 16), Hh = 290, L = 56, R = 16, T = 12, Bm = 26, tip = box.querySelector('#tip');
+  const s = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
   if (prices.length < 2) return;
-  const ys = prices.map(p => p[1]), lo = Math.min(...ys, sim ? sim.buy_price : Infinity), hi = Math.max(...ys, sim ? sim.buy_price : -Infinity), pad = (hi - lo) * .06 || 1;
+  const ys = prices.map(p => p[1]), lo = Math.min(...ys, mark ?? Infinity), hi = Math.max(...ys, mark ?? -Infinity), pad = (hi - lo) * .06 || 1;
   const x = i => L + (W - L - R) * i / (prices.length - 1), y = v => T + (Hh - T - Bm) * (1 - (v - lo + pad) / (hi - lo + 2 * pad));
   const svg = s('svg', { viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': `Giá đóng cửa từ ${prices[0][0]} đến ${prices.at(-1)[0]}` });
   for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; svg.append(s('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--line)', 'stroke-width': 1 }));
     const t = s('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }); t.textContent = num(v, 1); svg.append(t); }
   [0, Math.floor((prices.length - 1) / 2), prices.length - 1].forEach((i, k) => { const t = s('text', { x: x(i), y: Hh - 6, 'text-anchor': ['start', 'middle', 'end'][k] }); t.textContent = prices[i][0]; svg.append(t); });
-  if (sim) { svg.append(s('line', { x1: L, x2: W - R, y1: y(sim.buy_price), y2: y(sim.buy_price), stroke: 'var(--sim)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
-    const t = s('text', { x: L + 6, y: y(sim.buy_price) - 5 }); t.textContent = 'Giá mua mô phỏng ' + num(sim.buy_price, 2); svg.append(t); }
-  svg.append(s('path', { d: prices.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(''), fill: 'none', stroke: 'var(--series)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' }));
+  if (mark != null) { svg.append(s('line', { x1: L, x2: W - R, y1: y(mark), y2: y(mark), stroke: 'var(--sim)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
+    const t = s('text', { x: L + 6, y: y(mark) - 5 }); t.textContent = 'Giá vốn mô phỏng ' + num(mark, 2); svg.append(t); }
+  svg.append(s('path', { d: prices.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(''), fill: 'none', stroke: 'var(--series)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
   const cross = s('line', { y1: T, y2: Hh - Bm, stroke: 'var(--axis)', 'stroke-width': 1, visibility: 'hidden' }), dot = s('circle', { r: 4, fill: 'var(--series)', stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden' });
   svg.append(cross, dot);
   svg.onpointermove = e => { const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(prices.length - 1, Math.round(((e.clientX - b.left) / b.width * W - L) / (W - L - R) * (prices.length - 1))));
     cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(prices[i][1])); cross.setAttribute('visibility', 'visible'); dot.setAttribute('visibility', 'visible');
-    tip.textContent = `${prices[i][0]}: ${num(prices[i][1], 2)}`; tip.style.display = 'block'; const px = x(i) / W * b.width;
-    tip.style.left = Math.min(b.width - tip.offsetWidth, Math.max(0, px + 12)) + 'px'; tip.style.top = Math.max(0, y(prices[i][1]) / Hh * b.height - 36) + 'px'; };
+    tip.textContent = `${prices[i][0]}: ${num(prices[i][1], 2)}`; tip.style.display = 'block';
+    tip.style.left = Math.min(b.width - tip.offsetWidth, Math.max(0, x(i) / W * b.width + 12)) + 'px'; tip.style.top = Math.max(0, y(prices[i][1]) / Hh * b.height - 36) + 'px'; };
   svg.onpointerleave = () => { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.style.display = 'none'; };
   box.append(svg);
 }
-
 const FIELDS = {
   quant: [['trend', 'Xu hướng', v => LEAN[v] || v], ['ret_1d', '1 phiên', spct], ['ret_5d', '5 phiên', spct], ['ret_20d', '20 phiên', spct], ['ret_60d', '60 phiên', spct], ['rsi14', 'RSI 14 (trung bình đơn)', v => num(v, 1)],
     ['ma50', 'MA50', v => num(v, 2)], ['ma200', 'MA200', v => num(v, 2)], ['vol_annual', 'Biến động năm', pct], ['volume_ratio', 'Khối lượng 5 phiên so với 60 phiên', v => num(v, 2) + ' lần'], ['mom_rank', 'Hạng động lượng (-0,5 đến 0,5)', v => num(v, 2)]],
-  risk: [['level', 'Mức rủi ro', v => ({ CAO: 'Cao', VUA: 'Vừa', THAP: 'Thấp' })[v]], ['vol_annual', 'Biến động năm', pct], ['mdd_250', 'Sụt giảm lớn nhất 250 phiên', pct], ['var5_5d', 'Mức lỗ 5 phiên ở phân vị 5%', spct],
+  risk: [['level', 'Mức rủi ro', v => LEVEL[v]], ['vol_annual', 'Biến động năm', pct], ['mdd_250', 'Sụt giảm lớn nhất 250 phiên', pct], ['var5_5d', 'Mức lỗ 5 phiên ở phân vị 5%', spct],
     ['worst_5d', '5 phiên tệ nhất', spct], ['liquidity_bn', 'Giá trị giao dịch mỗi phiên (ước lượng)', v => num(v, 1) + ' tỷ'], ['risk_reward_h5', 'Lợi nhuận/rủi ro T+5 (q90 so với q10)', v => num(v, 2)]],
   news: [['count_7d', 'Số tin 7 ngày', num], ['official', 'Từ nguồn chính thức', num]],
   macro: [['regime', 'Trạng thái', regime], ['index_5d', 'VN-Index 5 phiên', spct], ['usdvnd_20d', 'USD/VND 20 phiên', spct], ['usdvnd_date', 'Số USD/VND mới nhất', v => v]],
 };
 function card(name, o) {
-  const c = el('div', { className: 'card' }, el('h3', {}, AGENT[name] || name));
-  if (!o) { c.append(el('p', { className: 'muted', textContent: 'Không có output trong lượt chạy này.' })); return c; }
-  c.append(el('p', {}, el('span', { className: 'tag', textContent: st(o.status) }), o.summary));
+  const c = h('div', { className: 'card k-ai' }, h('h3', {}, AGENT[name] || name));
+  if (!o) { c.append(para('Không có output trong lượt chạy này.')); return c; }
+  c.append(h('p', {}, h('span', { className: 'tag', textContent: st(o.status) }), o.summary));
   const fields = FIELDS[name] || Object.keys(o.metrics).filter(k => typeof o.metrics[k] !== 'object').map(k => [k, k, v => typeof v === 'number' ? num(v, 2) : v]);
-  const dl = el('dl');
-  fields.forEach(([k, label, f]) => { if (o.metrics[k] != null) dl.append(el('dt', { textContent: label }), el('dd', { textContent: f(o.metrics[k]) })); });
+  const dl = h('dl');
+  fields.forEach(([k, label, f]) => { if (o.metrics[k] != null) dl.append(h('dt', { textContent: label }), h('dd', { textContent: f(o.metrics[k]) })); });
   if (dl.children.length) c.append(dl);
-  const list = (title, items, f) => { if (items.length) c.append(el('small', { textContent: title }), el('ul', {}, ...items.map(i => el('li', { textContent: f(i) })))); };
-  list('Sự kiện và nguồn', o.facts, f => `${f.text} (${f.source}, ${String(f.as_of).slice(0, 16)})`);
-  list('Giả định', o.assumptions, x => x); list('Cảnh báo', o.flags, x => x);
+  const list = (title, items, f) => { if (items.length) c.append(h('small', { textContent: title }), h('ul', {}, items.map(i => h('li', { textContent: f(i) })))); };
+  list('Sự kiện và nguồn', o.facts, f => `${f.text} (${f.source}, ${String(f.as_of).slice(0, 16)})`); list('Giả định', o.assumptions, x => x); list('Cảnh báo', o.flags, x => x);
   return c;
 }
-async function openSymbol(s) {
-  show('symbol'); $('sym').value = s;
-  const d = await get('/api/symbol?s=' + encodeURIComponent(s)), last = d.prices.at(-1), sim = d.sim[0], m = d.outputs.model;
-  fill('symhead', `${d.sector}. `, el('span', { className: 'tag k-hist', textContent: 'LỊCH SỬ' }), last ? `đóng cửa ${num(last[1], 2)} ngày ${last[0]}. ` : 'chưa có giá. ',
-    sim ? el('span', { className: 'tag k-sim', textContent: 'MÔ PHỎNG' }) : null, sim ? `mua ${num(sim.quantity)} cổ ở ${num(sim.buy_price, 2)} ngày ${sim.buy_date}, lãi/lỗ ${last ? spct(last[1] / sim.buy_price - 1) : '–'}.` : null);
-  chart(d.prices, sim);
-  table('pxtable', [['Ngày', p => p[0], 't'], ['Đóng cửa', p => num(p[1], 2)]], d.prices.slice(-20).reverse());
-  $('modelsum').textContent = m ? `${st(m.status)}. ${m.summary} ${m.flags.join('. ')}.` : 'Chưa có dự báo.';
-  table('fc', [['Kỳ hạn', r => 'T+' + r[0].slice(1), 't'], ['Đến hạn', r => r[1].due, 't'], ['Giá tham chiếu', r => num(r[1].ref_price, 2)], ['P tăng', r => pct(r[1].p_up)], ['P giảm', r => pct(r[1].p_down)], ['P đi ngang', r => pct(r[1].p_flat)],
-    ['Vùng đi ngang', r => '±' + num(r[1].flat_band_pct, 2) + '%'], ['Hướng nghiêng', r => LEAN[r[1].lean], 't'], ['Độ tự tin hiển thị', r => pct(r[1].shown_confidence, 0)], ['Độ tự tin thô', r => pct(r[1].raw_confidence, 0)],
-    ['Đã hiệu chỉnh', r => r[1].calibrated ? 'Có' : 'Chưa', 't'], ['Khoảng 80%', r => num(r[1].q10, 2) + ' – ' + num(r[1].q90, 2)], ['Trung vị', r => num(r[1].q50, 2)]],
-    m ? Object.entries(m.metrics).filter(e => typeof e[1] === 'object') : [], 'Chưa có dự báo.');
-  $('cards').replaceChildren(...['quant', 'fundamental', 'news', 'risk', 'macro'].map(a => card(a, d.outputs[a])));
-  table('symhist', [['Kỳ hạn', r => 'T+' + r.sessions, 't'], ...HIST_COLS], d.history, 'Chưa có dự báo nào cho mã này.');
+async function pSymbol(s) {
+  const d = await api('/api/symbol?s=' + encodeURIComponent(s)), o = await api('/api/overview'), last = d.prices.at(-1), sim = d.sim[0], m = d.outputs.model;
+  const box = h('div', { id: 'chart' }, h('div', { id: 'tip' }));
+  setTimeout(() => chart(box, d.prices, sim && sim.buy_price), 0);
+  return [h('div', { className: 'bar' }, h('label', {}, 'Mã ', h('select', { onchange: e => location.hash = 'symbol/' + e.target.value }, (o.rows || []).map(r => { const x = new Option(r.symbol, r.symbol); x.selected = r.symbol === s; return x; }))),
+      h('span', {}, `${d.sector}. `, HIST(), last ? `đóng cửa ${num(last[1], 2)} ngày ${last[0]}. ` : 'chưa có giá. '), sim && h('span', {}, SIMT(), `đang nắm ${num(sim.quantity)} cổ, giá vốn ${num(sim.buy_price, 2)}. `, pos(s))),
+    ...sec('Giá đóng cửa 250 phiên', box, h('details', {}, h('summary', { textContent: 'Xem dạng bảng (20 phiên gần nhất)' }), tbl([['Ngày', p => p[0], 't'], ['Đóng cửa', p => num(p[1], 2)]], d.prices.slice(-20).reverse()))),
+    ...sec('Dự báo của mô hình', h('p', {}, AIT(), m ? `${st(m.status)}. ${m.summary} ${m.flags.join('. ')}.` : 'Chưa có dự báo.'),
+      tbl([['Kỳ hạn', r => 'T+' + r[0].slice(1), 't'], ['Đến hạn', r => r[1].due, 't'], ['Giá tham chiếu', r => num(r[1].ref_price, 2)], ['P tăng', r => pct(r[1].p_up)], ['P giảm', r => pct(r[1].p_down)], ['P đi ngang', r => pct(r[1].p_flat)],
+        ['Vùng đi ngang', r => '±' + num(r[1].flat_band_pct, 2) + '%'], ['Hướng nghiêng', r => LEAN[r[1].lean], 't'], ['Độ tự tin hiển thị', r => pct(r[1].shown_confidence, 0)], ['Độ tự tin thô', r => pct(r[1].raw_confidence, 0)],
+        ['Khoảng 80%', r => num(r[1].q10, 2) + ' – ' + num(r[1].q90, 2)], ['Trung vị', r => num(r[1].q50, 2)]], m ? Object.entries(m.metrics).filter(e => typeof e[1] === 'object') : [], 'Chưa có dự báo.')),
+    ...sec('Phân tích của từng agent', h('div', { className: 'cards' }, ['quant', 'fundamental', 'news', 'risk', 'macro'].map(a => card(a, d.outputs[a])))),
+    ...sec('Dự báo gần đây của mã này so với thực tế', tbl([['Kỳ hạn', r => 'T+' + r.sessions, 't'], ...HIST_COLS], d.history, 'Chưa có dự báo nào cho mã này.'))];
 }
-async function drawHistory() {
-  const d = await get('/api/history?h=' + $('hh').value);
-  $('histsum').textContent = `Đã khóa ${num(d.total)} dự báo T+${d.horizon}, ${num(d.resolved)} đã có kết quả. Hiển thị 12 ngày dự báo gần nhất. Dự báo được khóa trước khi kết quả được ghi và không sửa được.`;
-  table('hist', [['Mã', r => r.symbol, 't'], ...HIST_COLS], d.rows, 'Chưa có dự báo. Chạy: py -3.13 -m v42.backtest');
+
+// ---------- AI CONTROL ROOM ----------
+async function pAgents() {
+  const d = await api('/api/live', true), w = d.worker, lr = w.last_run, msg = h('span', { id: 'runmsg', className: 'muted', role: 'status', textContent: S.runmsg || '' });
+  const run = async () => { S.runmsg = 'Worker đã nhận yêu cầu, đang chạy…'; try { await post('/api/run'); for (const k of Object.keys(cache)) delete cache[k]; setTimeout(() => { S.runmsg = ''; chips(); }, 4000); } catch (e) { S.runmsg = 'Không chạy được: ' + e.message; } route(); };
+  return [h('div', { className: 'bar' }, h('button', { className: 'primary', textContent: 'Chạy chuỗi agent ngay', disabled: w.status !== 'ONLINE', onclick: run }), msg),
+    h('p', {}, h('span', { className: SV[w.status][1], textContent: 'Worker ' + SV[w.status][0] }), w.status === 'ONLINE'
+      ? `, PID ${w.pid}, ${WSTATE[w.state] || w.state}${w.current ? ' (' + (AGENT[w.current] || w.current) + ')' : ''}. Nhịp gần nhất ${num(w.heartbeat_age, 0)} giây trước, kiểm tra dữ liệu mỗi ${w.interval} giây, đã chạy ${w.runs} lượt từ ${tm(w.started_at)}.`
+        + (lr ? ` Lượt gần nhất ${tm(lr.at)}: ${st(lr.status)}, lý do: ${lr.reason}.` : '') + (w.last_error ? ' Lỗi vòng gần nhất: ' + w.last_error : '')
+      : `. ${w.detail || 'Tiến trình không còn chạy'}. Bật bằng START_V42.ps1. Bảng dưới là kết quả của lượt chạy cuối cùng còn lưu trong CSDL.`),
+    tbl([['Agent', r => AGENT[r.agent] || r.agent, 't'], ['Trạng thái', r => PHASE[r.state] || [r.state, ''], 't'], ['Nhiệm vụ hiện tại', r => r.task || (r.state === 'OFFLINE' ? '–' : 'không có, chờ dữ liệu mới hoặc yêu cầu chạy'), 't w'],
+      ['Vai trò', r => r.role, 't w'], ['Đọc output của', r => r.needs.join(', ') || '–', 't'], ['Lần chạy gần nhất', r => r.last ? tm(r.last.started_at) : 'chưa chạy', 't'], ['Thời gian xử lý', r => r.last ? num(r.last.ms, 0) + ' ms' : '–'],
+      ['Kết quả trả về', r => r.result || (r.counts.length ? r.counts.map(c => `${c.n} ${st(c.status).toLowerCase()}`).join(', ') : 'không có output'), 't w'], ['Lỗi', r => r.last && r.last.error ? [r.last.error, 'off'] : 'không', 't w']], d.agents),
+    ...sec('Chưa tích hợp', tbl([['Thành phần', r => r.name, 't'], ['Trạng thái', () => ['NOT IMPLEMENTED', 'ni'], 't'], ['Ghi chú', r => r.detail, 't w']], d.not_implemented))];
 }
-function drawBacktest() {
-  const b = B.backtest;
-  if (!b) { $('btnote').textContent = 'Chưa chạy backtest. Chạy: py -3.13 -m v42.backtest'; return; }
-  $('btnote').textContent = `Mô hình ${b.model}. ${b.note} Ngoài mẫu từ ${b.partitions.test.from} đến ${b.partitions.test.to} (${num(b.partitions.test.dates)} phiên). Sai lệch tính toán khi đối chiếu CSDL: ${b.calculation_mismatches}.`;
-  const rows = []; for (const h of ['1', '5', '10']) for (const p of ['val', 'test']) rows.push({ h, p, s: b.horizons[h][p].score });
-  const d = r => r.s.direction || { accuracy_ci: [], target: {} };
-  table('bt', [['Kỳ hạn', r => 'T+' + r.h, 't'], ['Tập', r => PART[r.p], 't'], ['Dự báo', r => num(r.s.n)], ['Số phiên', r => num(r.s.n_dates)], ['Đúng hướng', r => pct(d(r).accuracy_ci[0])],
-    ['Khoảng 95%', r => pct(d(r).accuracy_ci[1]) + ' – ' + pct(d(r).accuracy_ci[2])], ['Luôn đoán tăng', r => pct(d(r).always_up)], ['Precision tăng', r => pct(r.s.precision_up)], ['Recall tăng', r => pct(r.s.recall_up)],
-    ['Brier', r => num(r.s.brier, 4)], ['Brier mốc', r => num(r.s.brier_base, 4)], ['ECE', r => num(r.s.ece, 3)], ['MAE', r => num(r.s.range.mae_pct, 2) + '%'], ['MAE giá đứng yên', r => num(r.s.range.mae_no_change_pct, 2) + '%'],
-    ['RMSE', r => num(r.s.range.rmse_pct, 2) + '%'], ['So với mốc', r => VERDICT[r.s.verdict] || r.s.verdict, 't'], ['Mục tiêu 70%', r => VERDICT[d(r).target.verdict] || '–', 't']], rows);
-  const g = b.horizons[$('bh').value][$('bp').value], cols = name => [[name, r => r.group, 't'], ['Dự báo', r => num(r.n)], ['Đúng hướng', r => pct(r.directional_accuracy)], ['Brier', r => num(r.brier, 4)]];
-  table('bsector', cols('Ngành'), g.by_sector); table('bregime', cols('Trạng thái thị trường'), g.by_regime.map(r => ({ ...r, group: regime(r.group) })));
-  const w = b.weekly_strategy, sw = w.weekly_win, ew = w.equal_weight_win;
-  $('strat').textContent = `Mỗi tuần mua đều 5 mã điểm cao nhất, giữ khoảng 7 ngày, phí và trượt giá ${num(w.costs_per_week_pct, 2)}% mỗi vòng. Giai đoạn ${w.period[0]} đến ${w.period[1]}, ${w.weeks} tuần. Kết luận của cổng chiến lược: ${VERDICT[w.strategy.verdict]} (${w.strategy.reason}).`;
-  table('strattable', [['', r => r[0], 't'], ['Lãi gộp sau phí', r => num(r[1].total_return_pct, 1) + '%'], ['Lãi năm', r => num(r[1].annual_return_pct, 1) + '%'], ['Sụt giảm lớn nhất', r => num(r[1].max_drawdown_pct, 1) + '%'],
-    ['Sharpe năm', r => r[1].sharpe_year == null ? '–' : num(r[1].sharpe_year, 2)], ['Tuần có lãi', r => pct(r[2].winrate)], ['Khoảng 95%', r => pct(r[2].winrate_ci95[0]) + ' – ' + pct(r[2].winrate_ci95[1])],
-    ['Tỷ lệ hòa vốn', r => pct(r[2].breakeven_winrate)], ['Lãi TB tuần thắng', r => num(r[2].avg_win_pct, 2) + '%'], ['Lỗ TB tuần thua', r => num(r[2].avg_loss_pct, 2) + '%']],
-    [['Chiến lược', w.strategy, sw], ['Mua đều 30 mã', w.equal_weight, ew]]);
-  const er = []; for (const h of ['1', '5', '10']) for (const [c, v] of Object.entries(b.errors.test[h] || {})) if (c !== 'scored') er.push({ h, c, v, val: (b.errors.val[h] || {})[c] || {} });
-  table('errs', [['Kỳ hạn', r => 'T+' + r.h, 't'], ['Loại sai', r => r.c[0].toUpperCase() + r.c.slice(1), 't'], ['Số lần (ngoài mẫu)', r => num(r.v.n)], ['Trên mọi dự báo ngoài mẫu', r => pct(r.v.share_of_forecasts)],
-    ['Trên mọi dự báo kiểm định', r => pct(r.val.share_of_forecasts)], ['Số phiên', r => num(r.v.dates)], ['Khối thời gian không chồng lấn', r => num(r.v.clusters)]], er);
-  table('trials', [['Mã', r => r.id, 't'], ['Thay đổi', r => r.change, 't'], ['Chênh Brier', r => num(r.brier_gap, 5)], ['Khoảng 99%', r => num(r.ci99_low, 5) + ' đến ' + num(r.ci99_high, 5)],
-    ['Đúng hướng', r => pct(r.directional)], ['Quyết định', r => ({ BO: 'Bỏ', GIU: 'Giữ', HUY: 'Hủy vì lỗi code' })[r.decision] || r.decision, 't']], B.v41_dev_trials);
-  table('registry', [['Phiên bản', r => r.version, 't'], ['Ngày', r => r.date, 't'], ['Từ', r => r.parent || '–', 't'], ['Thay đổi', r => r.change, 't w'],
-    ['Đúng hướng', r => { const m = r.metrics_cal7_holdout || r.metrics_d5_test; return m && m.directional ? pct(m.directional[0]) : '–'; }], ['Brier', r => num((r.metrics_cal7_holdout || r.metrics_d5_test || {}).brier, 4)],
-    ['Đo trên', r => r.metrics_cal7_holdout ? '7 ngày lịch, tập khóa' : 'T+5, ngoài mẫu', 't'], ['Trạng thái', r => r.status, 't w'], ['Hoàn tác', r => r.rollback, 't']], B.registry);
+async function pActivity() {
+  const a = await api('/api/agents', true), o = await api('/api/overview', true), v = o.validation, flat = [];
+  a.runs.forEach(r => r.agents.forEach(x => flat.push({ r, a: x })));
+  return [para(a.runs.length ? `${a.runs.length} lượt chạy gần nhất. Lượt mới nhất: ngày dữ liệu ${a.runs[0].asof}, ${st(a.runs[0].status)}, khóa ${a.runs[0].note.sealed ?? 0} dự báo mới. Log riêng của từng agent: ${a.log_dir}.` : 'Chưa có lượt chạy nào.'),
+    tbl([['Lượt chạy', x => tm(x.r.started_at), 't'], ['Ngày dữ liệu', x => x.r.asof, 't'], ['Kết quả lượt', x => [st(x.r.status), x.r.status === 'DAT' ? 'up' : 'down'], 't'], ['Agent', x => AGENT[x.a.agent] || x.a.agent, 't'],
+      ['Trạng thái', x => [st(x.a.status), x.a.status === 'LOI' || x.a.status === 'BAC_BO' ? 'down' : ''], 't'], ['Số output', x => num(x.a.outputs)], ['Thời gian', x => num(x.a.ms, 0) + ' ms'], ['Lỗi', x => x.a.error || '–', 't w']], flat, 'Chưa có lượt chạy nào.'),
+    ...sec('Kiểm định của lượt chạy đạt gần nhất', tbl([['Phép kiểm', r => r[0], 't w'], ['Kết quả', r => r[1] ? ['Đạt', 'up'] : ['Không đạt', 'down'], 't']], v ? Object.entries(v.metrics.checks) : [], 'Chưa có kết quả kiểm định.')),
+    ...sec('Ý kiến trái nhau giữa các agent', tbl([['Mã', r => sym(r.symbol), 't'], ['Chi tiết', r => r.detail, 't w']], v ? v.metrics.conflicts : [], 'Không có ý kiến trái nhau.'))];
 }
-function drawAgents() {
-  const flat = []; A.runs.forEach(r => r.agents.forEach(a => flat.push({ r, a })));
-  $('runsum').textContent = A.runs.length ? `Lượt mới nhất: ngày dữ liệu ${A.runs[0].asof}, ${st(A.runs[0].status)}, khóa ${A.runs[0].note.sealed ?? 0} dự báo mới, ${A.runs[0].note.symbols} mã.` : '';
-  table('runs', [['Lượt chạy', x => x.r.started_at.slice(0, 19).replace('T', ' '), 't'], ['Ngày dữ liệu', x => x.r.asof, 't'], ['Kết quả lượt', x => [st(x.r.status), x.r.status === 'DAT' ? 'up' : 'down'], 't'], ['Agent', x => AGENT[x.a.agent] || x.a.agent, 't'],
-    ['Trạng thái', x => [st(x.a.status), x.a.status === 'LOI' || x.a.status === 'BAC_BO' ? 'down' : ''], 't'], ['Số output', x => num(x.a.outputs)], ['Thời gian', x => num(x.a.ms, 0) + ' ms'], ['Lỗi', x => x.a.error || '–', 't w']], flat, 'Chưa có lượt chạy nào.');
-  const v = O.validation;
-  table('checks', [['Phép kiểm', r => r[0], 't w'], ['Kết quả', r => r[1] ? ['Đạt', 'up'] : ['Không đạt', 'down'], 't']], v ? Object.entries(v.metrics.checks) : [], 'Chưa có kết quả kiểm định.');
-  table('conflicts', [['Mã', r => r.symbol, 't'], ['Ý kiến trái nhau giữa các agent', r => r.detail, 't w']], v ? v.metrics.conflicts : [], 'Không có ý kiến trái nhau.');
+async function pModel() {
+  const B = await api('/api/backtest'), b = B.backtest;
+  if (!b) return [para('Chưa chạy backtest. Chạy: py -3.13 -m v42.backtest')];
+  const rows = [], d = r => r.s.direction || { accuracy_ci: [], target: {} };
+  for (const k of ['1', '5', '10']) for (const p of ['val', 'test']) rows.push({ h: k, p, s: b.horizons[k][p].score });
+  const t5 = rows.find(r => r.h === '5' && r.p === 'test');
+  return [para(`Mô hình ${b.model}. Ngoài mẫu từ ${b.partitions.test.from} đến ${b.partitions.test.to} (${num(b.partitions.test.dates)} phiên). ${b.note} Sai lệch khi đối chiếu CSDL: ${b.calculation_mismatches}.`),
+    tiles([[pct(d(t5).accuracy_ci[0]), 'đúng hướng T+5 ngoài mẫu'], [pct(d(t5).always_up), 'nếu luôn đoán tăng'], [VERDICT[t5.s.verdict], 'so với mốc so sánh', t5.s.verdict === 'HON_MOC' ? 'on' : 'ni'], ['70%', 'mục tiêu: ' + (VERDICT[d(t5).target.verdict] || '–').toLowerCase(), 'ni']]),
+    tbl([['Kỳ hạn', r => 'T+' + r.h, 't'], ['Tập', r => PART[r.p], 't'], ['Dự báo', r => num(r.s.n)], ['Số phiên', r => num(r.s.n_dates)], ['Đúng hướng', r => pct(d(r).accuracy_ci[0])],
+      ['Khoảng 95%', r => pct(d(r).accuracy_ci[1]) + ' – ' + pct(d(r).accuracy_ci[2])], ['Luôn đoán tăng', r => pct(d(r).always_up)], ['Precision tăng', r => pct(r.s.precision_up)], ['Recall tăng', r => pct(r.s.recall_up)],
+      ['Brier', r => num(r.s.brier, 4)], ['Brier mốc', r => num(r.s.brier_base, 4)], ['ECE', r => num(r.s.ece, 3)], ['MAE', r => num(r.s.range.mae_pct, 2) + '%'], ['MAE giá đứng yên', r => num(r.s.range.mae_no_change_pct, 2) + '%'],
+      ['RMSE', r => num(r.s.range.rmse_pct, 2) + '%'], ['So với mốc', r => VERDICT[r.s.verdict] || r.s.verdict, 't'], ['Mục tiêu 70%', r => VERDICT[d(r).target.verdict] || '–', 't']], rows),
+    para('Mục tiêu 70% chỉ được coi là đạt khi cận dưới của khoảng 99% vượt 70%.'),
+    ...sec('Lịch sử phiên bản mô hình', tbl([['Phiên bản', r => r.version, 't'], ['Ngày', r => r.date, 't'], ['Từ', r => r.parent || '–', 't'], ['Thay đổi', r => r.change, 't w'],
+      ['Đúng hướng', r => { const m = r.metrics_cal7_holdout || r.metrics_d5_test; return m && m.directional ? pct(m.directional[0]) : '–'; }], ['Brier', r => num((r.metrics_cal7_holdout || r.metrics_d5_test || {}).brier, 4)],
+      ['Đo trên', r => r.metrics_cal7_holdout ? '7 ngày lịch, tập khóa' : 'T+5, ngoài mẫu', 't'], ['Trạng thái', r => r.status, 't w'], ['Hoàn tác', r => r.rollback, 't']], B.registry))];
 }
-async function load() {
-  $('state').textContent = 'Đang tải…';
+async function pErrors() {
+  const B = await api('/api/backtest'), b = B.backtest, M = await api('/api/memory'), er = [];
+  if (b) for (const k of ['1', '5', '10']) for (const [c, v] of Object.entries(b.errors.test[k] || {})) if (c !== 'scored') er.push({ h: k, c, v, val: (b.errors.val[k] || {})[c] || {} });
+  return [para('Mỗi dự báo sai hướng được gắn một nguyên nhân chính. Đây là phân loại sau khi có kết quả, không dùng để dự báo.'),
+    tbl([['Kỳ hạn', r => 'T+' + r.h, 't'], ['Loại sai', r => r.c[0].toUpperCase() + r.c.slice(1), 't'], ['Số lần (ngoài mẫu)', r => num(r.v.n)], ['Trên mọi dự báo ngoài mẫu', r => pct(r.v.share_of_forecasts)],
+      ['Trên mọi dự báo kiểm định', r => pct(r.val.share_of_forecasts)], ['Số phiên', r => num(r.v.dates)], ['Khối thời gian không chồng lấn', r => num(r.v.clusters)]], er, 'Chưa chạy backtest.'),
+    ...sec('Trí nhớ và vòng phản hồi', para('Mục "Đề xuất" là giả thuyết, chưa được áp dụng. Hệ thống không tự sửa mô hình: mọi thay đổi phải qua kiểm định ngoài mẫu và vòng sửa lỗi có test.'),
+      tbl([['Loại', r => ({ ERROR: 'Lỗi', SEMANTIC: 'Kiến thức', PROCEDURAL: 'Quy trình' })[r.kind], 't'], ['Khóa', r => r.key, 't'], ['Bản', r => r.version], ['Nội dung', r => r.content, 't w'], ['Trạng thái', r => st(r.status), 't'],
+        ['Tin cậy', r => r.confidence, 't'], ['Quan sát', r => num(r.n)], ['Nguồn', r => r.source, 't'], ['Lúc', r => tm(r.created_at).slice(0, 16), 't']], M))];
+}
+async function pBacktest() {
+  const B = await api('/api/backtest'), b = B.backtest;
+  if (!b) return [para('Chưa chạy backtest. Chạy: py -3.13 -m v42.backtest')];
+  const g = b.horizons[S.bh][S.bp], cols = name => [[name, r => r.group, 't'], ['Dự báo', r => num(r.n)], ['Đúng hướng', r => pct(r.directional_accuracy)], ['Brier', r => num(r.brier, 4)]], w = b.weekly_strategy;
+  return [h('div', { className: 'bar' }, select('bh', [['1', 'T+1'], ['5', 'T+5'], ['10', 'T+10']], 'Kỳ hạn'), select('bp', [['test', 'Ngoài mẫu'], ['val', 'Kiểm định'], ['train', 'Huấn luyện']], 'Tập')),
+    h('div', { className: 'cards' }, tbl(cols('Ngành'), g.by_sector), tbl(cols('Trạng thái thị trường'), g.by_regime.map(r => ({ ...r, group: regime(r.group) })))),
+    ...sec('Chiến lược mô phỏng hằng tuần', h('p', {}, SIMT(), `Mỗi tuần mua đều 5 mã điểm cao nhất, giữ khoảng 7 ngày, phí và trượt giá ${num(w.costs_per_week_pct, 2)}% mỗi vòng. Giai đoạn ${w.period[0]} đến ${w.period[1]}, ${w.weeks} tuần. Cổng chiến lược: ${VERDICT[w.strategy.verdict]} (${w.strategy.reason}).`),
+      tbl([['', r => r[0], 't'], ['Lãi gộp sau phí', r => num(r[1].total_return_pct, 1) + '%'], ['Lãi năm', r => num(r[1].annual_return_pct, 1) + '%'], ['Sụt giảm lớn nhất', r => num(r[1].max_drawdown_pct, 1) + '%'],
+        ['Sharpe năm', r => r[1].sharpe_year == null ? '–' : num(r[1].sharpe_year, 2)], ['Tuần có lãi', r => pct(r[2].winrate)], ['Khoảng 95%', r => pct(r[2].winrate_ci95[0]) + ' – ' + pct(r[2].winrate_ci95[1])],
+        ['Tỷ lệ hòa vốn', r => pct(r[2].breakeven_winrate)], ['Lãi TB tuần thắng', r => num(r[2].avg_win_pct, 2) + '%'], ['Lỗ TB tuần thua', r => num(r[2].avg_loss_pct, 2) + '%']],
+        [['Chiến lược', w.strategy, w.weekly_win], ['Mua đều 30 mã', w.equal_weight, w.equal_weight_win]])),
+    ...sec('Các thí nghiệm đã đăng ký trước (V4.1, tập kiểm định)', tbl([['Mã', r => r.id, 't'], ['Thay đổi', r => r.change, 't'], ['Chênh Brier', r => num(r.brier_gap, 5)], ['Khoảng 99%', r => num(r.ci99_low, 5) + ' đến ' + num(r.ci99_high, 5)],
+      ['Đúng hướng', r => pct(r.directional)], ['Quyết định', r => ({ BO: 'Bỏ', GIU: 'Giữ', HUY: 'Hủy vì lỗi code' })[r.decision] || r.decision, 't']], B.v41_dev_trials)),
+    nibox('Chạy backtest mới từ giao diện', 'backtest khóa dự báo vào CSDL nên chỉ chạy bằng dòng lệnh: py -3.13 -m v42.backtest --tag TEN; lập lại báo cáo: --rescore')];
+}
+
+// ---------- SYSTEM ----------
+async function pData() {
+  const i = await api('/api/info', true), s = await api('/api/system', true);
+  return [h('p', {}, HIST(), `Giá mới nhất: ${s.data.latest_price_date}, cũ ${num(s.data.price_age_days)} ngày. ${num(s.data.news_rows)} tin, ${num(s.data.fundamental_rows)} chỉ số tài chính.`),
+    tbl([['Nguồn', r => r.source, 't w'], ['Số dòng', r => num(r.rows)], ['Số mã', r => num(r.symbols)], ['Từ ngày', r => r.first, 't'], ['Đến ngày', r => r.last, 't'], ['Nạp lúc', r => tm(r.imported), 't']], i.sources),
+    ...sec('Nạp dữ liệu (dòng lệnh)', h('pre', { textContent: 'py -3.13 -m v42.ingest news FILE.csv            # cột: symbol,published_at,event_at,title,category,source,source_rank,url\npy -3.13 -m v42.ingest fundamentals FILE.csv    # cột: symbol,period,metric,value,published_at,source\n\nWorker tự chạy lại chuỗi agent khi dữ liệu thay đổi. Dòng trùng bị bỏ qua, không ghi đè.' })),
+    nibox('Nạp giá mới', 'chưa có nguồn giá sau 01/08/2025 được phép dùng'), nibox('Tải file lên từ giao diện', 'hiện chỉ nạp bằng dòng lệnh'), nibox('Giá thời gian thực', 'chưa có nguồn')];
+}
+async function pDatabase() {
+  const i = await api('/api/info', true), d = i.database;
+  return [tiles([[d.integrity === 'ok' ? 'Toàn vẹn' : 'LỖI', 'kiểm tra SQLite', d.integrity === 'ok' ? 'on' : 'off'], [mb(d.size), 'kích thước file'], [d.missing_locks.length ? 'THIẾU' : 'Đủ', 'khóa chống sửa sổ dự báo và ghi chú', d.missing_locks.length ? 'off' : 'on'], [d.kind, 'loại dữ liệu']]),
+    para(`${d.file}. Sửa lần cuối ${tm(d.modified)}. Máy chủ mở CSDL ở chế độ chỉ đọc, trừ khi bạn lưu kế hoạch, ghi chú hoặc lô mô phỏng.`),
+    tbl([['Bảng', r => r.name, 't'], ['Số dòng', r => num(r.rows)]], d.tables), nibox('Sao lưu từ giao diện', 'sao lưu bằng cách chép file CSDL khi hệ thống đã dừng')];
+}
+async function pLogs() { const s = await api('/api/system', true); return [para('30 dòng mới nhất của backend, tiến trình giám sát và worker. File đầy đủ nằm trong thư mục logs.'), h('div', { className: 'wrap' }, h('pre', { textContent: s.logs.join('\n') || 'Chưa có dòng log nào.' }))]; }
+async function pSettings() {
+  const set = (k, v) => { localStorage.setItem(k, v); applyPrefs(); route(); };
+  return [...sec('Giao diện', h('label', {}, 'Chế độ màu ', h('select', { onchange: e => set('theme', e.target.value) }, [['auto', 'Theo hệ điều hành'], ['light', 'Sáng'], ['dark', 'Tối']].map(([v, t]) => { const o = new Option(t, v); o.selected = (localStorage.getItem('theme') || 'auto') === v; return o; })))),
+    ...sec('Trang giám sát', h('label', {}, 'Tự làm mới mỗi ', h('select', { onchange: e => set('refresh', e.target.value) }, [['3', '3 giây'], ['10', '10 giây'], ['0', 'Không tự làm mới']].map(([v, t]) => { const o = new Option(t, v); o.selected = (localStorage.getItem('refresh') || '3') === v; return o; })))),
+    para('Hai thiết lập trên lưu trong trình duyệt này.'), nibox('Đổi cổng, chu kỳ worker', 'đổi bằng tham số của START_V42.ps1'), nibox('Thông báo', 'chưa có'), nibox('Tài khoản và phân quyền', 'máy chủ chỉ nghe trên máy này, không có đăng nhập')];
+}
+async function pVersion() {
+  const i = await api('/api/info', true), g = i.git || {};
+  return [tbl([['Mục', r => r[0], 't'], ['Giá trị', r => r[1], 't w']], [['Bản phát hành', i.release], ['Mô hình đang dùng', i.model], ['Git', g.commit ? `nhánh ${g.branch}, commit ${g.commit}` : 'không đọc được'],
+      ['Python', `${i.python} (${i.platform})`], ['Thư mục', i.root], ['Cách khởi động', i.entry_point], ['Tài liệu', i.docs.join(', ')]]),
+    ...sec('Lịch sử phiên bản mô hình', tbl([['Phiên bản', r => r.version, 't'], ['Ngày', r => r.date, 't'], ['Thay đổi', r => r.change, 't w'], ['Trạng thái', r => r.status, 't w']], i.registry))];
+}
+
+// ---------- điều hướng ----------
+const NEWS_HOW = 'py -3.13 -m v42.ingest news FILE.csv\n# cột: symbol,published_at,event_at,title,category,source,source_rank,url\n# published_at là giờ công bố; tin sau 15:00 chỉ được dùng từ phiên sau';
+const FUND_HOW = 'py -3.13 -m v42.ingest fundamentals FILE.csv\n# cột: symbol,period,metric,value,published_at,source\n# ví dụ metric: eps, roe, roa, pe, pb; published_at là ngày công bố báo cáo';
+const NAV = [['OVERVIEW', [['market', 'Market Overview', pMarket], ['portfolio-summary', 'Portfolio Summary', pPortfolioSummary], ['system-status', 'System Status', pSystem, true], ['daily', 'Daily Performance', pDaily]]],
+  ['INVESTMENT', [['portfolio', 'Portfolio', pPortfolio], ['short', 'Short-term Investment', () => pStrategy('SHORT')], ['long', 'Long-term Investment', () => pStrategy('LONG')], ['watchlist', 'Watchlist', pWatchlist], ['transactions', 'Transaction History', pTransactions]]],
+  ['INTELLIGENCE', [['quant', 'Quant Analysis', pQuant], ['fundamental', 'Fundamental Analysis', () => pDataAgent('fundamental', FUND_HOW)], ['macro', 'Macro Analysis', pMacro], ['news', 'News Intelligence', () => pDataAgent('news', NEWS_HOW)], ['predictions', 'AI Predictions', pPredictions]]],
+  ['AI CONTROL ROOM', [['agents', 'Agent Monitor', pAgents, true], ['activity', 'Agent Activity', pActivity], ['model', 'Model Performance', pModel], ['errors', 'Error Analysis', pErrors], ['backtest', 'Backtesting Lab', pBacktest]]],
+  ['SYSTEM', [['data', 'Data Management', pData], ['database', 'Database Status', pDatabase], ['logs', 'System Logs', pLogs, true], ['settings', 'Settings', pSettings], ['version', 'Version Information', pVersion]]]];
+const PAGES = Object.fromEntries(NAV.flatMap(g => g[1].map(p => [p[0], { title: p[1], render: p[2], live: p[3] }])));
+const DETAIL = { symbol: [s => 'Phân tích ' + s, pSymbol, 'predictions'], position: [s => 'Vị thế ' + s, pPosition, 'portfolio'] };
+async function route(silent) {
+  const [id, arg] = (location.hash.slice(1) || 'market').split('/'), mine = ++seq, det = DETAIL[id], page = det ? { title: det[0](arg), render: () => det[1](arg) } : PAGES[id] || PAGES.market;
+  clearTimeout(timer);
+  document.querySelectorAll('#side a').forEach(a => a.getAttribute('href') === '#' + (det ? det[2] : PAGES[id] ? id : 'market') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('title').textContent = page.title; document.title = page.title + ' · model-ck V4.2';
+  if (!silent) $('state').textContent = 'Đang tải…';
+  try { const kids = await page.render(); if (mine !== seq) return; $('view').replaceChildren(...kids.flat(9).filter(k => k)); $('state').textContent = ''; }
+  catch (e) { if (mine !== seq) return; $('state').textContent = ''; $('view').replaceChildren(h('p', { className: 'off', textContent: 'Không tải được trang này: ' + e.message + '. Kiểm tra backend ở System Status hoặc chạy START_V42.ps1.' })); }
+  const every = Number(localStorage.getItem('refresh') || 3);
+  if (page.live && every) timer = setTimeout(() => { if (!document.querySelector('#view textarea:focus, #view input:focus')) route(true); }, every * 1000);
+}
+async function chips() {
   try {
-    [H, O, B, A] = await Promise.all(['/health', '/api/overview', '/api/backtest', '/api/agents'].map(get));
-    const M = await get('/api/memory');
-    $('banner').textContent = `KHÔNG CÓ GIÁ THỜI GIAN THỰC. Giá mới nhất trong dữ liệu là ngày ${H.latest_price_date}, cũ ${num(H.price_age_days)} ngày. Mọi con số là lịch sử hoặc mô phỏng, không phải khuyến nghị mua bán.`;
-    $('state').textContent = `Máy chủ ${H.status === 'ok' ? 'hoạt động' : 'có lỗi'}. ${num(H.price_rows)} dòng giá của ${H.price_symbols} mã. ${num(H.sealed_forecasts)} dự báo đã khóa. Lượt chạy agent gần nhất: ${H.last_run ? H.last_run.finished_at.slice(0, 19).replace('T', ' ') + ', ' + st(H.last_run.status) : 'chưa có'}.`;
-    $('warn').textContent = O.warning || (H.missing_locks ? 'CẢNH BÁO: thiếu khóa chống sửa sổ dự báo: ' + H.missing_locks.join(', ') : '');
-    const syms = (O.rows || []).map(r => r.symbol), old = $('sym').value; $('sym').replaceChildren(...syms.map(s => new Option(s, s))); if (syms.includes(old)) $('sym').value = old;
-    drawOverview(); drawBacktest(); drawAgents(); drawHistory(); drawSystem(); drawLive();
-    table('memory', [['Loại', r => ({ ERROR: 'Lỗi', SEMANTIC: 'Kiến thức', PROCEDURAL: 'Quy trình' })[r.kind], 't'], ['Khóa', r => r.key, 't'], ['Bản', r => r.version], ['Nội dung', r => r.content, 't w'], ['Trạng thái', r => st(r.status), 't'],
-      ['Tin cậy', r => r.confidence, 't'], ['Quan sát', r => num(r.n)], ['Nguồn', r => r.source, 't'], ['Lúc', r => r.created_at.slice(0, 16).replace('T', ' '), 't']], M);
-    if (!$('p-symbol').hidden && $('sym').value) openSymbol($('sym').value);
-  } catch (e) { $('state').textContent = 'Không tải được dữ liệu: ' + e.message; $('banner').textContent = 'Lỗi kết nối tới máy chủ.'; }
+    const [hl, sys, p, B] = await Promise.all([api('/health', true), api('/api/system', true), api('/api/portfolio', true), api('/api/backtest')]), o = await api('/api/overview', true);
+    const bad = sys.services.filter(s => ['backend', 'database', 'worker'].includes(s.key) && s.status !== 'ONLINE'), t5 = B.backtest && B.backtest.horizons['5'].test.score, s = p.summary;
+    const chip = (hash, label, value, cls) => h('a', { className: 'chip', href: '#' + hash }, h('span', { textContent: label }), h('b', { textContent: value, className: cls || '' }));
+    $('chips').replaceChildren(chip('system-status', 'Hệ thống', bad.length ? 'Có thành phần OFFLINE' : 'Hoạt động bình thường', bad.length ? 'off' : 'on'),
+      chip('data', 'Dữ liệu giá (không phải thời gian thực)', `đến ${hl.latest_price_date}, cũ ${num(hl.price_age_days)} ngày`),
+      chip('portfolio-summary', 'Danh mục mô phỏng', s.positions ? `${num(s.value)} nghìn đồng, ${spct(s.pnl_pct)}` : 'trống', tone(s.pnl_pct)),
+      chip('model', 'Mô hình dự báo T+5 ngoài mẫu', t5 ? `đúng hướng ${pct(t5.direction.accuracy_ci[0])}: ${VERDICT[t5.verdict].toLowerCase()}` : 'chưa backtest', 'ni'));
+    $('banner').textContent = `KHÔNG CÓ GIÁ THỜI GIAN THỰC. Giá mới nhất là ngày ${hl.latest_price_date}. Mọi con số là lịch sử hoặc mô phỏng, không phải khuyến nghị mua bán.`;
+    $('warn').textContent = o.warning || (hl.missing_locks ? 'CẢNH BÁO: thiếu khóa chống sửa sổ dự báo: ' + hl.missing_locks.join(', ') : '');
+    $('ver').textContent = 'V' + hl.release + ' · Financial Intelligence';
+  } catch (e) { $('banner').textContent = 'Không kết nối được backend. Chạy START_V42.ps1.'; $('chips').replaceChildren(); }
 }
-TABS.forEach(([k, label]) => $('tabs').append(el('button', { id: 't-' + k, role: 'tab', textContent: label, onclick: () => { show(k); if (k === 'symbol') openSymbol($('sym').value || 'FPT'); } })));
-$('reload').onclick = load; $('runnow').onclick = runNow; $('onlysim').onchange = $('oh').onchange = drawOverview; $('hh').onchange = drawHistory; $('bh').onchange = $('bp').onchange = drawBacktest; $('sym').onchange = () => openSymbol($('sym').value);
-const first = TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'system';
-show(first); load().then(() => { if (first === 'symbol') openSymbol($('sym').value || 'FPT'); });
+function applyPrefs() {
+  const t = localStorage.getItem('theme') || 'auto';
+  t === 'auto' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', t);
+  $('theme').textContent = ({ auto: 'Màu: tự động', light: 'Màu: sáng', dark: 'Màu: tối' })[t];
+}
+NAV.forEach(([group, items]) => $('side').append(h('h2', { textContent: group }), ...items.map(p => h('a', { href: '#' + p[0], textContent: p[1] }))));
+$('theme').onclick = () => { localStorage.setItem('theme', ({ auto: 'light', light: 'dark', dark: 'auto' })[localStorage.getItem('theme') || 'auto']); applyPrefs(); };
+$('reload').onclick = () => { for (const k of Object.keys(cache)) delete cache[k]; chips(); route(); };
+window.onhashchange = () => { S.strat = null; route(); };
+applyPrefs(); chips(); route();
 </script>
 </body>
 </html>

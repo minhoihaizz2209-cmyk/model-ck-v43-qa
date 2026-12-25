@@ -1,6 +1,7 @@
 ﻿"""Test V4.2: schema agent, điều phối, không nhìn trước, nạp dữ liệu có ngày công bố, backtest, máy chủ."""
 import json
 import re
+import sqlite3
 import sys
 import tempfile
 import os
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tests.test_v41 import days, panel  # noqa: E402
 from v4 import app, core  # noqa: E402
-from v42 import agents as ag, backtest, db, ingest, orchestrator, server, sysinfo, worker  # noqa: E402
+from v42 import agents as ag, backtest, db, ingest, orchestrator, portfolio, server, sysinfo, worker  # noqa: E402
 
 DAYS = days(420)
 NOW = core.dt.datetime(2026, 1, 5, 16, 0)
@@ -228,6 +229,148 @@ class Web(Base):
         opened = []
         self.assertFalse(server.open_when_ready(9, opener=opened.append, tries=1))
         self.assertEqual(opened, [])
+
+
+class Portfolio(Base):
+    """Phân loại ngắn hạn/dài hạn, kế hoạch và ghi chú: dữ liệu thực tế, nhận định AI và ghi chú người dùng không trộn vào nhau."""
+
+    def book(self):
+        con = self.db()
+        for s in ("T00", "T01", "T02", "T03"):                                     # sổ mô phỏng: mua 1.000 cổ ở giá đóng cửa 20 phiên trước
+            px = con.execute("SELECT close FROM prices WHERE symbol=? AND date=?", (s, DAYS[-20])).fetchone()[0]
+            r = core.import_positions(con, [{"book": "SIM", "lot_id": f"sim-{s}", "symbol": s, "quantity": 1000, "buy_price": px, "buy_date": DAYS[-20]}])
+            self.assertEqual((r["added"], r["errors"]), (1, []))
+        orchestrator.run(con)
+        return con, [r[0] for r in con.execute("SELECT DISTINCT symbol FROM positions WHERE book='SIM' ORDER BY symbol")]
+
+    def test_facts_match_independent_sql(self):
+        con, syms = self.book()
+        s = syms[0]
+        day = con.execute("SELECT date FROM prices WHERE symbol=? ORDER BY date DESC LIMIT 1 OFFSET 3", (s,)).fetchone()[0]
+        portfolio.add_lot(con, s, 300, 12.5, day)                                  # lô thứ hai: giá vốn phải là bình quân theo số lượng
+        rows = portfolio.positions(con)
+        for r in rows:
+            q, cost = con.execute("SELECT sum(quantity), sum(quantity * buy_price) FROM positions WHERE book='SIM' AND symbol=?", (r["symbol"],)).fetchone()
+            px = con.execute("SELECT close FROM prices WHERE symbol=? ORDER BY date DESC LIMIT 1", (r["symbol"],)).fetchone()[0]
+            f = r["facts"]
+            self.assertAlmostEqual(f["avg_price"], cost / q)
+            self.assertAlmostEqual(f["value"], q * px)
+            self.assertAlmostEqual(f["pnl"], q * px - cost)
+            self.assertAlmostEqual(f["pnl_pct"], q * px / cost - 1)
+        self.assertEqual(next(r for r in rows if r["symbol"] == s)["facts"]["lots"], 2)
+        t = portfolio.summary(rows)
+        self.assertAlmostEqual(t["value"], sum(r["facts"]["value"] for r in rows))
+        self.assertAlmostEqual(t["pnl"], t["value"] - t["cost"])
+        self.assertAlmostEqual(sum(g["weight"] for g in t["by_sector"]), 1)
+        self.assertEqual([g["name"] for g in t["by_strategy"]], ["CHUA_PHAN_LOAI"])
+        for bad in ((s, 0, 10, day), (s, 10, -1, day), (s, 10, 10, "2031-01-01"), ("ZZZ", 10, 10, day)):
+            with self.assertRaises(ValueError):
+                portfolio.add_lot(con, *bad)
+        self.assertEqual(con.execute("SELECT count(*) FROM positions WHERE symbol=?", (s,)).fetchone()[0], 2)
+
+    def test_plan_is_versioned_validated_and_never_autofilled(self):
+        con, syms = self.book()
+        s, other = syms[0], syms[1]
+        ai = server.ai_views(con)[0]
+        before = portfolio.positions(con, ai)
+        self.assertTrue(all(r["user"] is None and r["strategy"] is None for r in before))        # hệ thống không tự phân loại, không tự điền
+        self.assertTrue(all(r["ai"] and "thesis" not in r["ai"] for r in before))
+        p = portfolio.save_plan(con, s, "SHORT", {"thesis": "  mua theo kế hoạch  ", "target_price": "120.5", "stop_loss": 95, "risk_level": "Cao", "last_review": "2025-12-01", "exit_conditions": ""})
+        self.assertEqual((p["strategy"], p["versions"], p["fields"]), ("SHORT", 1, {"thesis": "mua theo kế hoạch", "target_price": 120.5, "stop_loss": 95.0, "risk_level": "Cao", "last_review": "2025-12-01"}))
+        p = portfolio.save_plan(con, s, "LONG", {"thesis": "giữ dài hạn", "dividend": "chưa rõ"})
+        self.assertEqual((p["strategy"], p["versions"]), ("LONG", 2))
+        self.assertEqual(con.execute("SELECT count(*) FROM investment_plan").fetchone()[0], 2)                # bản cũ còn nguyên
+        after = portfolio.positions(con, ai)
+        self.assertEqual([(r["facts"], r["ai"]) for r in after], [(r["facts"], r["ai"]) for r in before])  # ghi chú không làm đổi số liệu hay nhận định AI
+        self.assertEqual({r["symbol"]: r["strategy"] for r in after}[s], "LONG")
+        self.assertEqual({g["name"]: g["positions"] for g in portfolio.summary(after)["by_strategy"]}, {"LONG": 1, "CHUA_PHAN_LOAI": len(syms) - 1})
+        bad = [(s, "SHORT", {"target_price": -1}), (s, "SHORT", {"target_price": "abc"}), (s, "SHORT", {"target_price": "nan"}), (s, "SHORT", {"last_review": "2999-01-01"}),
+               (s, "SHORT", {"risk_level": "Rất cao"}), (s, "SHORT", {"dividend": "x"}), (s, "MID", {}), ("ZZZ", "SHORT", {}), (s, "LONG", {"thesis": "x" * 2001})]
+        for b in bad:
+            with self.assertRaises(ValueError, msg=str(b)):
+                portfolio.save_plan(con, *b)
+        self.assertEqual(con.execute("SELECT count(*) FROM investment_plan").fetchone()[0], 2)
+        self.assertIsNone(portfolio.plan(con, other))
+
+    def test_notes_are_append_only(self):
+        con, syms = self.book()
+        s = syms[0]
+        portfolio.add_note(con, s, "ly_do_mua", "định giá rẻ")
+        n = portfolio.add_note(con, s, "dieu_kien_sai", "biên lợi nhuận giảm 2 quý liền")
+        self.assertEqual([(x["kind_label"], x["text"]) for x in n], [("Điều kiện khiến giả thuyết sai", "biên lợi nhuận giảm 2 quý liền"), ("Lý do mua", "định giá rẻ")])
+        for bad in ((s, "ly_do_mua", "  "), (s, "khong_co", "x"), (s, "khac", "x" * 2001), ("ZZZ", "khac", "x")):
+            with self.assertRaises(ValueError):
+                portfolio.add_note(con, *bad)
+        portfolio.save_plan(con, s, "SHORT", {"thesis": "a"})
+        for sql in ("UPDATE investment_note SET text='x'", "DELETE FROM investment_note", "UPDATE investment_plan SET fields='{}'", "DELETE FROM investment_plan"):
+            with self.assertRaises(sqlite3.DatabaseError, msg=sql):
+                con.execute(sql)
+        self.assertEqual(len(portfolio.notes(con, s)), 2)
+
+    def test_http_read_and_write(self):
+        con, syms = self.book()
+        s, srv = syms[0], app.make_server(self.dir / "a.db", 0, server.Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_port}"
+        get = lambda p: json.load(urllib.request.urlopen(base + p, timeout=10))
+
+        def post(path, body, headers=None, raw=None):
+            r = urllib.request.Request(base + path, data=raw if raw is not None else json.dumps(body).encode(), method="POST",
+                                       headers={"X-Requested-With": "model-ck", "Content-Type": "application/json"} if headers is None else headers)
+            try:
+                with urllib.request.urlopen(r, timeout=10) as f:
+                    return f.status, json.load(f)
+            except urllib.error.HTTPError as e:
+                with e:
+                    return e.code, json.load(e)
+        try:
+            p = get("/api/portfolio")
+            self.assertEqual((len(p["rows"]), p["summary"]["positions"], set(p["rows"][0]) >= {"facts", "ai", "user", "strategy"}), (len(syms), len(syms), True))
+            self.assertEqual(set(p["fields"]), {"SHORT", "LONG"})
+            evil = "<img src=x onerror=alert(1)>"
+            self.assertEqual(post("/api/plan", {"symbol": s, "strategy": "SHORT", "fields": {"thesis": evil, "target_price": "50"}})[0], 200)
+            self.assertEqual(post("/api/note", {"symbol": s, "kind": "gia_thuyet", "text": evil})[0], 200)
+            d = get(f"/api/position?s={s}")
+            self.assertEqual((d["position"]["user"]["fields"], d["notes"][0]["text"], d["position"]["strategy"]), ({"thesis": evil, "target_price": 50.0}, evil, "SHORT"))
+            self.assertEqual(post("/api/plan", {"symbol": s, "strategy": "SHORT", "fields": {"thesis": "x"}}, headers={"Content-Type": "application/json"})[0], 403)   # trang web khác không gửi được header riêng
+            for path, body in (("/api/plan", {"symbol": s, "strategy": "SHORT", "fields": {"target_price": -3}}), ("/api/plan", {"symbol": s}), ("/api/note", {"symbol": s, "kind": "khac"}),
+                               ("/api/lot", {"symbol": s, "quantity": "abc", "buy_price": 1, "buy_date": DAYS[-1]}), ("/api/note", [1, 2])):
+                code, j = post(path, body)
+                self.assertEqual((code, bool(j["error"])), (400, True), (path, body))
+            self.assertEqual(post("/api/note", None, raw=b"{khong phai json")[0], 400)
+            self.assertEqual(post("/api/note", None, raw=b"x" * 30_000)[0], 400)
+            self.assertEqual(post("/api/khong-co", {})[0], 404)
+            self.assertEqual((len(get(f"/api/position?s={s}")["notes"]), portfolio.plan(con, s)["versions"]), (1, 1))     # các yêu cầu bị từ chối không ghi gì
+            self.assertEqual(post("/api/lot", {"symbol": s, "quantity": 50, "buy_price": 10, "buy_date": DAYS[-2]})[0], 200)
+            self.assertEqual(get(f"/api/position?s={s}")["position"]["facts"]["lots"], 2)
+            a = get("/api/agent?a=quant")
+            self.assertEqual((len(a["outputs"]), a["run"]["status"]), (12, "DAT"))
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                get("/api/agent?a=../x")
+            self.assertEqual(e.exception.code, 400)
+            e.exception.close()
+            i = get("/api/info")
+            self.assertEqual((i["database"]["missing_locks"], i["database"]["integrity"], i["entry_point"]), ([], "ok", "START_V42.ps1"))
+            self.assertIn("investment_note", [t["name"] for t in i["database"]["tables"]])
+            self.assertNotIn("missing_locks", get("/health"))
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_every_sidebar_entry_is_a_real_page(self):
+        page = server.Handler.page.read_text(encoding="utf-8")
+        nav = page[page.index("const NAV ="):page.index("const PAGES =")]
+        groups = re.findall(r"\['([A-Z ]+)', \[\[", nav)
+        self.assertEqual(groups, ["OVERVIEW", "INVESTMENT", "INTELLIGENCE", "AI CONTROL ROOM", "SYSTEM"])
+        entries = re.findall(r"\['([a-z-]+)', '([^']+)', (?:\(\) => )?(p\w+)", nav)
+        self.assertEqual(len(entries), 24)
+        for _id, title, fn in entries:
+            self.assertRegex(page, rf"async function {fn}\(", f"{title} không có hàm dựng trang")
+        ids = {e[0] for e in entries}
+        targets = set(re.findall(r"link\('([a-z-]+)'", page)) | set(re.findall(r"chip\('([a-z-]+)'", page))
+        self.assertFalse(targets - ids, "liên kết trỏ tới trang không tồn tại")
+        self.assertNotIn("innerHTML", page)                                         # nội dung người dùng nhập chỉ được đưa vào trang dưới dạng chữ
+        self.assertNotIn("document.write", page)
 
 
 class Live(Base):

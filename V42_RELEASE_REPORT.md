@@ -1,17 +1,17 @@
 # model-ck V4.2: báo cáo phát hành (25/12/2026)
 
 ## Kết luận
-V4.2 chạy được ở chế độ live trên máy này: backend, worker điều phối agent và dashboard đều đang hoạt động, 21/21 nhóm test đạt.
+V4.2 chạy được ở chế độ live trên máy này: backend, worker điều phối agent và dashboard đều đang hoạt động, 22/22 nhóm test đạt (bản 4.2.1).
 Mô hình dự báo **chưa có lợi thế**: đúng hướng ngoài mẫu 51,5% đến 54,2%, không kỳ hạn nào hơn mốc so sánh, mục tiêu 70% không đạt.
 Không có giá thời gian thực: dữ liệu giá dừng ở 01/08/2025.
 
 ## Khởi động lần sau
 ```powershell
 cd C:\Users\Hi\Projects\model-ck-v42
-powershell -ExecutionPolicy Bypass -File START_V42.ps1     # hoặc bấm đúp start_v42.cmd
+powershell -ExecutionPolicy Bypass -File START_V42.ps1
 powershell -ExecutionPolicy Bypass -File STOP_V42.ps1
 ```
-`START_V42.ps1` kiểm tra CSDL, bật backend (cổng 8767, chỉ localhost) và worker trong hai cửa sổ riêng, không bật trùng, rồi mở trình duyệt vào `http://127.0.0.1:8767/#system`.
+`START_V42.ps1` kiểm tra CSDL, bật backend (cổng 8767, chỉ localhost) và worker trong hai cửa sổ riêng, không bật trùng, rồi mở trình duyệt vào `http://127.0.0.1:8767/#market`.
 `STOP_V42.ps1` chỉ dừng các tiến trình `v42.server` và `v42.worker`.
 
 ## Tính năng mới
@@ -104,3 +104,42 @@ Gemini chưa xem lại sau khi sửa.
 2. Nạp báo cáo tài chính và tin tức có ngày công bố; kiểm định thành yếu tố mới trên giai đoạn chưa ai xem.
 3. Thêm khoảng đệm giữa các tập (QA-04) trước khi huấn luyện bất kỳ mô hình nào.
 4. Đăng ký tự khởi động cùng Windows nếu muốn chạy thường trực.
+
+## Bản 4.2.1: hoàn thiện giao diện, dọn dẹp, phân loại danh mục (25/12/2026)
+
+### Giao diện mới
+- Sidebar 5 khu vực, 24 trang, mỗi trang có đường dẫn riêng (`#market`, `#portfolio`, ...) và hai trang chi tiết (`#symbol/MÃ`, `#position/MÃ`).
+- Bốn ô tóm tắt luôn hiện ở đầu trang: hệ thống, tuổi dữ liệu, danh mục mô phỏng, chất lượng mô hình.
+- Chế độ sáng, tối hoặc theo hệ điều hành; bảng, bộ lọc và nhãn trạng thái dùng chung một kiểu.
+- Trang không có dữ liệu ghi rõ lý do; chức năng chưa làm ghi NOT IMPLEMENTED kèm cách làm thay.
+
+### Phân loại danh mục (`v42/portfolio.py`)
+- Mỗi vị thế xếp vào Ngắn hạn hoặc Dài hạn do người dùng chọn; hệ thống không tự xếp.
+- Ngắn hạn: luận điểm, thời gian nắm giữ, mức rủi ro, giá mục tiêu, giá cắt lỗ, điều kiện thoát, ngày xem lại.
+- Dài hạn: luận điểm, đánh giá cơ bản, chất lượng doanh nghiệp, tiềm năng tăng trưởng, định giá, cổ tức, rủi ro dài hạn, lịch xem lại.
+- Ghi chú theo loại: lý do mua, giả thuyết, điều kiện khiến giả thuyết sai, dữ liệu cần theo dõi, kế hoạch mua thêm, kế hoạch thoái vốn.
+- Ba loại thông tin tách riêng trên mọi trang: dữ liệu thực tế, nhận định AI, ghi chú của người dùng.
+- Kế hoạch lưu theo phiên bản, ghi chú chỉ ghi thêm (trigger chặn sửa và xóa).
+
+### Dọn dẹp
+Xem `docs/v4.2/CLEANUP.md`. 23 file bản cũ chuyển vào `archive/` theo 5 nhóm; `start_v42.cmd` bị gỡ để chỉ còn một điểm khởi động. Mốc hoàn tác: tag `pre-cleanup-v4.2`.
+Không đụng tới `data/`, `logs/`, sổ dự báo, `cloud_original/` và các worktree khác.
+
+### Test của bản 4.2.1
+| Kiểm tra | Kết quả |
+|---|---|
+| `py -3.13 -m v41.repair check` | 22/22 nhóm đạt (thêm nhóm `Portfolio`, 5 test) |
+| `scripts/check_v42.py` | khớp, thoát mã 0 |
+| `scripts/ui_check.py` (Chrome ẩn, 26 trang) | không trang nào hỏng, không lỗi JavaScript, không tràn ngang ở 1440 và 1100 px |
+| Lưu kế hoạch và ghi chú qua form trong trình duyệt | đạt, chạy trên bản sao CSDL; CSDL thật không bị ghi dữ liệu thử |
+
+### Giới hạn của bản 4.2.1
+| Mục | Tình trạng |
+|---|---|
+| Sổ giao dịch | Chỉ ghi lô mua mô phỏng. Bán, lãi/lỗ đã thực hiện, phí, thuế: NOT IMPLEMENTED |
+| Watchlist tự chọn | NOT IMPLEMENTED: watchlist là cả 30 mã có giá |
+| Cổ tức, đánh giá cơ bản của vị thế dài hạn | Do người dùng nhập; hệ thống chưa có dữ liệu báo cáo tài chính |
+| Daily Performance | Là phiên gần nhất có giá (01/08/2025), không phải hôm nay |
+| Nạp dữ liệu, chạy backtest, sao lưu từ giao diện | NOT IMPLEMENTED: dùng dòng lệnh |
+| Màn hình hẹp hơn 900 px | Sidebar chuyển lên đầu trang; chưa tối ưu cho điện thoại |
+| Gemini | Chưa xem lại bản 4.2.1 |

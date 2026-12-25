@@ -17,9 +17,10 @@ from urllib.parse import parse_qs, urlsplit
 
 from v4 import app, core
 from v41 import server as s41
-from . import agents as ag, backtest, db, sysinfo, worker
+from . import agents as ag, backtest, db, portfolio, sysinfo, worker
 
 OUT = core.ROOT / "reports" / "v42"
+VERSION = "4.2.1"
 PORT = 8767
 START, REQ, ERR, OWNED = time.time(), Counter(), Counter(), False
 QUIET = ("/health", "/api/system", "/api/live")        # trang giám sát tự gọi liên tục; không ghi các dòng này vào log
@@ -49,7 +50,7 @@ def warning(con, shown):
 
 
 SIM = "SELECT symbol, sum(quantity) quantity, sum(quantity * buy_price) / sum(quantity) buy_price, min(buy_date) buy_date, count(*) lots FROM positions WHERE book='SIM'"
-LOCKS = {f"{t}_{op}" for t in ("replay_forecast", "replay_outcome", "memory") for op in ("update", "delete")} | {"replay_sealed_first"}
+LOCKS = {f"{t}_{op}" for t in ("replay_forecast", "replay_outcome", "memory", "investment_plan", "investment_note") for op in ("update", "delete")} | {"replay_sealed_first"}
 
 
 def outputs(con, run_id, symbol=None):
@@ -66,7 +67,7 @@ def health(con):
     missing = sorted(LOCKS - {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='trigger'")})          # QA-12
     if missing:
         h = h | {"status": "error", "missing_locks": missing}
-    return h | {"version": "4.2", "last_run": run and {k: run[k] for k in ("run_id", "asof", "status", "finished_at")}, "price_age_days": age, "realtime": False}
+    return h | {"version": "4.2", "release": VERSION, "last_run": run and {k: run[k] for k in ("run_id", "asof", "status", "finished_at")}, "price_age_days": age, "realtime": False}
 
 
 def overview(con):
@@ -123,6 +124,73 @@ def activity(con):
         r["note"] = json.loads(r["note"] or "{}")
         r["agents"] = s41._rows(con, "SELECT agent, started_at, ms, status, outputs, error FROM agent_runs WHERE run_id=? ORDER BY started_at, rowid", r["run_id"])
     return {"runs": runs, "log_dir": "logs/agents"}
+
+
+# ---------- danh mục: dữ liệu thực tế, nhận định AI, ghi chú người dùng tách riêng ----------
+def ai_views(con):
+    run = good_run(con)
+    if not run:
+        return {}, None
+    o, out = outputs(con, run["run_id"]), {}
+    for s, m in o.get("model", {}).items():
+        h5, q, r = m["metrics"].get("h5") or {}, o.get("quant", {}).get(s, {}).get("metrics", {}), o.get("risk", {}).get(s, {}).get("metrics", {})
+        out[s] = {"asof": run["asof"], "model_status": m["status"], "lean": h5.get("lean"), "p_up": h5.get("p_up"), "p_down": h5.get("p_down"), "p_flat": h5.get("p_flat"),
+                  "confidence": h5.get("shown_confidence"), "due": h5.get("due"), "q10": h5.get("q10"), "q90": h5.get("q90"), "trend": q.get("trend"), "risk": r.get("level"),
+                  "vol_annual": r.get("vol_annual"), "mdd_250": r.get("mdd_250"), "fundamental": o.get("fundamental", {}).get(s, {}).get("status"), "news": o.get("news", {}).get(s, {}).get("status")}
+    return out, run
+
+
+def portfolio_api(con):
+    ai, run = ai_views(con)
+    rows = portfolio.positions(con, ai)
+    return {"rows": rows, "summary": portfolio.summary(rows), "ai_run": run and {k: run[k] for k in ("asof", "finished_at", "status")}, "lots": portfolio.lots(con),
+            "fields": {k: [{"key": a, "label": b, "kind": c} for a, b, c in v] for k, v in portfolio.FIELDS.items()}, "note_kinds": portfolio.NOTE_KINDS, "risk": portfolio.RISK}
+
+
+def position_api(con, q):
+    s = core._symbol((q.get("s") or [""])[0])
+    row = next((r for r in portfolio.positions(con, ai_views(con)[0]) if r["symbol"] == s), None)
+    return {"symbol": s, "position": row, "lots": portfolio.lots(con, s), "notes": portfolio.notes(con, s)}
+
+
+def agent_api(con, q):
+    name, run = (q.get("a") or [""])[0], good_run(con)
+    rows = [json.loads(r[0]) for r in con.execute("SELECT payload FROM agent_outputs WHERE run_id=? AND agent=? ORDER BY symbol", (run["run_id"], name))] if run else []
+    return {"agent": name, "run": run and {k: run[k] for k in ("asof", "finished_at", "status")}, "warning": warning(con, run), "outputs": rows,
+            "role": next(((c.__doc__ or "").strip().split("\n")[0] for c in ag.PIPELINE if c.name == name), "")}
+
+
+def git_info():
+    """Đọc nhánh và commit thẳng từ thư mục .git, không gọi tiến trình con."""
+    try:
+        g = core.ROOT / ".git"
+        if g.is_file():
+            g = Path(g.read_text(encoding="utf-8").split("gitdir:", 1)[1].strip())
+        head, common = (g / "HEAD").read_text(encoding="utf-8").strip(), g
+        if (g / "commondir").exists():
+            common = (g / (g / "commondir").read_text(encoding="utf-8").strip()).resolve()
+        if not head.startswith("ref:"):
+            return {"branch": "(không ở nhánh nào)", "commit": head[:7]}
+        ref = head[4:].strip()
+        if (common / ref).exists():
+            commit = (common / ref).read_text(encoding="utf-8").strip()
+        else:
+            commit = next((l.split()[0] for l in (common / "packed-refs").read_text(encoding="utf-8").splitlines() if l.endswith(" " + ref)), "")
+        return {"branch": ref.removeprefix("refs/heads/"), "commit": commit[:7]}
+    except (OSError, IndexError):
+        return {}
+
+
+def info(con):
+    tables = ["prices", "bars", "market", "positions", "investment_plan", "investment_note", "replay_forecast", "replay_outcome", "runs", "agent_runs", "agent_outputs", "memory", "news", "fundamentals"]
+    f = Path(con.execute("PRAGMA database_list").fetchone()[2])
+    h = health(con)
+    return {"release": VERSION, "git": git_info(), "python": sys.version.split()[0], "platform": sys.platform, "model": ag.Model.version, "root": str(core.ROOT), "entry_point": "START_V42.ps1",
+            "database": {"file": str(f), "size": f.stat().st_size, "modified": core.dt.datetime.fromtimestamp(f.stat().st_mtime).isoformat(timespec="seconds"), "integrity": h["db_integrity"], "kind": h["data_kind"],
+                         "missing_locks": h.get("missing_locks", []), "tables": [{"name": t, "rows": con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]} for t in tables]},
+            "sources": s41._rows(con, "SELECT source, count(*) rows, count(DISTINCT symbol) symbols, min(date) first, max(date) last, max(fetched_at) imported FROM prices GROUP BY source")
+            + s41._rows(con, "SELECT series || ' (' || source || ')' source, count(*) rows, 1 symbols, min(date) first, max(date) last, NULL imported FROM market GROUP BY series, source"),
+            "registry": _json(backtest.REGISTRY), "docs": ["V42_RELEASE_REPORT.md", "docs/v4.2/ARCHITECTURE.md", "docs/v4.2/CLEANUP.md", "docs/v4.2/QA_GEMINI.md", "docs/v4.1/PROTOCOL.md"]}
 
 
 # ---------- giám sát live: mọi trạng thái lấy từ tiến trình, file và CSDL thật ----------
@@ -225,8 +293,10 @@ class Handler(app.Handler):
         if self.headers.get("Host", "").rsplit(":", 1)[0] not in ("127.0.0.1", "localhost"):
             return self.reply(403, {"error": "host không được phép"})
         try:                                           # tham số sai là lỗi của người gọi (400), không phải lỗi máy chủ
-            if u.path == "/api/symbol":
+            if u.path in ("/api/symbol", "/api/position"):
                 core._symbol((self.q.get("s") or [""])[0])
+            if u.path == "/api/agent" and (self.q.get("a") or [""])[0] not in {c.name for c in ag.PIPELINE}:
+                raise ValueError
             if u.path == "/api/history" and int((self.q.get("h") or ["5"])[0]) not in ag.HORIZONS:
                 raise ValueError
         except ValueError:
@@ -234,10 +304,12 @@ class Handler(app.Handler):
         super().do_GET()
 
     def do_POST(self):
-        """Chỉ một việc: xin worker chạy lại chuỗi agent. Máy chủ không tự chạy và không ghi CSDL."""
+        """Xin worker chạy lại chuỗi agent, hoặc ghi dữ liệu do người dùng nhập (WRITES). Máy chủ không tự chạy agent và không sửa sổ dự báo."""
         REQ["POST " + self.path] += 1
         if self.headers.get("Host", "").rsplit(":", 1)[0] not in ("127.0.0.1", "localhost") or self.headers.get("X-Requested-With") != "model-ck":
             return self.reply(403, {"error": "không được phép"})          # trang web khác không gửi được header riêng này
+        if self.path in WRITES:
+            return self.write(WRITES[self.path])
         if self.path != "/api/run":
             return self.reply(404, {"error": "không có trang này"})
         on = worker_state()["status"] == "ONLINE"
@@ -246,6 +318,28 @@ class Handler(app.Handler):
             (db.RUN / "trigger").write_text(core.now_ict().isoformat(), encoding="utf-8")
             logging.info("Dashboard yêu cầu chạy lại chuỗi agent")
         self.reply(202 if on else 409, {"queued": on, "error": None if on else "worker đang OFFLINE; chạy START_V42.ps1"})
+
+    def write(self, action):
+        """Ghi dữ liệu do người dùng nhập (kế hoạch, ghi chú, lô mô phỏng). Sai dữ liệu thì 400 kèm lý do, không ghi gì."""
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if not 0 < n <= 20_000:
+                raise ValueError("nội dung trống hoặc quá lớn")
+            body = json.loads(self.rfile.read(n).decode("utf-8"))
+            if not isinstance(body, dict):
+                raise ValueError("nội dung phải là một đối tượng JSON")
+            con = core.connect(self.server.db)
+            try:
+                data = action(con, body)
+            finally:
+                con.close()
+        except (ValueError, KeyError, TypeError) as e:
+            return self.reply(400, {"error": str(e) or "dữ liệu không hợp lệ"})
+        except Exception:
+            logging.exception("Lỗi khi ghi %s", self.path)
+            return self.reply(500, {"error": "lỗi máy chủ, xem log"})
+        logging.info("Người dùng ghi %s cho %s", self.path, body.get("symbol"))
+        self.reply(200, {"ok": True, "data": data})
 
     def reply(self, code, body, ctype="application/json; charset=utf-8"):
         if code >= 500:
@@ -258,7 +352,13 @@ class Handler(app.Handler):
 
     def routes(self):
         return {"/health": health, "/api/overview": overview, "/api/symbol": lambda con: symbol(con, self.q), "/api/history": lambda con: history(con, self.q),
-                "/api/backtest": backtest_api, "/api/agents": activity, "/api/memory": s41.memory, "/api/system": system, "/api/live": live}
+                "/api/backtest": backtest_api, "/api/agents": activity, "/api/memory": s41.memory, "/api/system": system, "/api/live": live,
+                "/api/portfolio": portfolio_api, "/api/position": lambda con: position_api(con, self.q), "/api/agent": lambda con: agent_api(con, self.q), "/api/info": info}
+
+
+WRITES = {"/api/plan": lambda con, b: portfolio.save_plan(con, b["symbol"], b["strategy"], b.get("fields")),
+          "/api/note": lambda con, b: portfolio.add_note(con, b["symbol"], b["kind"], b.get("text")),
+          "/api/lot": lambda con, b: portfolio.add_lot(con, b["symbol"], b["quantity"], b["buy_price"], b["buy_date"])}
 
 
 def serve(port, owned=False):

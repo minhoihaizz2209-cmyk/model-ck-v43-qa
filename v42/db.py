@@ -1,5 +1,6 @@
 """Bảng thêm của V4.2 trên kho nghiên cứu V4.1 (data/research.db của worktree này)."""
 from v41 import store
+from . import portfolio
 
 DB = store.DB
 RUN = DB.parent / "run"                             # trạng thái lúc chạy: worker.json, trigger, pids.json
@@ -16,5 +17,5 @@ CREATE TABLE IF NOT EXISTS news (symbol TEXT, published_at TEXT NOT NULL, event_
 
 def open_db(path=DB, kind="RESEARCH"):
     con = store.open_db(path, kind)
-    con.executescript(DDL)
+    con.executescript(DDL + portfolio.DDL)
     return con

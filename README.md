@@ -1,52 +1,62 @@
-# model-ck V4
+# model-ck V4.2
 
-Nền tảng theo dõi danh mục và kiểm định dự báo cổ phiếu, chạy trên máy cá nhân. Chỉ cần Python 3.13, không cần thư viện ngoài.
+Nền tảng theo dõi danh mục mô phỏng và kiểm định dự báo cổ phiếu VN30, chạy trên máy cá nhân.
+Chỉ cần Python 3.13, không có thư viện ngoài (`requirements.txt`).
 
-Ngày 25/12/2026 người dùng quyết định bỏ phần lõi cũ (`runner.py`, `engine/`, `data/platform.db`) nằm trong máy ảo Antigravity và dùng V4.
-Vì vậy 96 dự báo cũ và mô hình cũ không được mang sang. Các con số cũ như winrate 60% không áp dụng cho V4.
+**Không có giá thời gian thực** (giá dừng ở 01/08/2025). **Mô hình dự báo chưa có lợi thế** so với mốc so sánh; không phải khuyến nghị mua bán.
+Chi tiết: `V42_RELEASE_REPORT.md`.
 
 ## Chạy
 
-```powershell
-cd C:\Users\Hi\Projects\model-ck
-py -3.13 -m v4.app serve --demo      # xem thử với dữ liệu GIẢ
-py -3.13 -m v4.app serve             # dữ liệu thật, trống cho tới khi nhập giá
-```
-
-Mở http://127.0.0.1:8765. Máy khác trong mạng không truy cập được. Dừng bằng Ctrl+C.
-
-## Dùng với dữ liệu thật
+Một điểm khởi động duy nhất:
 
 ```powershell
-py -3.13 -m v4.app import-prices gia.csv --source "tên nguồn"   # cột: symbol,date,close
-py -3.13 -m v4.app import-positions vithe.csv                     # cột: book,lot_id,symbol,quantity,buy_price,buy_date
-py -3.13 -m v4.app daily                                          # sau 15:00: chốt dự báo đến hạn, phát hành dự báo mới
-py -3.13 -m v4.app replay                                         # backtest baseline
+cd C:\Users\Hi\Projects\model-ck-v42
+powershell -ExecutionPolicy Bypass -File START_V42.ps1     # bật backend + worker, mở http://127.0.0.1:8767
+powershell -ExecutionPolicy Bypass -File STOP_V42.ps1      # chỉ dừng tiến trình của V4.2
 ```
 
-- `date` dạng YYYY-MM-DD, giá theo đồng, `book` là REAL hoặc SIM.
-- Giá phải cùng một cơ sở điều chỉnh. V4 không tự xử lý cổ tức hay chia tách.
-- Nhập lại giá khác với giá đã lưu sẽ bị báo xung đột, không ghi đè.
-- Dự báo cần ít nhất 120 phiên giá mỗi mã (kỳ 5, 10, 20 phiên cũng tính từ mốc này).
+Máy chủ chỉ nghe trên 127.0.0.1. `START_V42.ps1` không bật trùng nếu hệ thống đã chạy.
+
+## Giao diện
+
+| Khu vực | Trang |
+|---|---|
+| OVERVIEW | Market Overview, Portfolio Summary, System Status, Daily Performance |
+| INVESTMENT | Portfolio, Short-term Investment, Long-term Investment, Watchlist, Transaction History |
+| INTELLIGENCE | Quant, Fundamental, Macro, News Intelligence, AI Predictions |
+| AI CONTROL ROOM | Agent Monitor, Agent Activity, Model Performance, Error Analysis, Backtesting Lab |
+| SYSTEM | Data Management, Database Status, System Logs, Settings, Version Information |
+
+Mỗi vị thế tách ba loại thông tin: **dữ liệu thực tế** (sổ vị thế và giá), **nhận định AI** (output của agent), **ghi chú của bạn** (kế hoạch và ghi chú do bạn nhập).
+Chức năng chưa có được ghi NOT IMPLEMENTED ngay trên trang.
+
+## Lệnh thường dùng
+
+```powershell
+py -3.13 -m v41.repair check                      # toàn bộ test (V4, V4.1, V4.2)
+py -3.13 scripts/check_v42.py                     # tính lại độc lập bằng SQL, so với API đang chạy
+py -3.13 scripts/ui_check.py                      # mở từng trang bằng Chrome ẩn, bắt lỗi giao diện
+py -3.13 -m v42.ingest news FILE.csv              # nạp tin tức (bắt buộc có giờ công bố)
+py -3.13 -m v42.ingest fundamentals FILE.csv      # nạp chỉ số tài chính (bắt buộc có ngày công bố)
+py -3.13 -m v42.backtest --rescore                # lập lại báo cáo backtest từ sổ dự báo đã khóa
+```
 
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `v4/` | Lõi, máy chủ và dashboard |
-| `tests/`, `scripts/check_host.py` | Test tự động; kiểm tra độc lập host đang chạy |
-| `config/calendar.json` | Ngày nghỉ giao dịch, phải cập nhật tay |
-| `tools/quant/` | Sổ dự báo, chấm điểm, luật giao dịch; `kb/` là kho tri thức D2 đến D6 |
-| `automation_guard.py`, `automation.json` | Bộ chạy lịch, chưa đăng ký chạy cùng Windows |
-| `docs/v4/` | Backlog, báo cáo, checkpoint |
-| `docs/mission/`, `docs/prompts/` | Tài liệu yêu cầu gốc |
-| `cloud_original/` | Bản gốc từ Google Drive kèm SHA-256. Không sửa |
-| `data/`, `logs/` | Dữ liệu cục bộ, không đưa vào Git |
+| `START_V42.ps1`, `STOP_V42.ps1` | Điểm khởi động và dừng chính thức |
+| `v42/` | Bản đang dùng: agent, điều phối, worker, backtest, danh mục, máy chủ, giao diện |
+| `v41/`, `v4/` | Thư viện nền mà `v42` dùng lại (kho dữ liệu, lịch giao dịch, sổ dự báo, vòng sửa lỗi). Không còn là điểm khởi động |
+| `tools/quant/` | Chấm điểm dự báo, hiệu chỉnh, trạng thái thị trường, cổng chiến lược, luật giao dịch |
+| `tests/`, `scripts/` | Test tự động; hai công cụ kiểm tra hệ thống đang chạy |
+| `config/calendar.json` | Ngày nghỉ giao dịch, cập nhật tay |
+| `models/registry.json`, `reports/` | Lịch sử phiên bản mô hình; kết quả backtest và thí nghiệm |
+| `docs/v4.2/` | Kiến trúc, kết quả dọn dẹp, QA của Gemini, ảnh chụp |
+| `docs/v4/`, `docs/v4.1/`, `docs/mission/`, `docs/prompts/` | Tài liệu các bản trước và yêu cầu gốc |
+| `archive/` | Bản cũ không còn dùng, xếp theo loại (`docs/v4.2/CLEANUP.md`) |
+| `cloud_original/` | Bản gốc từ Google Drive. Không sửa |
+| `data/`, `logs/` | CSDL, sổ dự báo, log. Không đưa vào Git, không xóa |
 
-## V4.1
-
-Phòng thí nghiệm dự báo ở nhánh `v4.1`: `py -3.13 -m v41.server --supervise`, mở http://127.0.0.1:8766. Kết quả: `docs/v4.1/REPORT.md`. Dữ liệu: VN30 từ bolongv (MIT), chỉ số từ keithvo (ODbL/DbCL), đều trên Kaggle.
-
-## V4.2
-
-Chạy live trên máy: `powershell -ExecutionPolicy Bypass -File START_V42.ps1` (mở http://127.0.0.1:8767), dừng bằng `STOP_V42.ps1`. Xem `V42_RELEASE_REPORT.md`.
+Kiến trúc: `docs/v4.2/ARCHITECTURE.md`. Hoàn tác về trước lần dọn dẹp: `git checkout pre-cleanup-v4.2`.

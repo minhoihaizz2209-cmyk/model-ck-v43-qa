@@ -24,6 +24,7 @@ Vì vậy không có công việc nào của Gemini để tích hợp hay có th
 | 25/12 18:4x | Gemini | Rà soát chỉ đọc, 19 phát hiện (2 BLOCKER, 12 MAJOR, 5 MINOR), ghi `docs/v4.2/QA_GEMINI.md` trên `gemini-swarm` | xong, không sửa file nào khác |
 | 25/12 19:0x | Claude | Viết 8 test tái hiện (8/8 hỏng trước khi sửa), sửa QA-01..03, 05..14, 16, 19; để lại QA-04, 15, 17, 18 kèm lý do trong `V42_RELEASE_REPORT.md` | 21/21 nhóm test đạt |
 | 25/12 19:0x | Claude | Merge `gemini-swarm` vào `v4.2` (chỉ thêm `QA_GEMINI.md`, không xung đột) | xong |
+| 25/12 19:5x | Claude | Bản 4.2.1: giao diện mới (24 trang), phân loại danh mục ngắn hạn/dài hạn, ghi chú; dọn bản cũ vào `archive/` (tag `pre-cleanup-v4.2`) | test đạt, xem `V42_RELEASE_REPORT.md` |
 
 ## Việc còn mở cho Gemini
 - Xem lại các bản sửa của Claude trên nhánh `v4.2` (chưa làm).
