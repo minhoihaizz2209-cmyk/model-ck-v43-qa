@@ -1,4 +1,5 @@
 import json
+import re
 import socket
 import sys
 import tempfile
@@ -57,6 +58,12 @@ class Supervisor(unittest.TestCase):
 
 
 class RepairScreen(unittest.TestCase):
+    def test_every_test_class_is_in_the_suite(self):
+        have = {n for v in repair.GROUPS.values() for n in v}
+        for f in Path(__file__).parent.glob("test_*.py"):
+            for c in re.findall(r"^class (\w+)\((?:unittest\.TestCase|Tmp)\)", f.read_text(encoding="utf-8"), re.M):
+                self.assertTrue(c == "Tmp" or {f"tests.{f.stem}", f"tests.{f.stem}.{c}"} & have, f"{f.stem}.{c} chưa có trong GROUPS")
+
     def test_forbidden_patches(self):
         p = lambda f, body="-a\n+b": f"--- a/{f}\n+++ b/{f}\n@@ -1 +1 @@\n{body}\n"
         self.assertIsNone(repair.screen(p("v4/core.py"))[1])
