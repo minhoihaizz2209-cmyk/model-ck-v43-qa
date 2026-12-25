@@ -1,0 +1,92 @@
+# MODEL-CK V5 — Autonomous Research & Vietnam Paper-Trading OS (Phase 1: PAPER DEMO).
+# Secrets never live here: they come from .env (see .env.example). Paths are relative to the data dir / repo root.
+
+paths:
+  research_db: data/research.db            # historical prices (read-only for the new system)
+  state_db: data/system_state.db
+  paper_db: data/paper_ledger.db
+  vault_mirror: data/vault_mirror
+  runs_dir: data/run/jobs
+  experiments_dir: data/experiments
+  scorecard: data/live_readiness_scorecard.json
+  notifications_log: logs/notifications.log
+
+orchestrator:
+  tick_seconds: 20
+  max_parallel: 2
+  min_free_disk_mb: 500
+  network_probes: ["1.1.1.1:443", "8.8.8.8:53"]   # TCP reachability only, no payload
+  heartbeat_stale_sec: 180
+  core_server_url: ""                      # e.g. http://127.0.0.1:8768/health ; empty = do not require the web terminal
+  breaker_threshold: 3
+  breaker_cooldown_min: 240
+  backoff_base_sec: 60
+  backoff_cap_sec: 1800
+
+# schedule: "<days> HH:MM[,HH:MM...]" with days = daily | mon-fri | sat-sun | mon,wed | fri ...
+# valid_for_min: a slot older than this is skipped instead of run late (0 = always catch up once).
+jobs:
+  - {name: news_learn,        module: knowledge,   schedule: "daily 06:45,19:30",                 tier: tier1_antigravity, coalesce: true, timeout_sec: 900,  max_retries: 2, needs_network: true,  valid_for_min: 600}
+  - {name: premarket,         module: trading,     schedule: "mon-fri 08:15",                     tier: tier1_antigravity, coalesce: true, timeout_sec: 300,  max_retries: 1, needs_network: false, valid_for_min: 44}
+  - {name: execute,           module: trading,     schedule: "mon-fri 09:00,10:30,13:15,14:30",   tier: tier1_antigravity, coalesce: true, timeout_sec: 300,  max_retries: 1, needs_network: false, valid_for_min: 60, depends_on: [premarket]}
+  - {name: market_data,       module: market_data, schedule: "mon-fri 15:05",                     tier: tier0_python,      coalesce: true, timeout_sec: 300,  max_retries: 3, needs_network: false, valid_for_min: 480}
+  - {name: eod,               module: trading,     schedule: "mon-fri 15:15",                     tier: tier1_antigravity, coalesce: true, timeout_sec: 1500, max_retries: 1, needs_network: false, valid_for_min: 480, depends_on: [market_data]}
+  - {name: friday_audit,      module: audit,       schedule: "fri 15:30",                         tier: tier1_antigravity, coalesce: true, timeout_sec: 600,  max_retries: 1, needs_network: false, valid_for_min: 2880, depends_on: [eod]}
+  - {name: weekend_evolution, module: evolution,   schedule: "sat 09:00",                         tier: tier1_antigravity, coalesce: true, timeout_sec: 5400, max_retries: 1, needs_network: false, valid_for_min: 2160, depends_on: [friday_audit]}
+  - {name: drive_sync,        module: drive_sync,  schedule: "daily 07:30,12:00,16:00,20:30",     tier: tier0_python,      coalesce: true, timeout_sec: 300,  max_retries: 1, needs_network: true,  valid_for_min: 0}
+
+market:
+  mode: live                               # live = bars must be fresh for today; replay = historical replay (simulation only)
+  live_source: none                        # none | ssi  (ssi needs SSI_DATA_CONSUMER_ID/SECRET; never used for orders)
+
+paper:
+  starting_nav: 100000000                  # VND
+  buy_fee: 0.0015
+  sell_fee: 0.0015
+  sell_tax: 0.0010
+  slippage_base_bps: 5                     # ATO/ATC orders: base + impact * (order qty / 20-session average volume)
+  slippage_impact_bps: 100
+  slippage_cap_bps: 100
+  max_participation: 0.10                  # of the session volume; the rest of the order expires
+  max_position_weight: 0.20
+  cash_reserve_floor: 0.05
+  max_daily_drawdown: 0.04                 # NAV drop vs previous close that blocks new buys for the day
+  invalid_price: reject                    # reject | clamp  (limit price outside the daily band)
+  odd_lot: reject                          # reject | round_down
+  buy_with_unsettled_cash: true            # sale proceeds awaiting T+2 count as buying power (not withdrawable)
+
+knowledge:
+  feeds_file: config/news_feeds.json       # {"feeds": [{"url": "https://...", "source": "...", "category": "..."}]}
+  max_articles_per_run: 200
+  max_chars_per_article: 1500
+  simhash_distance: 3
+  cluster_similarity: 0.5
+  card_expiry_days: {macro: 30, sectors: 21, tickers: 14, general_news: 7}
+
+llm:
+  provider: auto                           # auto | agy | offline   (auto = agy when AGY_PATH exists, else offline extractive)
+  timeout_sec: 240
+  max_tier1_tokens_per_run: 12000
+  tier1_daily_token_budget: 60000
+  max_debug_attempts: 3
+
+evolution:
+  deadline: "sun 21:00"
+  folds: 3
+  fold_sessions: 60
+  purge_sessions: 5
+  max_drawdown_slack: 0.02                 # candidate max drawdown may exceed the champion's by at most this
+  min_trades: 5
+  test_command: ["-m", "pytest", "-q", "-x", "tests"]
+  protected_paths: ["orchestrator/", "trading/safety.py", "trading/paper_broker.py", "trading/vn_market_rules.py", "v4/", "v41/", "v42/", "v43/"]
+
+readiness:
+  min_stable_days: 20
+  breaker_lookback_days: 14
+  max_brier: 0.25
+  min_resolved_forecasts: 30
+  min_closed_trades: 10
+
+alerts:
+  dedup_window_min: 30
+  max_per_hour: {INFO: 12, WARN: 12, CRITICAL_ESCALATE: 6}
