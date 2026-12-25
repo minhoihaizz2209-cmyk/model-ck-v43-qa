@@ -40,6 +40,8 @@ th { background:var(--head); font-weight:600; font-size:13px; position:sticky; t
 #chart { position:relative; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px; }
 #chart svg { display:block; width:100%; height:300px; } #chart text { fill:var(--muted); font-size:12px; }
 #tip { position:absolute; pointer-events:none; background:var(--surface); border:1px solid var(--axis); border-radius:6px; padding:4px 8px; font-size:13px; display:none; white-space:nowrap; }
+pre { margin:0; padding:10px 12px; font:12px/1.5 Consolas, monospace; white-space:pre-wrap; word-break:break-word; }
+.on { color:var(--up); font-weight:600; } .off { color:var(--down); font-weight:600; } .ni { color:var(--muted); font-weight:600; } .busy { color:var(--series); font-weight:600; }
 [hidden] { display:none !important; }
 </style>
 </head>
@@ -56,7 +58,21 @@ th { background:var(--head); font-weight:600; font-size:13px; position:sticky; t
   </div>
   <nav role="tablist" id="tabs"></nav>
 
-  <section id="p-overview">
+  <section id="p-system" hidden>
+    <h2>Live System Monitor</h2>
+    <p id="sysnote" class="muted" role="status"></p>
+    <div class="tiles" id="systiles"></div>
+    <h2>Dịch vụ và tiến trình</h2>
+    <div class="wrap" id="services"></div>
+    <h2>Dữ liệu, mô hình và dự báo mới nhất</h2>
+    <div class="wrap" id="sysdata"></div>
+    <h2>Số request theo đường dẫn (từ khi backend khởi động)</h2>
+    <div class="wrap" id="reqs"></div>
+    <h2>Log hệ thống mới nhất</h2>
+    <div class="wrap"><pre id="logs"></pre></div>
+  </section>
+
+  <section id="p-overview" hidden>
     <h2>Tổng quan thị trường <span class="tag k-hist">LỊCH SỬ</span></h2>
     <p id="macro" class="muted"></p>
     <div class="tiles" id="tiles"></div>
@@ -108,8 +124,12 @@ th { background:var(--head); font-weight:600; font-size:13px; position:sticky; t
   </section>
 
   <section id="p-agents" hidden>
-    <h2>Chuỗi agent</h2>
-    <div class="wrap" id="pipe"></div>
+    <h2>AI Agent Monitor</h2>
+    <div class="bar"><button id="runnow">Chạy chuỗi agent ngay</button><span id="runmsg" class="muted" role="status"></span></div>
+    <p id="workerline" class="muted" role="status"></p>
+    <div class="wrap" id="live"></div>
+    <h2>Chưa tích hợp</h2>
+    <div class="wrap" id="notimpl"></div>
     <h2>Các lượt chạy gần đây</h2>
     <p id="runsum" class="muted"></p>
     <div class="wrap" id="runs"></div>
@@ -141,11 +161,64 @@ const VERDICT = { CHUA_DU_DU_LIEU: 'Chưa đủ dữ liệu', HON_MOC: 'Hơn m�
 const LEAN = { TANG: 'Tăng', GIAM: 'Giảm', KHONG: 'Không nghiêng', DI_NGANG: 'Đi ngang' };
 const PART = { train: 'Huấn luyện', val: 'Kiểm định', test: 'Ngoài mẫu', open: 'Đang mở' };
 const AGENT = { quant: 'Quant', fundamental: 'Fundamental', macro: 'Macro', news: 'News Intelligence', model: 'Mô hình dự báo', risk: 'Risk Management', portfolio: 'Portfolio', validation: 'Validation' };
-const TABS = [['overview', 'Tổng quan'], ['symbol', 'Chi tiết mã'], ['history', 'Lịch sử dự báo'], ['backtest', 'Backtest'], ['agents', 'Agent'], ['learn', 'Học và phiên bản']];
+const TABS = [['system', 'Hệ thống (live)'], ['overview', 'Thị trường'], ['symbol', 'Chi tiết mã'], ['history', 'Lịch sử dự báo'], ['backtest', 'Backtest'], ['agents', 'AI Agent (live)'], ['learn', 'Học và phiên bản']];
 const st = x => STATUS[x] || x || '–';
 const RG = { TANG: 'tăng', GIAM: 'giảm', DI_NGANG: 'đi ngang', CAO: 'biến động cao', THAP: 'biến động thấp', THUONG: 'biến động thường', SUKIEN: 'có sự kiện', CHUA_RO: 'chưa rõ' };
 const regime = x => String(x).split('/').map(k => RG[k] || k).join(', ');
 let H, O, B, A;
+const SV = { ONLINE: ['ONLINE', 'on'], OFFLINE: ['OFFLINE', 'off'], NOT_IMPLEMENTED: ['NOT IMPLEMENTED', 'ni'], LOI: ['LỖI', 'off'], KHONG_RO: ['KHÔNG RÕ', 'ni'] };
+const PHASE = { CHO: ['Đang chờ', ''], XEP_HANG: ['Xếp hàng', 'busy'], DANG_XU_LY: ['Đang xử lý', 'busy'], XONG: ['Vừa xong', 'on'], LOI: ['Lỗi', 'off'], OFFLINE: ['OFFLINE', 'off'] };
+const WSTATE = { NGHI: 'đang chờ dữ liệu mới', DANG_CHAY: 'đang chạy chuỗi agent', KHOI_DONG: 'đang khởi động' };
+const gb = x => x == null ? 'không đo được' : num(x / 2 ** 30, 1) + ' GB', mb = x => x == null ? '–' : num(x / 2 ** 20, 0) + ' MB';
+const tm = x => x ? String(x).slice(0, 19).replace('T', ' ') : '–';
+const tile = (v, label, cls) => el('div', { className: 'tile' }, el('b', { textContent: v, className: cls || '' }), el('span', { textContent: label }));
+async function drawSystem() {
+  let s;
+  try { s = await get('/api/system'); } catch (e) { $('sysnote').textContent = 'BACKEND KHÔNG TRẢ LỜI (' + e.message + '). Trang này đang hiển thị số liệu cũ.'; $('sysnote').className = 'off'; return; }
+  $('sysnote').className = 'muted'; $('sysnote').textContent = `Cập nhật lúc ${tm(s.time)}, tự làm mới mỗi 3 giây. Mọi trạng thái đọc từ tiến trình, file và CSDL thật.`;
+  const on = n => s.services.find(x => x.name.startsWith(n)), b = on('Backend'), w = on('AI orchestration'), d = on('Database'), h = s.host;
+  fill('systiles', tile(SV[b.status][0], 'Backend API, PID ' + b.pid, SV[b.status][1]), tile('ONLINE', 'Frontend: trang này vừa tải được', 'on'), tile(SV[d.status][0], 'Database', SV[d.status][1]),
+    tile(SV[w.status][0], 'AI worker' + (w.pid ? ', PID ' + w.pid : ''), SV[w.status][1]), tile(h.cpu_pct == null ? 'đang đo' : num(h.cpu_pct, 0) + '%', 'CPU cả máy'),
+    tile(h.ram_total ? pct(h.ram_used / h.ram_total, 0) : 'không đo được', h.ram_total ? `RAM: ${gb(h.ram_used)} / ${gb(h.ram_total)}` : 'RAM'), tile(num(s.requests.total), `request trong ${num(s.requests.since)} giây, ${s.requests.errors} lỗi`),
+    tile(mb(h.backend_rss), 'RAM của backend; worker ' + mb(h.worker_rss)));
+  table('services', [['Thành phần', r => r.name, 't'], ['Trạng thái', r => SV[r.status] || [r.status, ''], 't'], ['PID', r => r.pid ?? '–'], ['Cổng', r => r.port ?? '–'], ['Chi tiết', r => r.detail, 't w']], s.services);
+  const f = s.latest_prediction, m = s.model, mi = m.last_inference;
+  table('sysdata', [['Mục', r => r[0], 't'], ['Giá trị', r => r[1], 't w']], [
+    ['Cập nhật dữ liệu gần nhất', `giá đến ngày ${s.data.latest_price_date} (cũ ${num(s.data.price_age_days)} ngày), nạp lúc ${tm(s.data.last_import_at)}; ${num(s.data.news_rows)} tin, ${num(s.data.fundamental_rows)} chỉ số tài chính`],
+    ['Giá thời gian thực', 'NOT IMPLEMENTED'],
+    ['Dự báo mới nhất', f ? `${f.symbol} ${f.protocol.replace('D', 'T+')}, ngày ${f.asof}, đến hạn ${f.due}: tăng ${pct(f.p_up, 0)}, giảm ${pct(f.p_down, 0)}, đi ngang ${pct(f.p_flat, 0)}; khóa lúc ${tm(f.sealed_at)}` : 'chưa có'],
+    ['Sổ dự báo', `${num(s.sealed_forecasts)} dự báo đã khóa, ${num(s.outcomes)} đã có kết quả`],
+    ['Mô hình', `${m.version} (${m.kind})`],
+    ['Trạng thái suy luận', ({ SAN_SANG: 'Sẵn sàng', LOI: 'Lỗi', CHUA_CHAY: 'Chưa chạy' })[m.status] + (mi ? `; lần gần nhất ${tm(mi.started_at)}, ${num(mi.ms, 0)} ms, ${mi.outputs} mã` + (mi.error ? ', lỗi: ' + mi.error : '') : '')],
+    ['Lượt chạy agent gần nhất', s.last_run ? `${tm(s.last_run.finished_at)}, ngày dữ liệu ${s.last_run.asof}, ${st(s.last_run.status)}` : 'chưa có']]);
+  table('reqs', [['Đường dẫn', r => r[0], 't'], ['Số request', r => num(r[1])]], s.requests.by_path);
+  $('logs').textContent = s.logs.join('\n') || 'Chưa có dòng log nào.';
+}
+async function drawLive() {
+  let d;
+  try { d = await get('/api/live'); } catch (e) { $('workerline').textContent = 'BACKEND KHÔNG TRẢ LỜI (' + e.message + ').'; return; }
+  const w = d.worker, lr = w.last_run;
+  fill('workerline', el('span', { className: SV[w.status][1], textContent: 'Worker ' + SV[w.status][0] }), w.status === 'ONLINE'
+    ? `, PID ${w.pid}, ${WSTATE[w.state] || w.state}${w.current ? ' (' + (AGENT[w.current] || w.current) + ')' : ''}. Nhịp gần nhất ${num(w.heartbeat_age, 0)} giây trước, kiểm tra dữ liệu mỗi ${w.interval} giây, đã chạy ${w.runs} lượt từ ${tm(w.started_at)}.`
+      + (lr ? ` Lượt gần nhất ${tm(lr.at)}: ${st(lr.status)}, lý do: ${lr.reason}.` : '') + (w.last_error ? ' Lỗi vòng gần nhất: ' + w.last_error : '')
+    : `. ${w.detail || 'Tiến trình không còn chạy'}. Bật bằng START_V42.ps1. Bảng dưới là kết quả của lượt chạy cuối cùng còn lưu trong CSDL.`);
+  $('runnow').disabled = w.status !== 'ONLINE';
+  table('live', [['Agent', r => AGENT[r.agent] || r.agent, 't'], ['Trạng thái', r => PHASE[r.state] || [r.state, ''], 't'], ['Nhiệm vụ hiện tại', r => r.task || (r.state === 'OFFLINE' ? '–' : 'không có, chờ dữ liệu mới hoặc yêu cầu chạy'), 't w'],
+    ['Vai trò', r => r.role, 't w'], ['Đọc output của', r => r.needs.join(', ') || '–', 't'], ['Lần chạy gần nhất', r => r.last ? tm(r.last.started_at) : 'chưa chạy', 't'], ['Thời gian xử lý', r => r.last ? num(r.last.ms, 0) + ' ms' : '–'],
+    ['Kết quả trả về', r => r.result || (r.counts.length ? r.counts.map(c => `${c.n} ${st(c.status).toLowerCase()}`).join(', ') : 'không có output'), 't w'], ['Lỗi', r => r.last && r.last.error ? [r.last.error, 'off'] : 'không', 't w']], d.agents);
+  table('notimpl', [['Thành phần', r => r.name, 't'], ['Trạng thái', () => ['NOT IMPLEMENTED', 'ni'], 't'], ['Ghi chú', r => r.detail, 't w']], d.not_implemented);
+  return d;
+}
+async function runNow() {
+  $('runmsg').textContent = 'Đang gửi yêu cầu…';
+  const before = (await get('/api/live')).worker.runs, r = await fetch('/api/run', { method: 'POST', headers: { 'X-Requested-With': 'model-ck' } }), j = await r.json();
+  if (!j.queued) { $('runmsg').textContent = 'Không chạy được: ' + j.error; return; }
+  $('runmsg').textContent = 'Worker đã nhận yêu cầu, đang chờ kết quả…';
+  for (let i = 0; i < 40; i++) { await new Promise(ok => setTimeout(ok, 500)); const d = await drawLive();
+    if (d && d.worker.runs > before && d.worker.state === 'NGHI') { $('runmsg').textContent = `Xong lúc ${tm(d.worker.last_run.at)}: ${st(d.worker.last_run.status)}, khóa ${d.worker.last_run.sealed} dự báo mới.`; A = await get('/api/agents'); O = await get('/api/overview'); drawAgents(); return; } }
+  $('runmsg').textContent = 'Chưa thấy kết quả sau 20 giây; xem log ở thẻ Hệ thống.';
+}
+setInterval(() => { if (!$('p-system').hidden) drawSystem(); if (!$('p-agents').hidden) drawLive(); }, 3000);
 
 async function get(path) { const r = await fetch(path); if (!r.ok && r.status !== 503) throw new Error(path + ': ' + r.status); return r.json(); }
 function table(id, cols, data, empty) {
@@ -156,7 +229,8 @@ function table(id, cols, data, empty) {
     const x = Array.isArray(v) ? v[0] : v; x instanceof Node ? td.append(x) : td.textContent = x; }); });
   $(id).replaceChildren(t);
 }
-function show(tab) { TABS.forEach(([k]) => { $('p-' + k).hidden = k !== tab; $('t-' + k).setAttribute('aria-selected', k === tab); }); if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab); }
+function show(tab) { if (tab === 'system') drawSystem(); if (tab === 'agents') drawLive();
+  TABS.forEach(([k]) => { $('p-' + k).hidden = k !== tab; $('t-' + k).setAttribute('aria-selected', k === tab); }); if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab); }
 const probs = f => f ? `${pct(f.p_up, 0)} / ${pct(f.p_down, 0)} / ${pct(f.p_flat, 0)}` : '–';
 function result(r) {
   if (r.realized == null) return ['Chưa đến hạn', 'muted'];
@@ -173,7 +247,6 @@ function drawOverview() {
   const m = O.macro && O.macro.metrics, run = O.run;
   if (!run) { $('macro').textContent = 'Chưa có lượt chạy nào. Chạy: py -3.13 -m v42.orchestrator run'; return; }
   $('macro').textContent = O.macro ? O.macro.summary + ' ' + O.macro.flags.join('. ') + '.' : 'Agent macro không có output.';
-  const tile = (v, label, cls) => el('div', { className: 'tile' }, el('b', { textContent: v, className: cls || '' }), el('span', { textContent: label }));
   if (m) $('tiles').replaceChildren(tile(num(m.index_close, 2), 'VN-Index, đóng cửa ' + m.index_date), tile(spct(m.index_1d), 'VN-Index 1 phiên', tone(m.index_1d)), tile(spct(m.index_20d), 'VN-Index 20 phiên', tone(m.index_20d)),
     tile(`${m.breadth_up_1d}/${m.n_symbols}`, 'mã tăng trong phiên'), tile(`${m.breadth_above_ma50}/${m.n_symbols}`, 'mã trên MA50'), tile(LEAN[m.trend] || m.trend, 'xu hướng, biến động ' + (m.volatility || '').toLowerCase()));
   const p = O.portfolio && O.portfolio.metrics;
@@ -281,7 +354,6 @@ function drawBacktest() {
     ['Đo trên', r => r.metrics_cal7_holdout ? '7 ngày lịch, tập khóa' : 'T+5, ngoài mẫu', 't'], ['Trạng thái', r => r.status, 't w'], ['Hoàn tác', r => r.rollback, 't']], B.registry);
 }
 function drawAgents() {
-  table('pipe', [['Thứ tự', (r, i) => String(A.pipeline.indexOf(r) + 1)], ['Agent', r => AGENT[r.agent] || r.agent, 't'], ['Nhiệm vụ', r => r.role, 't w'], ['Đọc output của', r => r.needs.join(', ') || 'không agent nào', 't'], ['Log riêng', r => `${A.log_dir}/${r.agent}.log`, 't']], A.pipeline);
   const flat = []; A.runs.forEach(r => r.agents.forEach(a => flat.push({ r, a })));
   $('runsum').textContent = A.runs.length ? `Lượt mới nhất: ngày dữ liệu ${A.runs[0].asof}, ${st(A.runs[0].status)}, khóa ${A.runs[0].note.sealed ?? 0} dự báo mới, ${A.runs[0].note.symbols} mã.` : '';
   table('runs', [['Lượt chạy', x => x.r.started_at.slice(0, 19).replace('T', ' '), 't'], ['Ngày dữ liệu', x => x.r.asof, 't'], ['Kết quả lượt', x => [st(x.r.status), x.r.status === 'DAT' ? 'up' : 'down'], 't'], ['Agent', x => AGENT[x.a.agent] || x.a.agent, 't'],
@@ -298,15 +370,15 @@ async function load() {
     $('banner').textContent = `KHÔNG CÓ GIÁ THỜI GIAN THỰC. Giá mới nhất trong dữ liệu là ngày ${H.latest_price_date}, cũ ${num(H.price_age_days)} ngày. Mọi con số là lịch sử hoặc mô phỏng, không phải khuyến nghị mua bán.`;
     $('state').textContent = `Máy chủ ${H.status === 'ok' ? 'hoạt động' : 'có lỗi'}. ${num(H.price_rows)} dòng giá của ${H.price_symbols} mã. ${num(H.sealed_forecasts)} dự báo đã khóa. Lượt chạy agent gần nhất: ${H.last_run ? H.last_run.finished_at.slice(0, 19).replace('T', ' ') + ', ' + st(H.last_run.status) : 'chưa có'}.`;
     const syms = (O.rows || []).map(r => r.symbol), old = $('sym').value; $('sym').replaceChildren(...syms.map(s => new Option(s, s))); if (syms.includes(old)) $('sym').value = old;
-    drawOverview(); drawBacktest(); drawAgents(); drawHistory();
+    drawOverview(); drawBacktest(); drawAgents(); drawHistory(); drawSystem(); drawLive();
     table('memory', [['Loại', r => ({ ERROR: 'Lỗi', SEMANTIC: 'Kiến thức', PROCEDURAL: 'Quy trình' })[r.kind], 't'], ['Khóa', r => r.key, 't'], ['Bản', r => r.version], ['Nội dung', r => r.content, 't w'], ['Trạng thái', r => st(r.status), 't'],
       ['Tin cậy', r => r.confidence, 't'], ['Quan sát', r => num(r.n)], ['Nguồn', r => r.source, 't'], ['Lúc', r => r.created_at.slice(0, 16).replace('T', ' '), 't']], M);
     if (!$('p-symbol').hidden && $('sym').value) openSymbol($('sym').value);
   } catch (e) { $('state').textContent = 'Không tải được dữ liệu: ' + e.message; $('banner').textContent = 'Lỗi kết nối tới máy chủ.'; }
 }
 TABS.forEach(([k, label]) => $('tabs').append(el('button', { id: 't-' + k, role: 'tab', textContent: label, onclick: () => { show(k); if (k === 'symbol') openSymbol($('sym').value || 'FPT'); } })));
-$('reload').onclick = load; $('onlysim').onchange = $('oh').onchange = drawOverview; $('hh').onchange = drawHistory; $('bh').onchange = $('bp').onchange = drawBacktest; $('sym').onchange = () => openSymbol($('sym').value);
-const first = TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'overview';
+$('reload').onclick = load; $('runnow').onclick = runNow; $('onlysim').onchange = $('oh').onchange = drawOverview; $('hh').onchange = drawHistory; $('bh').onchange = $('bp').onchange = drawBacktest; $('sym').onchange = () => openSymbol($('sym').value);
+const first = TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'system';
 show(first); load().then(() => { if (first === 'symbol') openSymbol($('sym').value || 'FPT'); });
 </script>
 </body>

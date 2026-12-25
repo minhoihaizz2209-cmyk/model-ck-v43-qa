@@ -1,9 +1,11 @@
-"""Test V4.2: schema agent, điều phối, không nhìn trước, nạp dữ liệu có ngày công bố, backtest, máy chủ."""
+﻿"""Test V4.2: schema agent, điều phối, không nhìn trước, nạp dữ liệu có ngày công bố, backtest, máy chủ."""
 import json
 import re
 import sys
 import tempfile
+import os
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -13,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from tests.test_v41 import days, panel  # noqa: E402
 from v4 import app, core  # noqa: E402
-from v42 import agents as ag, backtest, db, ingest, orchestrator, server  # noqa: E402
+from v42 import agents as ag, backtest, db, ingest, orchestrator, server, sysinfo, worker  # noqa: E402
 
 DAYS = days(420)
 NOW = core.dt.datetime(2026, 1, 5, 16, 0)
@@ -226,6 +228,90 @@ class Web(Base):
         opened = []
         self.assertFalse(server.open_when_ready(9, opener=opened.append, tries=1))
         self.assertEqual(opened, [])
+
+
+class Live(Base):
+    def setUp(self):
+        super().setUp()
+        self.old, db.RUN = db.RUN, self.dir / "run"
+
+    def tearDown(self):
+        db.RUN = self.old
+        super().tearDown()
+
+    def test_worker_runs_only_when_there_is_something_to_do(self):
+        self.db().close()
+        w = worker.Worker(self.dir / "a.db", db.RUN, interval=1, kind="TEST")
+        r = w.tick()
+        self.assertEqual((r["status"], r["sealed"], w.s["last_run"]["reason"]), ("DAT", 36, "dữ liệu thay đổi"))
+        self.assertIsNone(w.tick())                                    # dữ liệu không đổi thì không chạy lại
+        (db.RUN / "trigger").write_text("x")
+        self.assertEqual(w.tick()["sealed"], 0)
+        self.assertFalse((db.RUN / "trigger").exists())
+        s = worker.read_status()
+        self.assertEqual((s["state"], s["runs"], s["pid"], s["agents"]["model"]["phase"], s["agents"]["model"]["outputs"]), ("NGHI", 2, os.getpid(), "CHO", 12))
+        self.assertTrue(worker.is_online(s))
+        self.assertFalse(worker.is_online(s, now=time.time() + 600))    # nhịp tim cũ thì coi là offline dù PID còn sống
+        self.assertFalse(worker.is_online(s | {"pid": 999999}))                # PID không tồn tại
+        self.assertIsNone(worker.Worker(self.dir / "a.db", db.RUN, kind="TEST").tick())      # khởi động lại không chạy thừa
+
+    def test_outcomes_are_recorded_when_prices_arrive(self):
+        con, p = self.db(upto=405), panel()
+        w = worker.Worker(self.dir / "a.db", db.RUN, kind="TEST")
+        self.assertEqual(w.tick()["sealed"], 36)
+        self.assertEqual(orchestrator.resolve(con), 0)                 # chưa có giá mới thì chưa có kết quả
+        for s, (ds, c, hi, lo, v) in p.px.items():
+            con.executemany("INSERT INTO prices VALUES (?,?,?,?,?)", [(s, ds[i], c[i], "test", "t") for i in range(405, 410)])
+            con.executemany("INSERT INTO bars VALUES (?,?,?,?,?)", [(s, ds[i], hi[i], lo[i], v[i]) for i in range(405, 410)])
+        con.commit()
+        r = w.tick()
+        self.assertEqual((w.s["last_resolved"]["outcomes"], r["asof"], r["sealed"]), (24, DAYS[409], 36))       # T+1 và T+5 đến hạn, T+10 chưa
+        got = con.execute("SELECT realized, worst_low FROM replay_outcome WHERE protocol='D5' AND symbol='T00' AND asof=?", (DAYS[404],)).fetchone()
+        self.assertEqual(got[0], p.px["T00"][1][409])
+        self.assertEqual(got[1], min(p.px["T00"][3][405:410]))
+        self.assertEqual(con.execute("SELECT count(*) FROM replay_outcome WHERE protocol='D10'").fetchone()[0], 0)
+
+    def test_monitor_reports_real_state(self):
+        con = self.db()
+        orchestrator.run(con)
+        s = app.make_server(self.dir / "a.db", 0, server.Handler)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{s.server_port}"
+        get = lambda p: json.load(urllib.request.urlopen(base + p, timeout=10))
+        post = lambda **h: urllib.request.urlopen(urllib.request.Request(base + "/api/run", method="POST", headers=h), timeout=10)
+        try:
+            st = {x["name"].split(" (")[0]: x for x in get("/api/system")["services"]}
+            self.assertEqual((st["Backend API"]["status"], st["Backend API"]["pid"], st["AI orchestration worker"]["status"]), ("ONLINE", os.getpid(), "OFFLINE"))
+            self.assertEqual({x["status"] for k, x in st.items() if k in ("Nguồn giá thời gian thực", "Agent LLM chạy nền")}, {"NOT_IMPLEMENTED"})
+            self.assertEqual(st["Giám sát backend"]["status"], "OFFLINE")                  # test không chạy qua tiến trình giám sát
+            d = get("/api/live")
+            self.assertEqual({a["state"] for a in d["agents"]}, {"OFFLINE"})               # worker tắt thì không agent nào được báo là đang chạy
+            self.assertEqual(len(d["agents"]), 8)
+            self.assertEqual(d["agents"][4]["last"]["outputs"], 12)
+            for headers, code in (({}, 403), ({"X-Requested-With": "model-ck"}, 409)):
+                with self.assertRaises(urllib.error.HTTPError) as e:
+                    post(**headers)
+                self.assertEqual(e.exception.code, code)
+                e.exception.close()
+            w = worker.Worker(self.dir / "a.db", db.RUN, kind="TEST")                      # worker "bật": PID của chính tiến trình test, nhịp tim mới
+            d = get("/api/live")
+            self.assertEqual((d["worker"]["status"], d["worker"]["pid"], {a["state"] for a in d["agents"]}), ("ONLINE", os.getpid(), {"CHO"}))
+            w.event("risk", "DANG_XU_LY", {"asof": DAYS[-1], "symbols": 12, "role": "Biến động."})
+            risk = get("/api/live")["agents"][5]
+            self.assertEqual(risk["state"], "DANG_XU_LY")
+            self.assertIn(DAYS[-1], risk["task"])
+            self.assertEqual(post(**{"X-Requested-With": "model-ck"}).status, 202)
+            self.assertTrue((db.RUN / "trigger").exists())
+            sy = get("/api/system")
+            self.assertGreaterEqual(sy["requests"]["total"], 5)
+            self.assertEqual(sy["model"]["status"], "SAN_SANG")
+            self.assertEqual(sy["latest_prediction"]["asof"], DAYS[-1])
+            if sysinfo.WIN:
+                self.assertGreater(sy["host"]["ram_total"], sy["host"]["ram_used"])
+                self.assertGreater(sy["host"]["backend_rss"], 1e6)
+        finally:
+            s.shutdown()
+            s.server_close()
 
 
 if __name__ == "__main__":

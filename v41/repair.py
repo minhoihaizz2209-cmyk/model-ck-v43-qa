@@ -25,7 +25,7 @@ from .store import stamp
 ROOT = core.ROOT
 LOG = ROOT / "reports" / "v41" / "repairs.jsonl"
 GROUPS = {"unit": ["tests.test_v4.Data", "tests.test_v4.TradingRules", "tests.test_v41.Windows", "tests.test_v41.Store", "tests.test_v42.Schema", "tests.test_v42.Ingest"],
-          "integration": ["tests.test_v4.Host", "tests.test_v4.Guard", "tests.test_v41_server", "tests.test_v42.Pipeline", "tests.test_v42.Web"],
+          "integration": ["tests.test_v4.Host", "tests.test_v4.Guard", "tests.test_v41_server", "tests.test_v42.Pipeline", "tests.test_v42.Web", "tests.test_v42.Live"],
           "regression": ["tests.test_v4.Forecast", "tests.test_v41.NoLookAhead", "tests.test_v41.Learning", "tests.test_v41.Golden", "tests.test_v41.Measure",
                          "tests.test_v41.Calibration", "tests.test_v41.HoldoutOnce", "tests.test_v42.Backtest"]}
 FORBIDDEN = re.compile(r"^(data/|cloud_original/|v41/repair\.py|docs/v4\.1/PROTOCOL\.md|reports/|\.git)")

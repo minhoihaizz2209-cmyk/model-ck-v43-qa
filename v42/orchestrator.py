@@ -51,7 +51,21 @@ def seal(con, asof, outputs):
     return n
 
 
-def run(con, asof=None, pipeline=None):
+def resolve(con):
+    """Ghi giá thực tế cho các dự báo tiến đã đủ số phiên. Trả về số kết quả mới ghi."""
+    n = 0
+    for r in con.execute("""SELECT DISTINCT f.protocol, f.symbol, f.asof, f.sessions FROM replay_forecast f LEFT JOIN replay_outcome o USING (protocol, symbol, asof)
+                            WHERE f.part='open' AND o.asof IS NULL""").fetchall():
+        px = con.execute("""SELECT p.close, coalesce(b.low, p.close), coalesce(b.high, p.close) FROM prices p LEFT JOIN bars b USING (symbol, date)
+                            WHERE p.symbol=? AND p.date>? ORDER BY p.date LIMIT ?""", (r["symbol"], r["asof"], r["sessions"])).fetchall()
+        if len(px) == r["sessions"]:
+            con.execute("INSERT INTO replay_outcome VALUES (?,?,?,?,?,?,?)", (r["protocol"], r["symbol"], r["asof"], px[-1][0], min(x[1] for x in px), max(x[2] for x in px), s41.stamp()))
+            n += 1
+    con.commit()
+    return n
+
+
+def run(con, asof=None, pipeline=None, on_event=None):
     panel = s41.Panel.load(con)
     asof = asof or panel.sessions()[-1]
     view = panel.view(asof)
@@ -63,6 +77,8 @@ def run(con, asof=None, pipeline=None):
     for agent in pipeline or [cls() for cls in ag.PIPELINE]:
         inbox = dict(done) if agent.needs == "*" else {k: done.get(k) for k in agent.needs}
         t0, started, err, outs = time.perf_counter(), s41.stamp(), None, []
+        if on_event:
+            on_event(agent.name, "DANG_XU_LY", {"asof": asof, "symbols": len(symbols), "role": (agent.__doc__ or "").strip().split("\n")[0]})
         try:
             outs = list(agent.run(ag.Ctx(con, view, asof, symbols, inbox, ev, g)))
             bad = [e for o in outs for e in ag.validate(o, asof)]
@@ -75,6 +91,8 @@ def run(con, asof=None, pipeline=None):
         done[agent.name] = outs
         status = "LOI" if err else outs[0]["status"] if len(outs) == 1 else "XONG"
         con.execute("INSERT INTO agent_runs VALUES (?,?,?,?,?,?,?,?)", (run_id, agent.name, asof, started, round(1000 * (time.perf_counter() - t0), 1), status, len(outs), err))
+        if on_event:
+            on_event(agent.name, "LOI" if err else "XONG", {"ms": round(1000 * (time.perf_counter() - t0), 1), "outputs": len(outs), "error": err})
         con.executemany("INSERT INTO agent_outputs VALUES (?,?,?,?,?)", [(run_id, agent.name, o["symbol"], o["status"], json.dumps(o, ensure_ascii=False)) for o in outs])
     val = done.get("validation") or []
     status = "LOI" if failed else val[0]["status"] if val else "LOI"

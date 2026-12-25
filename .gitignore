@@ -18,4 +18,5 @@ data/*.db-*
 data/*.csv
 reports/replay_*.json
 data/raw/
+data/run/
 

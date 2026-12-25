@@ -2,6 +2,7 @@
 from v41 import store
 
 DB = store.DB
+RUN = DB.parent / "run"                             # trạng thái lúc chạy: worker.json, trigger, pids.json
 DDL = """
 CREATE TABLE IF NOT EXISTS runs (run_id TEXT PRIMARY KEY, asof TEXT NOT NULL, started_at TEXT NOT NULL, finished_at TEXT, status TEXT, note TEXT);
 CREATE TABLE IF NOT EXISTS agent_runs (run_id TEXT, agent TEXT, asof TEXT, started_at TEXT, ms REAL, status TEXT, outputs INTEGER, error TEXT, PRIMARY KEY (run_id, agent));
