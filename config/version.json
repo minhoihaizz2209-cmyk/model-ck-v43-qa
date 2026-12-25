@@ -1,0 +1,63 @@
+{
+  "product": "MODEL-CK",
+  "version": "4.3.0-dev",
+  "released": false,
+  "release_date": null,
+  "environment": "DEVELOPMENT",
+  "model_version": "v42_baseline",
+  "updated_at": "2026-12-25T20:00:00+07:00",
+  "changelog": [
+    {
+      "version": "4.3.0-dev",
+      "date": "2026-12-25",
+      "status": "Đang phát triển, chưa qua kiểm thử phát hành",
+      "features": [
+        "Giao diện terminal đầu tư 10 phân hệ, mặc định nền tối",
+        "Sổ tiền và giao dịch mô phỏng có phí môi giới, thuế bán 0,1% và chu kỳ T+2",
+        "Phong bì nguồn dữ liệu trên mọi API (nguồn, trạng thái, thời điểm)",
+        "Quản lý ngân sách: so sánh ba kịch bản phân bổ vốn",
+        "Bộ xếp hạng và gộp tin trùng",
+        "Lớp tích hợp SSI FastConnect (chỉ đọc; đặt lệnh bị khóa)"
+      ],
+      "fixes": [],
+      "model": "Không đổi: v42_baseline",
+      "data": "Không đổi: giá đến 01/08/2025"
+    },
+    {
+      "version": "4.2.1",
+      "date": "2026-12-25",
+      "status": "Đã phát hành",
+      "features": ["Sidebar 5 khu vực, 24 trang", "Phân loại danh mục ngắn hạn/dài hạn, kế hoạch và ghi chú", "Dọn bản cũ vào archive/"],
+      "fixes": ["Trang thông tin hệ thống bị treo khi gọi git"],
+      "model": "Không đổi",
+      "data": "Không đổi"
+    },
+    {
+      "version": "4.2.0",
+      "date": "2026-12-25",
+      "status": "Đã phát hành",
+      "features": ["Chuỗi 8 agent có kiểm định", "Worker chạy nền và giám sát live", "Backtest T+1, T+5, T+10 theo ngành và trạng thái thị trường"],
+      "fixes": ["15 phát hiện của Gemini QA, mỗi cái có test tái hiện"],
+      "model": "v42_baseline: tần suất lịch sử từng mã, chặn độ tự tin 60%",
+      "data": "Thêm bảng tin tức và chỉ số tài chính (chưa có dữ liệu)"
+    },
+    {
+      "version": "4.1.0",
+      "date": "2026-12-25",
+      "status": "Đã phát hành",
+      "features": ["Phòng thí nghiệm dự báo, tập khóa chấm một lần", "Vòng sửa lỗi có test"],
+      "fixes": [],
+      "model": "baseline_v1 và các thí nghiệm đăng ký trước",
+      "data": "Giá VN30 2018 đến 01/08/2025 (Kaggle), VN-Index, USD/VND"
+    },
+    {
+      "version": "4.0.0",
+      "date": "2026-12-25",
+      "status": "Đã phát hành",
+      "features": ["Lõi mới thay phần lõi cũ trong máy ảo", "Sổ dự báo không sửa được"],
+      "fixes": [],
+      "model": "baseline_v1",
+      "data": "Dữ liệu thử"
+    }
+  ]
+}

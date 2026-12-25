@@ -20,3 +20,5 @@ reports/replay_*.json
 data/raw/
 data/run/
 
+
+!.env.example
