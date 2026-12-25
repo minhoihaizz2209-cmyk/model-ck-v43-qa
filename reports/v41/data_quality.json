@@ -1,0 +1,195 @@
+{
+ "loaded_at": "2026-12-25T17:57:26+07:00",
+ "sources": {
+  "prices": "Kaggle bolongv/stock-prices-vn30-index-vietnam-82025 (MIT)",
+  "market": "Kaggle keithvo/vnstockdata (ODbL/DbCL)"
+ },
+ "series": {
+  "ACB": {
+   "added": 1244,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "BCM": {
+   "added": 1242,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "BID": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "BVH": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "CTG": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "FPT": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "GAS": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "GVR": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "HDB": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "HPG": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "LPB": {
+   "added": 1239,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "MBB": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "MSN": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "MWG": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "PLX": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "SAB": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "SHB": {
+   "added": 1246,
+   "duplicate": 254,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "SSB": {
+   "added": 1089,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "SSI": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "STB": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "TCB": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "TPB": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "VCB": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "VHM": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "VIB": {
+   "added": 1242,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "VIC": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "VJC": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "VNM": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "VPB": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "VRE": {
+   "added": 1249,
+   "duplicate": 251,
+   "conflicts": 0,
+   "errors": 0
+  },
+  "VNINDEX": {
+   "added": 6180
+  },
+  "USDVND": {
+   "added": 6515
+  }
+ }
+}

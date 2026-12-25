@@ -17,3 +17,5 @@ data/*.db
 data/*.db-*
 data/*.csv
 reports/replay_*.json
+data/raw/
+reports/v41/holdout.lock

@@ -48,8 +48,8 @@ def holidays():
 
 def init(path, kind):
     """Tạo DB nếu chưa có. DB đã mang nhãn khác thì từ chối."""
-    if kind not in ("FACT", "TEST"):
-        raise ValueError("kind phải là FACT hoặc TEST")
+    if kind not in ("FACT", "TEST", "RESEARCH"):               # RESEARCH: giá thật trong quá khứ, chỉ để thí nghiệm
+        raise ValueError("kind phải là FACT, TEST hoặc RESEARCH")
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     fe.init_db(str(path))
     con = connect(path)
