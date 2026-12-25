@@ -52,7 +52,11 @@ def demo(path, now=None):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version, sys_version = "model-ck-v4", ""
+    server_version, sys_version, page = "model-ck-v4", "", PAGE
+
+    def routes(self):
+        return {"/health": core.health, "/api/portfolio": core.portfolio, "/api/forecasts": core.forecasts, "/api/ledger-score": self.ledger_score,
+                "/api/replay": self.replay}
 
     def do_GET(self):
         host = self.headers.get("Host", "").rsplit(":", 1)[0]
@@ -60,9 +64,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error": "host không được phép"})
         path = self.path.split("?", 1)[0]
         if path == "/":
-            return self.reply(200, PAGE.read_bytes(), "text/html; charset=utf-8")
-        api = {"/health": core.health, "/api/portfolio": core.portfolio, "/api/forecasts": core.forecasts, "/api/ledger-score": self.ledger_score,
-               "/api/replay": self.replay}.get(path)
+            return self.reply(200, self.page.read_bytes(), "text/html; charset=utf-8")
+        api = self.routes().get(path)
         if not api:
             return self.reply(404, {"error": "không có trang này"})
         try:
@@ -106,8 +109,8 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = False                                    # trên Windows, True cho phép hai tiến trình cùng chiếm một cổng
 
 
-def make_server(db, port):
-    s = Server(("127.0.0.1", port), Handler)
+def make_server(db, port, handler=Handler):
+    s = Server(("127.0.0.1", port), handler)
     s.db, s.score_cache = db, (None, None)
     return s
 

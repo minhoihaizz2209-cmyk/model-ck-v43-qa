@@ -1,0 +1,149 @@
+{
+ "trials": [
+  {
+   "id": "H1",
+   "change": "pool",
+   "base": "v4_baseline",
+   "n": 2100,
+   "weeks": 70,
+   "brier_gap": 0.00022,
+   "ci99_low": -0.00575,
+   "ci99_high": 0.00635,
+   "directional": 0.458,
+   "decision": "BO",
+   "run_at": "2026-12-25T17:58:35+07:00"
+  },
+  {
+   "id": "H2",
+   "change": "mom",
+   "base": "v4_baseline",
+   "n": 2100,
+   "weeks": 70,
+   "brier_gap": 0.00108,
+   "ci99_low": -0.00127,
+   "ci99_high": 0.00356,
+   "directional": 0.51,
+   "decision": "BO",
+   "run_at": "2026-12-25T17:58:35+07:00"
+  },
+  {
+   "id": "H3",
+   "change": "rev",
+   "base": "v4_baseline",
+   "n": 2100,
+   "weeks": 70,
+   "brier_gap": 0.0025,
+   "ci99_low": 0.00044,
+   "ci99_high": 0.00455,
+   "directional": 0.493,
+   "decision": "BO",
+   "run_at": "2026-12-25T17:58:35+07:00"
+  },
+  {
+   "id": "H4",
+   "change": "lowvol",
+   "base": "v4_baseline",
+   "n": 2100,
+   "weeks": 70,
+   "brier_gap": 0.00217,
+   "ci99_low": -0.00086,
+   "ci99_high": 0.00528,
+   "directional": 0.488,
+   "decision": "BO",
+   "run_at": "2026-12-25T17:58:35+07:00"
+  },
+  {
+   "id": "H5",
+   "change": "sector",
+   "base": "v4_baseline",
+   "n": 2100,
+   "weeks": 70,
+   "brier_gap": 0.001,
+   "ci99_low": -0.00072,
+   "ci99_high": 0.00279,
+   "directional": 0.507,
+   "decision": "BO",
+   "run_at": "2026-12-25T17:58:35+07:00"
+  },
+  {
+   "id": "H6",
+   "change": "regime",
+   "base": "v4_baseline",
+   "n": 2100,
+   "weeks": 70,
+   "brier_gap": -0.00018,
+   "ci99_low": -0.00932,
+   "ci99_high": 0.00977,
+   "directional": 0.53,
+   "decision": "BO",
+   "run_at": "2026-12-25T17:58:36+07:00"
+  },
+  {
+   "id": "H7",
+   "change": "ens",
+   "base": "v4_baseline",
+   "n": 2100,
+   "weeks": 70,
+   "brier_gap": 0.0,
+   "ci99_low": 0.0,
+   "ci99_high": 0.0,
+   "directional": 0.502,
+   "decision": "BO",
+   "run_at": "2026-12-25T17:58:36+07:00",
+   "evidence": {
+    "mom": [
+     0.02,
+     0.8406
+    ],
+    "rev": [
+     -0.0026,
+     -0.1372
+    ],
+    "volume": [
+     0.0041,
+     0.2467
+    ],
+    "lowvol": [
+     -0.0133,
+     -0.598
+    ],
+    "sector": [
+     0.0105,
+     0.3729
+    ]
+   }
+  },
+  {
+   "id": "H8",
+   "change": "cal",
+   "base": "v4_baseline",
+   "n": 2100,
+   "weeks": 70,
+   "brier_gap": -0.00078,
+   "ci99_low": -0.00258,
+   "ci99_high": 0.00118,
+   "directional": 0.512,
+   "decision": "BO",
+   "run_at": "2026-12-25T17:58:36+07:00"
+  }
+ ],
+ "champion": [],
+ "stages": {
+  "v4_baseline": [],
+  "v41_repair": [],
+  "v41_agents": [
+   "ens"
+  ],
+  "v41_learn": [
+   "ens",
+   "cal"
+  ]
+ },
+ "split": {
+  "train": 94,
+  "val": 70,
+  "test": 70
+ },
+ "holdout_from": "2024-03-22",
+ "seconds": 4.9
+}

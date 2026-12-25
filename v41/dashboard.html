@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>model-ck V4.1</title>
+<style>
+:root { --bg:#fbfbf9; --ink:#1d2422; --muted:#5d6865; --line:#dce1de; --head:#eef2ef; --up:#0b6b43; --down:#a8281f; --warn-bg:#fff1cf; --warn-ink:#6b4700; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151a19; --ink:#e6ebe9; --muted:#9aa7a3; --line:#2d3634; --head:#1e2523; --up:#5fcf9b; --down:#ff8f85; --warn-bg:#4a3500; --warn-ink:#ffe2a3; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width:1240px; margin:0 auto; padding-block:20px 48px; padding-inline:16px; }
+h1 { font-size:22px; margin:0; } h2 { font-size:17px; margin:32px 0 4px; }
+p { margin:4px 0 10px; max-width:80ch; } .muted { color:var(--muted); }
+#banner { padding:10px 16px; background:var(--warn-bg); color:var(--warn-ink); font-weight:600; text-align:center; }
+#verdict { font-size:17px; margin-top:12px; }
+.wrap { overflow-x:auto; border:1px solid var(--line); border-radius:6px; max-height:460px; overflow-y:auto; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th, td { padding:7px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--head); font-weight:600; font-size:13px; position:sticky; top:0; } tr:last-child td { border-bottom:0; }
+.t { text-align:left; } .w { white-space:normal; min-width:220px; } .up { color:var(--up); } .down { color:var(--down); }
+.bar { display:flex; gap:12px 18px; align-items:center; flex-wrap:wrap; }
+button, select { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--muted); border-radius:6px; padding:5px 12px; }
+button:focus-visible, select:focus-visible { outline:2px solid var(--up); outline-offset:2px; }
+.empty { padding:16px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="banner" role="status">GIÁ THẬT TRONG QUÁ KHỨ, dùng để thí nghiệm. Không phải giá hiện tại, không phải khuyến nghị mua bán.</div>
+<main>
+  <div class="bar" style="justify-content:space-between"><h1>model-ck V4.1: phòng thí nghiệm dự báo</h1><button id="reload">Tải lại</button></div>
+  <p id="state" class="muted" role="status">Đang tải…</p>
+  <p id="verdict"></p>
+
+  <h2>So sánh bốn giai đoạn</h2>
+  <div class="bar"><label>Cách tính <select id="proto"><option value="CAL7">7 ngày lịch</option><option value="SES7">7 phiên</option></select></label>
+  <label>Tập <select id="part"><option value="holdout">Tập khóa (chấm một lần)</option><option value="validation">Tập kiểm định</option></select></label></div>
+  <p id="sample" class="muted"></p>
+  <div class="wrap" id="stages"></div>
+
+  <h2>Dự báo so với thực tế</h2>
+  <div class="bar"><label>Ngày dự báo <select id="week"></select></label></div>
+  <div class="wrap" id="latest"></div>
+
+  <h2>Ý kiến của từng agent</h2>
+  <div class="bar"><label>Mã <select id="sym"></select></label><span class="muted">Cùng ngày dự báo ở bảng trên.</span></div>
+  <div class="wrap" id="opinions"></div>
+
+  <h2>Tám thí nghiệm</h2>
+  <p class="muted">Chênh Brier âm là tốt hơn. Chỉ giữ khi cả khoảng 99% nằm dưới 0.</p>
+  <div class="wrap" id="trials"></div>
+
+  <h2>Vì sao dự báo sai</h2>
+  <div class="wrap" id="causes"></div>
+
+  <h2>Trí nhớ</h2>
+  <div class="wrap" id="memory"></div>
+
+  <h2>Nhật ký sửa lỗi</h2>
+  <div class="wrap" id="repairs"></div>
+
+  <h2>Chất lượng dữ liệu</h2>
+  <div class="wrap" id="quality"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const num = (x, d = 0) => x == null ? '–' : Number(x).toLocaleString('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => x == null ? '–' : num(100 * x, d) + '%';
+const sg = (x, d) => x == null ? '–' : (x > 0 ? '+' : '') + num(x, d);
+const tone = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+const STAGE = { v4_baseline: 'V4 gốc', v41_repair: 'V4.1 sau sửa', v41_agents: 'V4.1 đa agent', v41_learn: 'V4.1 sau học' };
+const VERDICT = { CHUA_DU_DU_LIEU: 'Chưa đủ dữ liệu', HON_MOC: 'Hơn mốc', KEM_MOC: 'Kém mốc', KHONG_KHAC_MOC: 'Không khác mốc' };
+const STATUS = { DUOC_DUNG: 'Được dùng', CHUA_CHUNG_MINH: 'Chưa chứng minh', THIEU_DU_LIEU: 'Thiếu dữ liệu', BOI_CANH: 'Bối cảnh', DAT: 'Đạt', BAC_BO: 'Bác bỏ', DE_XUAT: 'Đề xuất', DA_KIEM_CHUNG: 'Đã kiểm chứng' };
+const CAUSE = { DU_LIEU: 'Dữ liệu', BAT_THUONG: 'Biến động bất thường', THI_TRUONG: 'Sai hướng cả thị trường', THOI_DIEM: 'Sai thời điểm', QUA_TU_TIN: 'Quá tự tin', NHIEU: 'Nhiễu', KHAC: 'Chưa rõ' };
+let S, L, O;
+
+function table(id, cols, data, empty) {
+  if (!data || !data.length) { const p = document.createElement('div'); p.className = 'empty'; p.textContent = empty; return $(id).replaceChildren(p); }
+  const t = document.createElement('table'), head = t.createTHead().insertRow(), body = t.createTBody();
+  cols.forEach(c => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = c[0]; th.className = c[2] || ''; head.append(th); });
+  data.forEach(r => { const tr = body.insertRow(); cols.forEach(c => { const td = tr.insertCell(), v = c[1](r); td.textContent = Array.isArray(v) ? v[0] : v; td.className = (c[2] || '') + ' ' + (Array.isArray(v) ? v[1] : ''); }); });
+  $(id).replaceChildren(t);
+}
+function options(id, vals) { const old = $(id).value; $(id).replaceChildren(...vals.map(v => new Option(v, v))); if (vals.includes(old)) $(id).value = old; }
+
+function drawStages() {
+  const h = S.holdout && S.holdout.protocols[$('proto').value], part = $('part').value;
+  if (!h) { $('sample').textContent = ''; return table('stages', [], [], 'Chưa chấm tập khóa.'); }
+  const s = h._sample, d = x => x.m.score.direction;
+  $('sample').textContent = part === 'holdout' ? `${num(s.n)} dự báo, ${s.weeks} tuần, từ ${s.from} đến ${s.to}.` : 'Dùng để chọn thay đổi, nên không phải bằng chứng cuối cùng.';
+  table('stages', [['Giai đoạn', x => STAGE[x.k], 't'], ['Thành phần', x => S.holdout.stages[x.k].join(' + ') || 'baseline', 't'], ['Đúng hướng', x => pct(d(x).accuracy_ci[0])],
+    ['Khoảng 95%', x => pct(d(x).accuracy_ci[1]) + ' đến ' + pct(d(x).accuracy_ci[2])], ['Luôn đoán tăng', x => pct(d(x).always_up)], ['Đúng hướng cân bằng', x => pct(x.m.balanced_directional)],
+    ['Precision tăng', x => pct(x.m.score.precision_up)], ['Recall tăng', x => pct(x.m.score.recall_up)], ['Brier', x => num(x.m.score.brier, 4)], ['Brier mốc', x => num(x.m.score.brier_base, 4)],
+    ['ECE', x => num(x.m.score.ece, 3)], ['MAE %', x => num(x.m.score.range.mae_pct, 2)], ['MAE đứng yên %', x => num(x.m.score.range.mae_no_change_pct, 2)], ['RMSE %', x => num(x.m.score.range.rmse_pct, 2)],
+    ['Lãi mô phỏng', x => [sg(x.m.strategy.total_return_pct, 1) + '%', tone(x.m.strategy.total_return_pct)]], ['Sụt giảm lớn nhất', x => num(x.m.strategy.max_drawdown_pct, 1) + '%'],
+    ['Mua đều 30 mã', x => sg(x.m.equal_weight_no_cost.total_return_pct, 1) + '%'], ['Kết luận', x => VERDICT[x.m.score.verdict], 't']],
+    Object.keys(STAGE).map(k => ({ k, m: h[k][part] })), '');
+}
+function drawLatest() {
+  const w = $('week').value;
+  table('latest', [['Mã', r => r.symbol, 't'], ['Đến hạn', r => r.due], ['Giá tham chiếu', r => num(r.ref, 2)], ['P tăng', r => pct(r.p_up)], ['P giảm', r => pct(r.p_down)], ['P ngang', r => pct(r.p_flat)],
+    ['Hướng dự báo', r => r.p_up > r.p_down ? 'Tăng' : r.p_up < r.p_down ? 'Giảm' : 'Không nghiêng', 't'], ['Hướng thực tế', r => r.realized == null ? '–' : r.realized > r.ref ? 'Tăng' : r.realized < r.ref ? 'Giảm' : 'Không đổi', 't'],
+    ['Đúng?', r => { if (r.realized == null || r.p_up === r.p_down || r.realized === r.ref) return '–'; const ok = (r.p_up > r.p_down) === (r.realized > r.ref); return [ok ? 'Đúng' : 'Sai', ok ? 'up' : 'down']; }, 't'],
+    ['LN dự báo', r => sg(100 * (r.q50 / r.ref - 1), 2) + '%'], ['LN thực tế', r => r.realized == null ? '–' : [sg(100 * (r.realized / r.ref - 1), 2) + '%', tone(r.realized - r.ref)]],
+    ['Sai số', r => r.realized == null ? '–' : num(100 * Math.abs(r.realized - r.q50) / r.ref, 2) + '%'], ['Thấp nhất / cao nhất', r => r.realized == null ? '–' : sg(100 * (r.worst_low / r.ref - 1), 1) + '% / ' + sg(100 * (r.worst_high / r.ref - 1), 1) + '%']],
+    L.filter(r => r.asof === w), 'Chưa có dự báo.');
+  options('sym', [...new Set(L.filter(r => r.asof === w).map(r => r.symbol))]); drawOpinions();
+}
+function drawOpinions() {
+  table('opinions', [['Agent', r => r.agent, 't'], ['Trạng thái', r => [STATUS[r.status] || r.status, r.status === 'BAC_BO' ? 'down' : ''], 't'], ['Điểm', r => sg(r.score, 2)], ['Trọng số', r => num(r.weight, 2)],
+    ['Bằng chứng', r => r.evidence, 't w'], ['Giả định', r => r.assumption, 't w'], ['Nguồn', r => r.source, 't w']], O.filter(r => r.asof === $('week').value && r.symbol === $('sym').value), 'Chưa có ý kiến.');
+}
+async function get(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' trả mã ' + r.status); return r.json(); }
+async function load() {
+  $('reload').disabled = true;
+  try {
+    const [h, s, l, o, m] = await Promise.all(['/health', '/api/summary', '/api/latest', '/api/opinions', '/api/memory'].map(get));
+    S = s; L = l; O = o;
+    $('state').textContent = `Máy chủ hoạt động. ${num(h.price_rows)} dòng giá của ${num(h.price_symbols)} mã, đến ${h.latest_price_date || '–'}. ${num(h.sealed_forecasts)} dự báo đã khóa.`;
+    if (s.holdout) {
+      const a = s.holdout.protocols.CAL7.v41_agents.holdout.score.direction;
+      $('verdict').textContent = `Kết quả trên tập khóa: V4.1 đa agent đúng hướng ${pct(a.accuracy_ci[0])}, còn luôn đoán tăng đúng ${pct(a.always_up)}. Mục tiêu 70%: ${a.target.verdict === 'DAT_MUC_TIEU' ? 'đạt' : 'chưa đạt'}.`;
+      const c = s.holdout.protocols.CAL7.v41_agents.errors;
+      table('causes', [['Nguyên nhân', r => CAUSE[r[0]] || r[0], 't'], ['Số lần', r => num(r[1])], ['Trong các lần sai', r => pct(r[1] / c.missed)], ['Ý nghĩa', r => c.meaning[r[0]], 't w']], Object.entries(c.by_cause), 'Không có.');
+    } else table('causes', [], [], 'Chưa có kết quả.');
+    drawStages();
+    options('week', [...new Set(l.map(r => r.asof))]); drawLatest();
+    table('trials', [['Mã', r => r.id, 't'], ['Thay đổi', r => r.change, 't'], ['So với', r => r.base, 't'], ['Dự báo', r => num(r.n)], ['Tuần', r => num(r.weeks)], ['Chênh Brier', r => sg(r.brier_gap, 5)],
+      ['Khoảng 99%', r => sg(r.ci99_low, 5) + ' đến ' + sg(r.ci99_high, 5)], ['Đúng hướng', r => pct(r.directional)], ['Quyết định', r => r.decision === 'GIU' ? 'Giữ' : 'Bỏ', 't']], s.dev && s.dev.trials, 'Chưa chạy.');
+    table('memory', [['Loại', r => ({ SEMANTIC: 'Kiến thức', PROCEDURAL: 'Quy trình', ERROR: 'Lỗi' })[r.kind], 't'], ['Khóa', r => CAUSE[r.key] || r.key, 't'], ['Bản', r => r.version], ['Nội dung', r => r.content, 't w'],
+      ['Trạng thái', r => STATUS[r.status], 't'], ['Tin cậy', r => r.confidence, 't'], ['Quan sát', r => num(r.n)], ['Nguồn', r => r.source, 't w'], ['Lúc', r => r.created_at.slice(0, 16).replace('T', ' ')]], m, 'Chưa có.');
+    table('repairs', [['Lúc', r => r.at.slice(0, 16).replace('T', ' '), 't'], ['Lỗi', r => r.name, 't w'], ['Nguyên nhân gốc', r => r.cause, 't w'], ['Trước', r => r.before ? r.before.pass + '/' + r.before.total : '–'],
+      ['Sau', r => r.after ? r.after.pass + '/' + r.after.total : '–'], ['Quyết định', r => r.decision === 'NHAN' ? ['Nhận', 'up'] : r.decision === 'TU_CHOI' ? ['Từ chối', 'down'] : r.decision, 't'], ['Lý do', r => r.reason, 't w']], s.repairs, 'Chưa có.');
+    const q = s.quality && s.quality.series;
+    table('quality', [['Chuỗi', r => r[0], 't'], ['Dòng nhận', r => num(r[1].added)], ['Dòng lặp đã loại', r => num(r[1].duplicate)], ['Xung đột giá', r => num(r[1].conflicts)], ['Dòng lỗi', r => num(r[1].errors)]], q && Object.entries(q), 'Chưa nạp.');
+  } catch (e) { $('state').textContent = 'Không tải được dữ liệu: ' + e.message; console.error(e); }
+  $('reload').disabled = false;
+}
+$('reload').onclick = load; $('proto').onchange = drawStages; $('part').onchange = drawStages; $('week').onchange = drawLatest; $('sym').onchange = drawOpinions; load();
+</script>
+</body>
+</html>

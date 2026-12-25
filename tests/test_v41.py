@@ -125,5 +125,16 @@ class Store(unittest.TestCase):
             self.con.execute("DELETE FROM memory")
 
 
+class Golden(unittest.TestCase):
+    def test_numbers_do_not_drift(self):
+        """Đổi code mà làm đổi con số thì phải là cố ý. Giá trị chuẩn ghi ngày 25/12/2026."""
+        weeks, truths = build(panel(300, 8))
+        rows = ex.run(["pool", "mom", "regime"], weeks, truths, "CAL7", "m")[0]
+        got = [len(rows), round(sum(r["p"][0] for r in rows), 6), round(sum(r["real"] / r["ref"] for r in rows), 6), round(sum(r["score"] for r in rows), 6)]
+        self.assertEqual(got, GOLDEN)
+
+
+GOLDEN = [288, 83.511752, 287.751107, -14.986568]
+
 if __name__ == "__main__":
     unittest.main()
