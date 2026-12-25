@@ -13,7 +13,6 @@ Cấu hình: automation.json. Trạng thái: data/automation_state.json. Log: lo
 """
 import argparse
 import datetime as dt
-import fcntl
 import json
 import os
 import re
@@ -24,6 +23,24 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+
+    def lock_file(f):
+        """Khóa không chờ. Ném OSError nếu tiến trình khác đang giữ."""
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+
+    def kill_tree(pid):
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+else:
+    import fcntl
+
+    def lock_file(f):
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def kill_tree(pid):
+        os.killpg(pid, signal.SIGKILL)
 
 ICT = dt.timezone(dt.timedelta(hours=7))
 TICK_SECONDS = 20          # ngủ từng nhịp ngắn, luôn so với đồng hồ thật
@@ -162,11 +179,11 @@ class Guard:
                 try:
                     code = p.wait(timeout=job.get("timeout_minutes", 15) * 60)
                 except subprocess.TimeoutExpired:
-                    os.killpg(p.pid, signal.SIGKILL)
+                    kill_tree(p.pid)
                     p.wait()
                     code = "timeout"
                 except BaseException:                       # daemon bị dừng: không bỏ lại tiến trình con
-                    os.killpg(p.pid, signal.SIGKILL)
+                    kill_tree(p.pid)
                     p.wait()
                     raise
             except OSError as e:
@@ -275,6 +292,7 @@ class Guard:
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")                # console Windows mặc định không in được tiếng Việt
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=["once", "daemon", "status", "repair"])
     ap.add_argument("--root", default=Path(__file__).resolve().parent)
@@ -287,8 +305,8 @@ def main():
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     with lock_path.open("w") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+            lock_file(lock)
+        except OSError:
             print("Đã có một tiến trình automation_guard đang chạy, thoát.")
             return 3
         g = Guard(a.root)                                   # đọc trạng thái sau khi giữ khóa

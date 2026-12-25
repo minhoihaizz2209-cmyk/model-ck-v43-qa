@@ -12,3 +12,8 @@ logs/
 data/backup/
 data/backup_*
 data/automation.lock
+data/automation_state.json
+data/*.db
+data/*.db-*
+data/*.csv
+reports/replay_*.json

@@ -6,10 +6,10 @@ description: Hiệu chỉnh và kiểm tra độ tin cậy của xác suất d�
 # Hiệu chỉnh độ tự tin
 
 ## Lệnh
-- Kiểm tra trên lịch sử: `python3 tools/quant/calibrate.py walkforward --csv <file> --model <model> --horizon H --out <file_cal>`
-  rồi `python3 tools/quant/forecast_eval.py compare --csv <file_cal> --old <model> --new <model>+cal --horizon H`
-- Học bảng hiệu chỉnh từ sổ thật: `python3 tools/quant/calibrate.py fit --db data/platform.db --model <model> --horizon H --asof <hôm nay> --out data/calibration/<model>_hH.json`
-- Áp dụng: `python3 tools/quant/calibrate.py apply --map <json> --p-up .. --p-down .. --p-flat ..`
+- Kiểm tra trên lịch sử: `py -3.13 tools/quant/calibrate.py walkforward --csv <file> --model <model> --horizon H --out <file_cal>`
+  rồi `py -3.13 tools/quant/forecast_eval.py compare --csv <file_cal> --old <model> --new <model>+cal --horizon H`
+- Học bảng hiệu chỉnh từ sổ thật: `py -3.13 tools/quant/calibrate.py fit --db data/v4.db --model <model> --horizon H --asof <hôm nay> --out data/calibration/<model>_hH.json`
+- Áp dụng: `py -3.13 tools/quant/calibrate.py apply --map <json> --p-up .. --p-down .. --p-flat ..`
 - Đo: `forecast_eval.py score` in Brier, log loss, ECE và bảng độ tự tin so với tỷ lệ đúng thực tế.
 
 ## Quy tắc

@@ -6,7 +6,7 @@ description: Phân tích các dự báo sai để tìm nguyên nhân chính và 
 # Mổ xẻ dự báo sai
 
 ## Lệnh
-- `python3 tools/quant/forecast_eval.py autopsy --db data/platform.db --model <model> --out reports/autopsy_<ngày>.md`
+- `py -3.13 tools/quant/forecast_eval.py autopsy --db data/v4.db --model <model> --out reports/autopsy_<ngày>.md`
 - Chỉ một giai đoạn: thêm `--since YYYY-MM-DD`
 
 ## Cách đọc

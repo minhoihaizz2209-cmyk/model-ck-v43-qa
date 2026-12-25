@@ -6,8 +6,8 @@ description: Gắn nhãn trạng thái thị trường (tăng, giảm, đi ngang
 # Trạng thái thị trường
 
 ## Lệnh
-- `python3 tools/quant/regime.py data/vnindex.csv --out data/regimes.csv` (file vào có cột date, close)
-- Hiệu suất theo trạng thái: `python3 tools/quant/forecast_eval.py score --db data/platform.db --by regime`
+- `py -3.13 tools/quant/regime.py data/vnindex.csv --out data/regimes.csv` (file vào có cột date, close)
+- Hiệu suất theo trạng thái: `py -3.13 tools/quant/forecast_eval.py score --db data/v4.db --by regime`
 
 ## Quy tắc
 - Nhãn của phiên D chỉ dùng dữ liệu đến hết phiên D. Ghi nhãn vào trường regime lúc phát hành dự báo, không điền lại về sau.

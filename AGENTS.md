@@ -1,10 +1,11 @@
 # Hướng dẫn cho agent
 
-- Đọc `README.md` trước. Phần lõi (`runner.py`, `engine/`, `data/platform.db`) chưa có trong bản cục bộ này.
-  Không tự viết file thay thế và không giả định kết quả của chúng.
+- Đọc `docs/v4/CHECKPOINT.md` trước, rồi `README.md`. `v4/` là lõi chính; lõi cũ (`runner.py`, `engine/`, `platform.db`) đã bị bỏ theo quyết định của người dùng.
 - `docs/mission/` và `docs/prompts/` là tài liệu tham khảo. Chỉ thực hiện khi người dùng yêu cầu rõ.
 - Không sửa `cloud_original/`.
 - Không bịa số liệu hiệu suất, winrate hay nguồn. Mọi con số phải đến từ code đã chạy và dữ liệu có thật.
-- Không kết nối tài khoản giao dịch, không đặt lệnh.
+- `data/v4.db` chỉ chứa dữ liệu thật (FACT), `data/v4_test.db` chỉ chứa dữ liệu giả (TEST). Không trộn.
+- Không xóa hay sửa lịch sử dự báo; sao lưu `data/v4.db` trước khi đổi cấu trúc.
+- Không kết nối tài khoản giao dịch, không đặt lệnh, không mở host ra ngoài 127.0.0.1.
 - Không in hoặc commit khóa bí mật.
-- Không xóa hay sửa lịch sử dự báo; sao lưu `data/platform.db` trước khi đụng tới.
+- Trước khi commit: `py -3.13 -m unittest discover -s tests`. Sau khi sửa host: `py -3.13 scripts/check_host.py data/v4_test.db`.

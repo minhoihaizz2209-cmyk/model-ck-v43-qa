@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>model-ck V4</title>
+<style>
+:root { --bg:#fbfbf9; --ink:#1d2422; --muted:#5d6865; --line:#dce1de; --head:#eef2ef; --up:#0b6b43; --down:#a8281f; --warn-bg:#fff1cf; --warn-ink:#6b4700; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151a19; --ink:#e6ebe9; --muted:#9aa7a3; --line:#2d3634; --head:#1e2523; --up:#5fcf9b; --down:#ff8f85; --warn-bg:#4a3500; --warn-ink:#ffe2a3; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width:1180px; margin:0 auto; padding-block:20px 48px; padding-inline:16px; }
+h1 { font-size:22px; margin:0; } h2 { font-size:17px; margin:32px 0 4px; }
+p { margin:4px 0 10px; } .muted { color:var(--muted); }
+#banner { padding:10px 16px; background:var(--warn-bg); color:var(--warn-ink); font-weight:600; text-align:center; }
+.wrap { overflow-x:auto; border:1px solid var(--line); border-radius:6px; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th, td { padding:7px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); }
+th { background:var(--head); font-weight:600; font-size:13px; } tr:last-child td { border-bottom:0; }
+.t { text-align:left; } .up { color:var(--up); } .down { color:var(--down); }
+.bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
+button, select { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--muted); border-radius:6px; padding:5px 12px; }
+button:focus-visible, select:focus-visible { outline:2px solid var(--up); outline-offset:2px; }
+.empty { padding:16px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="banner" role="status" hidden></div>
+<main>
+  <div class="bar"><h1>model-ck V4</h1><button id="reload">Tải lại</button></div>
+  <p id="state" class="muted" role="status">Đang tải…</p>
+
+  <h2>Danh mục</h2>
+  <p class="muted">Lãi/lỗ chưa trừ phí và thuế, chưa cộng cổ tức. SIM là vị thế mô phỏng, REAL là vị thế bạn tự nhập.</p>
+  <div class="wrap" id="portfolio"></div>
+
+  <h2>Dự báo trong sổ</h2>
+  <div class="bar"><p class="muted">Mô hình baseline_v1 chỉ là tần suất lịch sử, dùng làm mốc so sánh. Đây không phải khuyến nghị mua bán.</p>
+  <label>Kỳ hạn <select id="h"><option value="">Tất cả</option><option>1</option><option selected>5</option><option>10</option><option>20</option></select></label></div>
+  <div class="wrap" id="forecasts"></div>
+
+  <h2>Kết quả sổ dự báo</h2>
+  <p class="muted">Chỉ tính dự báo đã ghi trước rồi mới biết kết quả.</p>
+  <div class="wrap" id="ledger"></div>
+
+  <h2>Chạy lại lịch sử</h2>
+  <p class="muted" id="replayNote">Backtest, tách riêng với sổ dự báo.</p>
+  <div class="wrap" id="replay"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const num = (x, d = 0) => x == null ? '–' : Number(x).toLocaleString('vi-VN', { maximumFractionDigits: d, minimumFractionDigits: d });
+const pct = (x, d = 1) => x == null ? '–' : num(100 * x, d) + '%';
+const signed = (x, d, unit = '') => x == null ? '–' : (x > 0 ? '+' : '') + num(x, d) + unit;
+const tone = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
+const time = s => s ? s.slice(0, 16).replace('T', ' ') : '–';
+const VERDICT = { CHUA_DU_DU_LIEU: 'Chưa đủ dữ liệu', HON_MOC: 'Hơn mốc', KEM_MOC: 'Kém mốc', KHONG_KHAC_MOC: 'Không khác mốc' };
+let rows = [];
+
+function table(id, cols, data, empty) {
+  if (!data || !data.length) { const p = document.createElement('div'); p.className = 'empty'; p.textContent = empty; return $(id).replaceChildren(p); }
+  const t = document.createElement('table'), head = t.createTHead().insertRow(), body = t.createTBody();
+  cols.forEach(c => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = c[0]; if (c[2]) th.className = 't'; head.append(th); });
+  data.forEach(r => { const tr = body.insertRow(); cols.forEach(c => { const td = tr.insertCell(), v = c[1](r); td.textContent = Array.isArray(v) ? v[0] : v; td.className = (c[2] ? 't ' : '') + (Array.isArray(v) ? v[1] : ''); }); });
+  $(id).replaceChildren(t);
+}
+const SCORE = [['Mô hình', r => r.model, 1], ['Kỳ hạn', r => r.horizon], ['Đã chốt', r => num(r.n)], ['Đang mở', r => num(r.open)], ['Số ngày', r => num(r.n_dates)],
+  ['Đúng hướng', r => r.direction ? pct(r.direction.accuracy_ci[0]) : '–'],
+  ['Khoảng 95%', r => r.direction && r.direction.accuracy_ci[1] != null ? pct(r.direction.accuracy_ci[1]) + ' đến ' + pct(r.direction.accuracy_ci[2]) : '–'],
+  ['Brier', r => num(r.brier, 4)], ['Brier mốc', r => num(r.brier_base, 4)], ['Kết luận', r => VERDICT[r.verdict] || r.verdict, 1]];
+
+function drawForecasts() {
+  const h = $('h').value;
+  table('forecasts', [['Mã', r => r.symbol, 1], ['Kỳ hạn', r => r.horizon_sessions], ['Phát hành', r => time(r.issued_at)], ['Giá tham chiếu', r => num(r.ref_price)],
+    ['Tăng', r => pct(r.p_up)], ['Giảm', r => pct(r.p_down)], ['Đi ngang', r => pct(r.p_flat)], ['Khoảng giá 80%', r => num(r.q10) + ' đến ' + num(r.q90)],
+    ['Hiệu chỉnh', r => r.calibrated ? 'Rồi' : 'Chưa', 1], ['Đến hạn', r => r.due_date], ['Giá thực tế', r => num(r.realized_price)],
+    ['Kết quả', r => r.actual ? [r.actual + ' ' + signed(r.actual_return_pct, 2, '%'), tone(r.actual_return_pct)] : 'Chưa có', 1]],
+    rows.filter(r => !h || r.horizon_sessions == h), 'Chưa có dự báo nào. Nhập giá thật rồi chạy lệnh daily sau 15:00.');
+}
+async function get(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' trả mã ' + r.status); return r.json(); }
+async function load() {
+  $('reload').disabled = true;
+  try {
+    const [h, p, f, l, b] = await Promise.all(['/health', '/api/portfolio', '/api/forecasts', '/api/ledger-score', '/api/replay'].map(get));
+    $('banner').hidden = h.data_kind !== 'TEST';
+    $('banner').textContent = 'DỮ LIỆU GIẢ ĐỂ KIỂM THỬ. Không phải giá thị trường, không dùng để quyết định đầu tư.';
+    $('state').textContent = `Máy chủ hoạt động. ${num(h.price_symbols)} mã, giá mới nhất ${h.latest_price_date || 'chưa có'}. ${num(h.forecasts)} dự báo, đã chốt ${num(h.forecasts_resolved)}.`;
+    table('portfolio', [['Sổ', r => r.book, 1], ['Mã', r => r.symbol, 1], ['Số lượng', r => num(r.quantity)], ['Giá mua', r => num(r.buy_price)], ['Giá mới nhất', r => num(r.last_price)],
+      ['Lãi/lỗ', r => [signed(r.pnl, 0), tone(r.pnl)]], ['Lãi/lỗ %', r => [signed(r.pnl_pct, 2, '%'), tone(r.pnl_pct)]], ['Ngày giá', r => r.price_date || '–'],
+      ['Độ mới', r => [r.freshness, r.freshness === 'MỚI' ? '' : 'down'], 1], ['Nguồn', r => r.source || '–', 1]], p, 'Chưa có vị thế nào. Dùng lệnh import-positions để nhập.');
+    rows = f; drawForecasts();
+    table('ledger', SCORE, l, 'Chưa có dự báo nào trong sổ.');
+    table('replay', SCORE, b && b.groups, 'Chưa chạy. Dùng lệnh replay sau khi có ít nhất 120 phiên giá.');
+    if (b) $('replayNote').textContent = 'Backtest chạy lúc ' + time(b.created_at) + ', tách riêng với sổ dự báo.';
+  } catch (e) { $('state').textContent = 'Không tải được dữ liệu: ' + e.message; console.error(e); }
+  $('reload').disabled = false;
+}
+$('reload').onclick = load; $('h').onchange = drawForecasts; load();
+</script>
+</body>
+</html>

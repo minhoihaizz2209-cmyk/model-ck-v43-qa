@@ -10,7 +10,7 @@ Mười nhóm: cơ bản, định giá, tăng trưởng, dòng tiền, kỹ thu�
 ## Cách kiểm định một yếu tố
 1. Ghi giả thuyết vào `docs/mission/trials.csv` trước khi chạy.
 2. Dùng `tools/quant/replay.py` xuất CSV với `model_version = factor_<tên>`, `raw_score` là giá trị yếu tố tại từng ngày (chỉ dùng dữ liệu đã công bố đến ngày đó).
-3. `python3 tools/quant/forecast_eval.py score --csv <file>` và đọc dòng IC.
+3. `py -3.13 tools/quant/forecast_eval.py score --csv <file>` và đọc dòng IC.
 
 ## Quy tắc
 - Chỉ yếu tố có IC kết luận CO_XEP_HANG mới có trọng số dương. Trọng số tỷ lệ với IC, tính lại theo thời gian từ dữ liệu quá khứ.

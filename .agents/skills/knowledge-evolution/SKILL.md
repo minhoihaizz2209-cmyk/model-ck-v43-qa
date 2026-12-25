@@ -7,7 +7,7 @@ description: Đưa tài liệu mới vào kho tri thức có kiểm soát (kho c
 
 ## Quy trình
 1. Tài liệu mới vào `knowledge_base_v4/staging/`, kèm nguồn, phiên bản, ngày, hạng nguồn: chính thống, học thuật, ngành, báo chí, diễn đàn.
-2. `python3 tools/quant/kb_audit.py knowledge_base_v4 --out docs/mission/evidence/kb_audit.md` để tìm trùng, lỗi thời, mâu thuẫn.
+2. `py -3.13 tools/quant/kb_audit.py knowledge_base_v4 --out docs/mission/evidence/kb_audit.md` để tìm trùng, lỗi thời, mâu thuẫn.
 3. Chạy bộ câu hỏi kiểm tra (`eval_runner.py`) trước và sau khi thêm.
 4. Chỉ chuyển từ kho chờ sang kho chính khi kết quả kiểm tra không kém đi. Lưu phiên bản và lệnh hoàn tác.
 

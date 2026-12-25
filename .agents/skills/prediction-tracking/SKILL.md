@@ -5,13 +5,13 @@ description: Ghi và chốt dự báo trong sổ không sửa được. Dùng kh
 
 # Sổ dự báo
 
-Sổ là bảng `forecast_ledger` trong `data/platform.db`. Bốn trigger của cơ sở dữ liệu chặn: ghi lùi ngày, sửa nội dung, xóa, chốt trước hạn.
+Sổ là bảng `forecast_ledger` trong `data/v4.db`. Bốn trigger của cơ sở dữ liệu chặn: ghi lùi ngày, sửa nội dung, xóa, chốt trước hạn.
 
 ## Lệnh
-- Tạo hoặc nâng cấp sổ: `python3 tools/quant/forecast_eval.py init data/platform.db`
+- Tạo hoặc nâng cấp sổ: `py -3.13 tools/quant/forecast_eval.py init data/v4.db`
 - Ghi dự báo của lượt chạy: (điền lệnh thật sau khi làm W04)
 - Chốt dự báo đến hạn: (điền lệnh thật sau khi làm W04)
-- Chấm điểm: `python3 tools/quant/forecast_eval.py score --db data/platform.db --target 0.70 --baseline 0.60`
+- Chấm điểm: `py -3.13 tools/quant/forecast_eval.py score --db data/v4.db --target 0.70 --baseline 0.60`
 - Tách theo nhóm: thêm `--by symbol`, `--by sector`, `--by regime` hoặc `--by signal`
 
 ## Quy tắc

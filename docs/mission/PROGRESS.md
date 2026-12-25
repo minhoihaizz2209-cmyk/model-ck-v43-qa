@@ -1,5 +1,7 @@
 # Tiến độ mission
 
+> Bảng dưới là bản gốc cho lõi cũ, không cập nhật nữa. Trạng thái hiện tại ở `docs/v4/BACKLOG.md`.
+
 Trạng thái: TODO, DOING, DONE, BLOCKED. Đổi trạng thái ngay khi bắt đầu và khi xong từng mục.
 DONE cần file bằng chứng trong docs/mission/evidence/. BLOCKED cần lý do ở cột Ghi chú.
 

@@ -1,0 +1,4 @@
+{
+  "note": "Ngày nghỉ giao dịch của HOSE, dạng YYYY-MM-DD. Mới có Tết Dương lịch 2027. Cần bổ sung Tết Nguyên đán và các ngày lễ khác theo thông báo chính thức của HOSE.",
+  "holidays": ["2027-01-01"]
+}
