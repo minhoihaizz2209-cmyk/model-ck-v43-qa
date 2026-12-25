@@ -86,14 +86,14 @@ function options(id, vals) { const old = $(id).value; $(id).replaceChildren(...v
 function drawStages() {
   const h = S.holdout && S.holdout.protocols[$('proto').value], part = $('part').value;
   if (!h) { $('sample').textContent = ''; return table('stages', [], [], 'Chưa chấm tập khóa.'); }
-  const s = h._sample, d = x => x.m.score.direction;
+  const s = h._sample, none = { accuracy_ci: [], n: 0 }, d = x => x.m.score.direction || none;
   $('sample').textContent = part === 'holdout' ? `${num(s.n)} dự báo, ${s.weeks} tuần, từ ${s.from} đến ${s.to}.` : 'Dùng để chọn thay đổi, nên không phải bằng chứng cuối cùng.';
-  table('stages', [['Giai đoạn', x => STAGE[x.k], 't'], ['Thành phần', x => S.holdout.stages[x.k].join(' + ') || 'baseline', 't'], ['Đúng hướng', x => pct(d(x).accuracy_ci[0])],
+  table('stages', [['Giai đoạn', x => STAGE[x.k], 't'], ['Thành phần', x => S.holdout.stages[x.k].join(' + ') || 'baseline', 't'], ['Có nghiêng hướng', x => num(d(x).n)], ['Đúng hướng', x => pct(d(x).accuracy_ci[0])],
     ['Khoảng 95%', x => pct(d(x).accuracy_ci[1]) + ' đến ' + pct(d(x).accuracy_ci[2])], ['Luôn đoán tăng', x => pct(d(x).always_up)], ['Đúng hướng cân bằng', x => pct(x.m.balanced_directional)],
     ['Precision tăng', x => pct(x.m.score.precision_up)], ['Recall tăng', x => pct(x.m.score.recall_up)], ['Brier', x => num(x.m.score.brier, 4)], ['Brier mốc', x => num(x.m.score.brier_base, 4)],
     ['ECE', x => num(x.m.score.ece, 3)], ['MAE %', x => num(x.m.score.range.mae_pct, 2)], ['MAE đứng yên %', x => num(x.m.score.range.mae_no_change_pct, 2)], ['RMSE %', x => num(x.m.score.range.rmse_pct, 2)],
-    ['Lãi mô phỏng', x => [sg(x.m.strategy.total_return_pct, 1) + '%', tone(x.m.strategy.total_return_pct)]], ['Sụt giảm lớn nhất', x => num(x.m.strategy.max_drawdown_pct, 1) + '%'],
-    ['Mua đều 30 mã', x => sg(x.m.equal_weight_no_cost.total_return_pct, 1) + '%'], ['Kết luận', x => VERDICT[x.m.score.verdict], 't']],
+    ['Lãi mô phỏng', x => x.m.strategy ? [sg(x.m.strategy.total_return_pct, 1) + '%', tone(x.m.strategy.total_return_pct)] : '–'], ['Sụt giảm lớn nhất', x => x.m.strategy ? num(x.m.strategy.max_drawdown_pct, 1) + '%' : '–'],
+    ['Mua đều, cùng phí', x => x.m.equal_weight ? sg(x.m.equal_weight.total_return_pct, 1) + '%' : '–'], ['Kết luận', x => VERDICT[x.m.score.verdict], 't']],
     Object.keys(STAGE).map(k => ({ k, m: h[k][part] })), '');
 }
 function drawLatest() {
@@ -126,7 +126,7 @@ async function load() {
     drawStages();
     options('week', [...new Set(l.map(r => r.asof))]); drawLatest();
     table('trials', [['Mã', r => r.id, 't'], ['Thay đổi', r => r.change, 't'], ['So với', r => r.base, 't'], ['Dự báo', r => num(r.n)], ['Tuần', r => num(r.weeks)], ['Chênh Brier', r => sg(r.brier_gap, 5)],
-      ['Khoảng 99%', r => sg(r.ci99_low, 5) + ' đến ' + sg(r.ci99_high, 5)], ['Đúng hướng', r => pct(r.directional)], ['Quyết định', r => r.decision === 'GIU' ? 'Giữ' : 'Bỏ', 't']], s.dev && s.dev.trials, 'Chưa chạy.');
+      ['Khoảng 99%', r => sg(r.ci99_low, 5) + ' đến ' + sg(r.ci99_high, 5)], ['Đúng hướng', r => pct(r.directional) + ' của ' + num(r.n_directional)], ['Quyết định', r => ({ GIU: 'Giữ', BO: 'Bỏ', HUY: 'Hủy vì lỗi code' })[r.decision], 't']], s.dev && s.dev.trials, 'Chưa chạy.');
     table('memory', [['Loại', r => ({ SEMANTIC: 'Kiến thức', PROCEDURAL: 'Quy trình', ERROR: 'Lỗi' })[r.kind], 't'], ['Khóa', r => CAUSE[r.key] || r.key, 't'], ['Bản', r => r.version], ['Nội dung', r => r.content, 't w'],
       ['Trạng thái', r => STATUS[r.status], 't'], ['Tin cậy', r => r.confidence, 't'], ['Quan sát', r => num(r.n)], ['Nguồn', r => r.source, 't w'], ['Lúc', r => r.created_at.slice(0, 16).replace('T', ' ')]], m, 'Chưa có.');
     table('repairs', [['Lúc', r => r.at.slice(0, 16).replace('T', ' '), 't'], ['Lỗi', r => r.name, 't w'], ['Nguyên nhân gốc', r => r.cause, 't w'], ['Trước', r => r.before ? r.before.pass + '/' + r.before.total : '–'],

@@ -125,6 +125,24 @@ class Store(unittest.TestCase):
             self.con.execute("DELETE FROM memory")
 
 
+class Measure(unittest.TestCase):
+    def test_no_direction_ties_and_overlap(self):
+        """Không dự báo nào nghiêng hướng thì không được hỏng; hòa điểm thì bằng mua đều; cửa sổ chồng lấn thì không ghép lãi."""
+        weeks, truths = build(panel(300, 8))
+        rows = [r | {"p": (.35, .35, .3), "score": 0.0} for r in ex.pick(ex.run([], weeks, truths, "CAL7", "m")[0], "val")]
+        m = ex.measure(rows, 8)
+        self.assertNotIn("direction", m["score"])
+        self.assertIsNone(m["mean_adverse_pct"])
+        self.assertEqual(m["strategy"]["total_return_pct"], m["equal_weight"]["total_return_pct"])
+        self.assertIsNone(ex.measure([r | {"h": 7} for r in rows], 8)["strategy"])
+
+    def test_entry_is_the_next_session(self):
+        p = panel(300, 8)
+        wk = build(p)[0][3]
+        ds, c = p.px["T00"][:2]
+        self.assertEqual(ex.reveal(p, wk)["T00"][3], c[ds.index(wk["P"]) + 1])
+
+
 class Golden(unittest.TestCase):
     def test_numbers_do_not_drift(self):
         """Đổi code mà làm đổi con số thì phải là cố ý. Giá trị chuẩn ghi ngày 25/12/2026."""

@@ -74,7 +74,7 @@ def reveal(panel, wk):
         ds, c, hi, lo, _ = panel.px[s]
         a, b = bisect_right(ds, wk["P"]), bisect_right(ds, wk["E"])
         if b > a:                                      # có giao dịch trong khoảng (P, E]
-            out[s] = (c[b - 1], min(lo[a:b]), max(hi[a:b]))
+            out[s] = (c[b - 1], min(lo[a:b]), max(hi[a:b]), c[a])     # c[a]: đóng cửa phiên kế tiếp, giá mua được sớm nhất
     return out
 
 
@@ -139,7 +139,7 @@ def run(parts, weeks, truths, protocol, name, emit=None):
             emit(wk, batch, weights, ev)
         for r in batch:                                # kết quả chỉ được gắn sau khi cả tuần đã dự báo xong
             if r["symbol"] in truth:
-                r["real"], r["low"], r["high"] = truth[r["symbol"]]
+                r["real"], r["low"], r["high"], r["entry"] = truth[r["symbol"]]
         rows += batch
         past.append({"E": wk["E"], "ic": wk["ic"]})
         last = (weights, ev)
@@ -160,17 +160,20 @@ def brier_gap(new, old, level):
 
 # ---------- đo lường ----------
 def simulate(rows, top=5):
-    """Mỗi tuần mua đều 5 mã điểm cao nhất (hòa điểm thì theo tên), giữ đến hạn, trừ phí, thuế và trượt giá."""
+    """Mỗi tuần mua đều 5 mã điểm cao nhất ở giá đóng cửa phiên KẾ TIẾP, giữ đến hạn, trừ phí, thuế, trượt giá. Hòa điểm thì chia đều.
+    Danh mục đối chứng mua đều mọi mã, cùng giá vào và cùng chi phí."""
     by = defaultdict(list)
     for r in rows:
         by[r["date"]].append(r)
     cost = FEE_BUY + FEE_SELL + TAX + 2 * SLIP
     strat, equal = [], []
     for d in sorted(by):
-        ret = lambda r: r["real"] / r["ref"] - 1
-        best = sorted(by[d], key=lambda r: (-r["score"], r["symbol"]))[:top]
-        strat.append(mean(map(ret, best)) - cost)
-        equal.append(mean(map(ret, by[d])))
+        ret = lambda r: r["real"] / r["entry"] - 1
+        k = min(top, len(by[d]))
+        cut = sorted((r["score"] for r in by[d]), reverse=True)[k - 1]
+        sure, tied = [r for r in by[d] if r["score"] > cut], [r for r in by[d] if r["score"] == cut]
+        strat.append((sum(map(ret, sure)) + (k - len(sure)) * mean(map(ret, tied))) / k - cost)
+        equal.append(mean(map(ret, by[d])) - cost)
     return strat, equal
 
 
@@ -184,11 +187,13 @@ def measure(rows, trials):
     up = [d[2] for d, r in dirs if r["real"] > r["ref"]]
     dn = [d[2] for d, r in dirs if r["real"] < r["ref"]]
     adverse = [(r["low"] if d[0] == 0 else -r["high"]) / r["ref"] + (-1 if d[0] == 0 else 1) for d, r in dirs]
-    strat, equal = simulate(rows)
-    gate = sg.evaluate(strat, trials, 52)
+    trade = {"strategy": None, "equal_weight": None}
+    if h == NOMINAL["CAL7"]:                          # cửa sổ 7 phiên chồng lên nhau theo tuần nên không ghép lãi được
+        strat, equal = simulate(rows)
+        trade = {"strategy": {**sg.evaluate(strat, trials, 52), **sg.performance(strat, 52)}, "equal_weight": sg.performance(equal, 52)}
     return {"score": m, "balanced_accuracy_3": round(mean(rec), 3), "balanced_directional": round((mean(up) + mean(dn)) / 2, 3) if up and dn else None,
-            "mean_adverse_pct": round(100 * mean(adverse), 2), "worst_adverse_pct": round(100 * min(adverse), 2),
-            "strategy": {**gate, **sg.performance(strat, 52)}, "equal_weight_no_cost": sg.performance(equal, 52)}
+            "mean_adverse_pct": round(100 * mean(adverse), 2) if adverse else None,
+            "worst_adverse_pct": round(100 * min(adverse), 2) if adverse else None, **trade}
 
 
 def causes(rows):
@@ -227,9 +232,9 @@ def cmd_dev(con):
         rows, last = run(champion + [part], weeks, truths, "CAL7", code)
         new = pick(rows, "val")
         (est, lo, hi), n = brier_gap(new, old, .99)
-        keep = hi < 0
+        keep, ds = hi < 0, fe.direction_stats(new, 5)
         table.append({"id": code, "change": part, "base": "+".join(champion) or "v4_baseline", "n": n, "weeks": len({r["date"] for r in new}), "brier_gap": round(est, 5),
-                      "ci99_low": round(lo, 5), "ci99_high": round(hi, 5), "directional": fe.direction_stats(new, 5)["accuracy_ci"][0],
+                      "ci99_low": round(lo, 5), "ci99_high": round(hi, 5), "directional": ds and ds["accuracy_ci"][0], "n_directional": ds["n"] if ds else 0,
                       "decision": "GIU" if keep else "BO", "run_at": store.stamp()})
         if part == "ens":
             table[-1]["evidence"] = {f: [round(x, 4) for x in v] for f, v in last[1].items()}
@@ -275,7 +280,7 @@ def cmd_holdout(con):
         con.commit()                                   # mọi dự báo đã khóa trước khi kết quả được ghi
         now = store.stamp()
         con.executemany("INSERT INTO replay_outcome VALUES (?,?,?,?,?,?,?)",
-                        [(protocol, s, wk["P"], *v, now) for wk, t in zip(weeks, truths) if wk["part"] != "train" for s, v in t.items()])
+                        [(protocol, s, wk["P"], *v[:3], now) for wk, t in zip(weeks, truths) if wk["part"] != "train" for s, v in t.items()])
         con.commit()
         res = {}
         for name, rows in done.items():
@@ -289,7 +294,7 @@ def cmd_holdout(con):
         result["protocols"][protocol] = res
     result["seconds"] = round(time.time() - t0, 1)
     write_json("holdout.json", result)
-    print(json.dumps({p: {k: (v if k == "_sample" else [v["holdout"]["score"]["direction"]["accuracy_ci"], v["holdout"]["score"]["brier"], v.get("gap_vs_v4")])
+    print(json.dumps({p: {k: (v if k == "_sample" else [v["holdout"]["score"].get("direction", {}).get("accuracy_ci"), v["holdout"]["score"]["brier"], v.get("gap_vs_v4")])
                           for k, v in r.items()} for p, r in result["protocols"].items()}, ensure_ascii=False, indent=1))
 
 
