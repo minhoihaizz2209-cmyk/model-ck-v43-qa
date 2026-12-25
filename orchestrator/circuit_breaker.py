@@ -51,6 +51,12 @@ class CircuitBreaker:
         self.store.con.execute("UPDATE circuit_breakers SET consecutive_failures=?, last_error=? WHERE module_name=?", (n, str(error)[:2000], module))
         return False
 
+    def trip(self, module, now, reason):
+        """Open the breaker at once (a job escalated to Tier 2: the module waits for a human or for the cooldown)."""
+        self._row(module)
+        self.store.con.execute("UPDATE circuit_breakers SET state='OPEN', opened_at=?, cooldown_until=?, last_error=? WHERE module_name=?", (iso(now), iso(now + self.cooldown), str(reason)[:2000], module))
+        self._event(module, now, "OPEN", "escalated: " + str(reason)[:400])
+
     def reset(self, module, now, by="human"):
         self._row(module)
         self.store.con.execute("UPDATE circuit_breakers SET consecutive_failures=0, state='CLOSED', opened_at=NULL, cooldown_until=NULL WHERE module_name=?", (module,))

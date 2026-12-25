@@ -63,6 +63,10 @@ class MarketData:
     def exchange(self, symbol):
         return "HOSE"            # every symbol in the local database is a VN30 (HOSE) stock; replace when a securities master is ingested
 
+    def calendar(self):
+        """Every known session date. Dates only (a public calendar), so this is not subject to the look-ahead guard."""
+        return {d for s in self._s.values() for d in s["d"]}
+
     def latest_date(self):
         """Latest session visible under the cut-off."""
         last = max((s["d"][-1] for s in self._s.values()), default=None)

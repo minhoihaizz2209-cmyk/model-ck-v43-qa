@@ -21,7 +21,7 @@ SCHEDULE_ENV = "AIQ_SCHEDULE_"  # AIQ_SCHEDULE_PREMARKET="mon-fri 08:10" overrid
 def load_env(path=None):
     """Read KEY=VALUE lines into os.environ without overriding variables that are already set."""
     path = Path(path or ROOT / ".env")
-    if not path.exists():
+    if not path.exists() or os.environ.get("AIQ_NO_DOTENV"):        # simulations and tests must never pick up real tokens
         return 0
     n = 0
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -38,7 +38,7 @@ def load(path=None, overrides=None):
     """Return the settings dict. AIQ_SETTINGS points at an alternative YAML; AIQ_DATA_DIR relocates every data path (tests, simulation)."""
     load_env()
     path = Path(path or os.environ.get("AIQ_SETTINGS") or ROOT / "config" / "settings.yaml")
-    cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
+    cfg = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
     for env, (section, key, cast) in ENV_OVERRIDES.items():
         if os.environ.get(env):
             cfg[section][key] = cast(os.environ[env])
@@ -53,7 +53,10 @@ def load(path=None, overrides=None):
             cfg[section] = copy.deepcopy(values)
     base = os.environ.get("AIQ_DATA_DIR")
     cfg["root"] = str(ROOT)
+    cfg["handoff_dir"] = str(base or ROOT)          # HANDOFF.md lives at the repo root; relocated with the data dir in tests and simulations
     cfg["resolved"] = {k: str(resolve(v, base)) for k, v in cfg["paths"].items()}
+    if os.environ.get("AIQ_RESEARCH_DB"):               # price history is read-only, so a relocated data dir can still point at the real database
+        cfg["resolved"]["research_db"] = os.environ["AIQ_RESEARCH_DB"]
     return cfg
 
 

@@ -182,7 +182,14 @@ def test_daily_drawdown_stop_blocks_new_buys(env):
 
 def test_ledger_reconciles(env):
     b = env.make()
-    env.session(b, "2025-07-21", "10:00", OrderRequest("AAA", "BUY", 900, "LO", 20.0), OrderRequest("BBB", "BUY", 500, "ATC"))
+    env.md.set_asof("2025-07-18")
+    env.clock.set(at("2025-07-21", "10:00"))
+    assert b.place_order(OrderRequest("AAA", "BUY", 900, "LO", 20.0)).status == "NEW"
+    assert "does not accept ATC" in b.place_order(OrderRequest("BBB", "BUY", 500, "ATC")).reason      # ATC orders exist only in the closing auction
+    env.clock.set(at("2025-07-21", "14:35"))
+    assert b.place_order(OrderRequest("BBB", "BUY", 500, "ATC")).status == "NEW"
+    env.md.set_asof("2025-07-21")
+    assert len(b.match_session("2025-07-21")) == 2
     env.session(b, WED, "13:30", OrderRequest("AAA", "SELL", 500, "LO", 21.0))
     env.clock.set(at(WED, "15:00"))
     fills, acct = b.get_trade_history(), b.get_account_summary()

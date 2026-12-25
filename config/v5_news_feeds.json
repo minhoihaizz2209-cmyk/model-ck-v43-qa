@@ -1,0 +1,16 @@
+{
+  "_note": "Every URL below answered HTTP 200 with RSS items on 2026-12-25 (real GET, no redirects followed). Only https feeds are read. Edit freely; an unreachable feed is skipped, never fatal.",
+  "feeds": [
+    {"url": "https://cafef.vn/thi-truong-chung-khoan.rss", "source": "CafeF", "category": "thi truong"},
+    {"url": "https://cafef.vn/vi-mo-dau-tu.rss", "source": "CafeF", "category": "vi mo"},
+    {"url": "https://vietstock.vn/830/chung-khoan/co-phieu.rss", "source": "Vietstock", "category": "thi truong"},
+    {"url": "https://vietstock.vn/761/kinh-te/vi-mo.rss", "source": "Vietstock", "category": "vi mo"},
+    {"url": "https://vnexpress.net/rss/kinh-doanh.rss", "source": "VnExpress", "category": "kinh doanh"},
+    {"url": "https://tuoitre.vn/rss/kinh-doanh.rss", "source": "Tuoi Tre", "category": "kinh doanh"},
+    {"url": "https://thanhnien.vn/rss/kinh-te.rss", "source": "Thanh Nien", "category": "kinh doanh"},
+    {"url": "https://vnexpress.net/rss/thoi-su.rss", "source": "VnExpress", "category": "tin chung"},
+    {"url": "https://vnexpress.net/rss/the-gioi.rss", "source": "VnExpress", "category": "the gioi"},
+    {"url": "https://feeds.bbci.co.uk/news/business/rss.xml", "source": "BBC Business", "category": "global macro"},
+    {"url": "https://www.federalreserve.gov/feeds/press_all.xml", "source": "Federal Reserve", "category": "global macro", "source_rank": "official"}
+  ]
+}

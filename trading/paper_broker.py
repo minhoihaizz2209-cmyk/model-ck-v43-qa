@@ -141,7 +141,7 @@ class VietnamPaperBroker(BrokerInterface):
         if not self._is_session(now.date()):
             return self._reject(req, now, "not a trading day")
         ph = vn.phase(now.time())
-        if ph == "CLOSED" or (req.order_type == "ATO" and ph not in ("PRE_OPEN", "ATO")):
+        if ph == "CLOSED" or (req.order_type == "ATO" and ph not in ("PRE_OPEN", "ATO")) or (req.order_type == "ATC" and ph != "ATC"):
             return self._reject(req, now, f"session phase {ph} does not accept {req.order_type} orders")
         ex, ref = self.md.exchange(req.symbol), self.md.ref_price(req.symbol, now.date())
         if ref is None:
@@ -306,6 +306,13 @@ class VietnamPaperBroker(BrokerInterface):
                          "benchmark=excluded.benchmark, daily_return=excluded.daily_return", (day, nav, cash, mv, bench[1] if bench[0] == day else None, nav / base - 1 if base else None))
         self.con.commit()
         return {"date": day, "nav": nav, "cash": cash, "market_value": mv, "daily_return": nav / base - 1 if base else None, "benchmark": bench[1] if bench[0] == day else None}
+
+    def first_buy_date(self, symbol):
+        r = self.con.execute("SELECT min(trade_date) FROM lots WHERE symbol=? AND remaining > 0", (symbol,)).fetchone()
+        return r[0]
+
+    def orders_on(self, trade_date):
+        return [dict(r) for r in self.con.execute("SELECT * FROM orders WHERE trade_date=? ORDER BY created_at, order_id", (str(trade_date),))]
 
     def nav_history(self, since=None):
         return [dict(r) for r in self.con.execute("SELECT * FROM nav_history WHERE date >= ? ORDER BY date", (str(since or "0000"),))]

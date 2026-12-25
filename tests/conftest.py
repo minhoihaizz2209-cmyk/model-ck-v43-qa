@@ -13,8 +13,12 @@ sys.path.insert(0, str(ROOT))
 def cfg(tmp_path, monkeypatch):
     from orchestrator import settings
     monkeypatch.setenv("AIQ_DATA_DIR", str(tmp_path))
-    for k in ("AIQ_NOW", "AIQ_SETTINGS", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "DISCORD_WEBHOOK_URL", "DRIVE_ROOT_FOLDER_ID", "AIQ_LLM_PROVIDER"):
-        monkeypatch.delenv(k, raising=False)
+    import os
+    for k in list(os.environ):
+        if k.startswith(("AIQ_", "TELEGRAM_", "DISCORD_", "DRIVE_", "LIVE_UNLOCK_")) or k in ("MAX_TIER1_TOKENS_PER_RUN", "TIER1_DAILY_TOKEN_BUDGET", "PAPER_STARTING_NAV"):
+            monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("AIQ_NO_DOTENV", "1")
+    monkeypatch.setenv("AIQ_DATA_DIR", str(tmp_path))
     c = settings.load(overrides={"llm": {"provider": "offline"}})
     c["resolved"]["research_db"] = str(tmp_path / "research.db")
     return c

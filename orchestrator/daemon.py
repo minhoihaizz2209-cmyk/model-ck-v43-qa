@@ -149,6 +149,7 @@ class Daemon:
                 self._defer(job, r["slot"], now, res.get("reason") or "job deferred itself", run_id, r["attempt"])
             elif rc == EXIT_ESCALATED:
                 self.store.update_run(run_id, status="ESCALATED", error_summary=res.get("reason"), **base)
+                self.breaker.trip(job["module"], now, res.get("reason") or "escalated")      # the job already wrote HANDOFF.md and sent the alert
                 log.warning("ESCALATED %s (run %s): %s", job["name"], run_id, res.get("reason"))
             else:
                 self._failed(run_id, r, now, "FAILED", f"exit code {rc}\n" + tail(r["log"]), base)

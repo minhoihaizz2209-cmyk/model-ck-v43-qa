@@ -1,10 +1,11 @@
-# MODEL-CK V5 — Autonomous Research & Vietnam Paper-Trading OS (Phase 1: PAPER DEMO).
+# MODEL-CK V5 â€” Autonomous Research & Vietnam Paper-Trading OS (Phase 1: PAPER DEMO).
 # Secrets never live here: they come from .env (see .env.example). Paths are relative to the data dir / repo root.
 
 paths:
   research_db: data/research.db            # historical prices (read-only for the new system)
   state_db: data/system_state.db
   paper_db: data/paper_ledger.db
+  market_db: data/market_live.db           # daily bars appended by the market_data job (never overwrites history)
   vault_mirror: data/vault_mirror
   runs_dir: data/run/jobs
   experiments_dir: data/experiments
@@ -31,8 +32,9 @@ jobs:
   - {name: execute,           module: trading,     schedule: "mon-fri 09:00,10:30,13:15,14:30",   tier: tier1_antigravity, coalesce: true, timeout_sec: 300,  max_retries: 1, needs_network: false, valid_for_min: 60, depends_on: [premarket]}
   - {name: market_data,       module: market_data, schedule: "mon-fri 15:05",                     tier: tier0_python,      coalesce: true, timeout_sec: 300,  max_retries: 3, needs_network: false, valid_for_min: 480}
   - {name: eod,               module: trading,     schedule: "mon-fri 15:15",                     tier: tier1_antigravity, coalesce: true, timeout_sec: 1500, max_retries: 1, needs_network: false, valid_for_min: 480, depends_on: [market_data]}
+  - {name: self_check,        module: code_health, schedule: "mon-fri 15:45",                     tier: tier1_antigravity, coalesce: true, timeout_sec: 5400, max_retries: 0, needs_network: false, valid_for_min: 480, depends_on: [eod]}
   - {name: friday_audit,      module: audit,       schedule: "fri 15:30",                         tier: tier1_antigravity, coalesce: true, timeout_sec: 600,  max_retries: 1, needs_network: false, valid_for_min: 2880, depends_on: [eod]}
-  - {name: weekend_evolution, module: evolution,   schedule: "sat 09:00",                         tier: tier1_antigravity, coalesce: true, timeout_sec: 5400, max_retries: 1, needs_network: false, valid_for_min: 2160, depends_on: [friday_audit]}
+  - {name: weekend_evolution, module: evolution,   schedule: "sat 09:00",                         tier: tier1_antigravity, coalesce: true, timeout_sec: 5400, max_retries: 1, needs_network: false, valid_for_min: 2160}
   - {name: drive_sync,        module: drive_sync,  schedule: "daily 07:30,12:00,16:00,20:30",     tier: tier0_python,      coalesce: true, timeout_sec: 300,  max_retries: 1, needs_network: true,  valid_for_min: 0}
 
 market:
@@ -56,7 +58,7 @@ paper:
   buy_with_unsettled_cash: true            # sale proceeds awaiting T+2 count as buying power (not withdrawable)
 
 knowledge:
-  feeds_file: config/news_feeds.json       # {"feeds": [{"url": "https://...", "source": "...", "category": "..."}]}
+  feeds_file: config/v5_news_feeds.json       # {"feeds": [{"url": "https://...", "source": "...", "category": "..."}]}
   max_articles_per_run: 200
   max_chars_per_article: 1500
   simhash_distance: 3
