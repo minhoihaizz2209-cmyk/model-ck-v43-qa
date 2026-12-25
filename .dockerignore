@@ -1,0 +1,6 @@
+.git
+data
+logs
+cloud_original
+**/__pycache__
+.env*

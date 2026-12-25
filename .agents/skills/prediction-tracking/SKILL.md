@@ -9,8 +9,8 @@ Sổ là bảng `forecast_ledger` trong `data/v4.db`. Bốn trigger của cơ s�
 
 ## Lệnh
 - Tạo hoặc nâng cấp sổ: `py -3.13 tools/quant/forecast_eval.py init data/v4.db`
-- Ghi dự báo của lượt chạy: (điền lệnh thật sau khi làm W04)
-- Chốt dự báo đến hạn: (điền lệnh thật sau khi làm W04)
+- Ghi dự báo của lượt chạy: `py -3.13 -m v4.app daily` (sau 15:00)
+- Chốt dự báo đến hạn: `py -3.13 -m v4.app daily` (sau 15:00)
 - Chấm điểm: `py -3.13 tools/quant/forecast_eval.py score --db data/v4.db --target 0.70 --baseline 0.60`
 - Tách theo nhóm: thêm `--by symbol`, `--by sector`, `--by regime` hoặc `--by signal`
 

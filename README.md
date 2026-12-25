@@ -42,3 +42,7 @@ py -3.13 -m v4.app replay                                         # backtest bas
 | `docs/mission/`, `docs/prompts/` | Tài liệu yêu cầu gốc |
 | `cloud_original/` | Bản gốc từ Google Drive kèm SHA-256. Không sửa |
 | `data/`, `logs/` | Dữ liệu cục bộ, không đưa vào Git |
+
+## V4.1
+
+Phòng thí nghiệm dự báo ở nhánh `v4.1`: `py -3.13 -m v41.server --supervise`, mở http://127.0.0.1:8766. Kết quả: `docs/v4.1/REPORT.md`. Dữ liệu: VN30 từ bolongv (MIT), chỉ số từ keithvo (ODbL/DbCL), đều trên Kaggle.

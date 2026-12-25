@@ -9,7 +9,7 @@ Mười nhóm: cơ bản, định giá, tăng trưởng, dòng tiền, kỹ thu�
 
 ## Cách kiểm định một yếu tố
 1. Ghi giả thuyết vào `docs/mission/trials.csv` trước khi chạy.
-2. Dùng `tools/quant/replay.py` xuất CSV với `model_version = factor_<tên>`, `raw_score` là giá trị yếu tố tại từng ngày (chỉ dùng dữ liệu đã công bố đến ngày đó).
+2. Thêm yếu tố vào `raw_factors` trong `v41/agents.py` rồi chạy `py -3.13 -m v41.experiment dev`. Muốn chấm riêng thì xuất CSV với `model_version = factor_<tên>`, `raw_score` là giá trị yếu tố tại từng ngày (chỉ dùng dữ liệu đã công bố đến ngày đó).
 3. `py -3.13 tools/quant/forecast_eval.py score --csv <file>` và đọc dòng IC.
 
 ## Quy tắc

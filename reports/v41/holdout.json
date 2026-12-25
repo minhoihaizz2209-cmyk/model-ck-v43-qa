@@ -1,0 +1,3421 @@
+{
+ "stages": {
+  "v4_baseline": [],
+  "v41_repair": [],
+  "v41_agents": [
+   "ens"
+  ],
+  "v41_learn": [
+   "ens",
+   "cal"
+  ]
+ },
+ "protocols": {
+  "CAL7": {
+   "v4_baseline": {
+    "validation": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.272,
+       0.199,
+       0.53
+      ],
+      "brier": 0.619,
+      "brier_base": 0.6122,
+      "brier_diff_ci": [
+       0.0068,
+       -0.0195,
+       0.0327
+      ],
+      "brier_vs_hard_ci": [
+       0.0127,
+       -0.002,
+       0.0267
+      ],
+      "skill": -0.011,
+      "log_loss": 1.0316,
+      "log_loss_base": 1.022,
+      "accuracy_ci": [
+       0.519,
+       0.46,
+       0.581
+      ],
+      "accuracy_base": 0.534,
+      "precision_up": 0.38,
+      "recall_up": 0.091,
+      "f1_up": 0.147,
+      "f1_macro": 0.293,
+      "ece": 0.061,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.172,
+        "observed": 0.198,
+        "n": 111
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.284,
+        "observed": 0.276,
+        "n": 1987
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.402,
+        "observed": 0.0,
+        "n": 2
+       }
+      ],
+      "direction": {
+       "n": 2003,
+       "excluded": 97,
+       "accuracy_ci": [
+        0.502,
+        0.478,
+        0.527
+       ],
+       "always_up": 0.527,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 1540,
+         "mean_confidence": 0.523,
+         "accuracy": 0.505
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 407,
+         "mean_confidence": 0.564,
+         "accuracy": 0.482
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 43,
+         "mean_confidence": 0.624,
+         "accuracy": 0.605
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 13,
+         "mean_confidence": 0.66,
+         "accuracy": 0.462
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2003,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.502,
+         0.472,
+         0.533
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.875,
+        0.837,
+        0.91
+       ],
+       "target": 0.8,
+       "verdict": "QUA_RONG",
+       "avg_width_pct": 11.5,
+       "pinball_pct": 0.967,
+       "mae_pct": 2.84,
+       "mae_no_change_pct": 2.831,
+       "rmse_pct": 4.006,
+       "rmse_no_change_pct": 4.009,
+       "strict_success": 0.51
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.0347,
+        -0.0254,
+        0.095
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.5491,
+        "brier_base": 0.5247
+       },
+       "DI_NGANG/THUONG": {
+        "n": 420,
+        "brier": 0.6354,
+        "brier_base": 0.6298
+       },
+       "GIAM/CAO": {
+        "n": 240,
+        "brier": 0.641,
+        "brier_base": 0.6127
+       },
+       "GIAM/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.6826,
+        "brier_base": 0.6554
+       },
+       "GIAM/THAP": {
+        "n": 30,
+        "brier": 0.5309,
+        "brier_base": 0.4968
+       },
+       "GIAM/THUONG": {
+        "n": 180,
+        "brier": 0.6517,
+        "brier_base": 0.6949
+       },
+       "TANG/THAP": {
+        "n": 420,
+        "brier": 0.5951,
+        "brier_base": 0.5481
+       },
+       "TANG/THUONG": {
+        "n": 540,
+        "brier": 0.6273,
+        "brier_base": 0.6525
+       },
+       "TANG/THUONG/SUKIEN": {
+        "n": 60,
+        "brier": 0.6309,
+        "brier_base": 0.6247
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.348,
+     "balanced_directional": 0.501,
+     "mean_adverse_pct": -2.8,
+     "worst_adverse_pct": -28.47,
+     "strategy": {
+      "n": 70,
+      "trials": 9,
+      "sharpe_year": -0.347,
+      "ci95_year": [
+       -2.037,
+       1.344
+      ],
+      "sharpe_needed_year": 1.32,
+      "deflated_sharpe_prob": 0.0275,
+      "verdict": "KHONG_DAT",
+      "reason": "Lỗ hoặc hòa ngoài mẫu",
+      "allow_recommendation": false,
+      "total_return_pct": -9.15,
+      "annual_return_pct": -6.88,
+      "max_drawdown_pct": 22.81,
+      "profit_factor_periods": 0.88
+     },
+     "equal_weight": {
+      "total_return_pct": -11.35,
+      "annual_return_pct": -8.56,
+      "max_drawdown_pct": 26.16,
+      "profit_factor_periods": 0.833
+     }
+    },
+    "holdout": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.292,
+       0.236,
+       0.472
+      ],
+      "brier": 0.6449,
+      "brier_base": 0.6443,
+      "brier_diff_ci": [
+       0.0005,
+       -0.0095,
+       0.0076
+      ],
+      "brier_vs_hard_ci": [
+       0.0088,
+       0.0011,
+       0.0152
+      ],
+      "skill": -0.0008,
+      "log_loss": 1.067,
+      "log_loss_base": 1.0693,
+      "accuracy_ci": [
+       0.445,
+       0.404,
+       0.484
+      ],
+      "accuracy_base": 0.464,
+      "precision_up": 0.28,
+      "recall_up": 0.134,
+      "f1_up": 0.181,
+      "f1_macro": 0.272,
+      "ece": 0.0451,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.182,
+        "observed": 0.269,
+        "n": 130
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.309,
+        "observed": 0.293,
+        "n": 1931
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.41,
+        "observed": 0.308,
+        "n": 39
+       }
+      ],
+      "direction": {
+       "n": 2034,
+       "excluded": 66,
+       "accuracy_ci": [
+        0.517,
+        0.479,
+        0.555
+       ],
+       "always_up": 0.54,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 931,
+         "mean_confidence": 0.527,
+         "accuracy": 0.495
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 793,
+         "mean_confidence": 0.572,
+         "accuracy": 0.544
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 233,
+         "mean_confidence": 0.62,
+         "accuracy": 0.541
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 69,
+         "mean_confidence": 0.676,
+         "accuracy": 0.449
+        },
+        {
+         "confidence": "70%-80%",
+         "n": 8,
+         "mean_confidence": 0.708,
+         "accuracy": 0.375
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2034,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.517,
+         0.469,
+         0.569
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.823,
+        0.773,
+        0.866
+       ],
+       "target": 0.8,
+       "verdict": "KHOP",
+       "avg_width_pct": 9.08,
+       "pinball_pct": 0.915,
+       "mae_pct": 2.689,
+       "mae_no_change_pct": 2.679,
+       "rmse_pct": 3.868,
+       "rmse_no_change_pct": 3.865,
+       "strict_success": 0.434
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.0528,
+        -0.019,
+        0.1257
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 240,
+        "brier": 0.6625,
+        "brier_base": 0.6902
+       },
+       "DI_NGANG/CAO/SUKIEN": {
+        "n": 60,
+        "brier": 0.6704,
+        "brier_base": 0.6742
+       },
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.6265,
+        "brier_base": 0.6254
+       },
+       "DI_NGANG/THUONG": {
+        "n": 810,
+        "brier": 0.6335,
+        "brier_base": 0.6246
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6044,
+        "brier_base": 0.5932
+       },
+       "GIAM/THAP": {
+        "n": 60,
+        "brier": 0.6181,
+        "brier_base": 0.6067
+       },
+       "GIAM/THUONG": {
+        "n": 120,
+        "brier": 0.6212,
+        "brier_base": 0.6266
+       },
+       "TANG/CAO": {
+        "n": 30,
+        "brier": 0.6313,
+        "brier_base": 0.7447
+       },
+       "TANG/THAP": {
+        "n": 330,
+        "brier": 0.644,
+        "brier_base": 0.6364
+       },
+       "TANG/THUONG": {
+        "n": 240,
+        "brier": 0.6991,
+        "brier_base": 0.6947
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.333,
+     "balanced_directional": 0.503,
+     "mean_adverse_pct": -2.53,
+     "worst_adverse_pct": -30.65,
+     "strategy": {
+      "n": 70,
+      "trials": 9,
+      "sharpe_year": 0.391,
+      "ci95_year": [
+       -1.3,
+       2.081
+      ],
+      "sharpe_needed_year": 1.32,
+      "deflated_sharpe_prob": 0.1419,
+      "verdict": "CHUA_CHUNG_MINH",
+      "reason": "Có thể chỉ là may mắn sau 9 lần thử",
+      "allow_recommendation": false,
+      "total_return_pct": 8.3,
+      "annual_return_pct": 6.1,
+      "max_drawdown_pct": 13.71,
+      "profit_factor_periods": 1.154
+     },
+     "equal_weight": {
+      "total_return_pct": -8.11,
+      "annual_return_pct": -6.09,
+      "max_drawdown_pct": 19.06,
+      "profit_factor_periods": 0.879
+     }
+    },
+    "errors": {
+     "scored": 2034,
+     "missed": 982,
+     "by_cause": {
+      "NHIEU": 399,
+      "KHAC": 314,
+      "THI_TRUONG": 209,
+      "QUA_TU_TIN": 34,
+      "BAT_THUONG": 26
+     },
+     "meaning": {
+      "DU_LIEU": "dữ liệu đầu vào có cảnh báo lúc phát hành",
+      "BAT_THUONG": "biến động vượt 3 độ lệch chuẩn của kỳ hạn: sự kiện bất thường",
+      "THI_TRUONG": "từ 65% số mã cùng đi ngược hướng dự báo: sai nhận định trạng thái thị trường",
+      "THOI_DIEM": "sai ở kỳ hạn này nhưng đúng hướng ở kỳ hạn dài hơn: sai thời điểm",
+      "QUA_TU_TIN": "tự tin từ 65% mà sai: tín hiệu bị đánh giá quá cao",
+      "NHIEU": "giá chỉ dao động trong vùng đi ngang: nhiễu, không phải lỗi rõ ràng",
+      "KHAC": "chưa phân loại được: cần xem luận điểm và giả định"
+     }
+    }
+   },
+   "v41_repair": {
+    "validation": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.272,
+       0.199,
+       0.53
+      ],
+      "brier": 0.619,
+      "brier_base": 0.6122,
+      "brier_diff_ci": [
+       0.0068,
+       -0.0195,
+       0.0327
+      ],
+      "brier_vs_hard_ci": [
+       0.0127,
+       -0.002,
+       0.0267
+      ],
+      "skill": -0.011,
+      "log_loss": 1.0316,
+      "log_loss_base": 1.022,
+      "accuracy_ci": [
+       0.519,
+       0.46,
+       0.581
+      ],
+      "accuracy_base": 0.534,
+      "precision_up": 0.38,
+      "recall_up": 0.091,
+      "f1_up": 0.147,
+      "f1_macro": 0.293,
+      "ece": 0.061,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.172,
+        "observed": 0.198,
+        "n": 111
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.284,
+        "observed": 0.276,
+        "n": 1987
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.402,
+        "observed": 0.0,
+        "n": 2
+       }
+      ],
+      "direction": {
+       "n": 2003,
+       "excluded": 97,
+       "accuracy_ci": [
+        0.502,
+        0.478,
+        0.527
+       ],
+       "always_up": 0.527,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 1540,
+         "mean_confidence": 0.523,
+         "accuracy": 0.505
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 407,
+         "mean_confidence": 0.564,
+         "accuracy": 0.482
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 43,
+         "mean_confidence": 0.624,
+         "accuracy": 0.605
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 13,
+         "mean_confidence": 0.66,
+         "accuracy": 0.462
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2003,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.502,
+         0.472,
+         0.533
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.875,
+        0.837,
+        0.91
+       ],
+       "target": 0.8,
+       "verdict": "QUA_RONG",
+       "avg_width_pct": 11.5,
+       "pinball_pct": 0.967,
+       "mae_pct": 2.84,
+       "mae_no_change_pct": 2.831,
+       "rmse_pct": 4.006,
+       "rmse_no_change_pct": 4.009,
+       "strict_success": 0.51
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.0347,
+        -0.0254,
+        0.095
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.5491,
+        "brier_base": 0.5247
+       },
+       "DI_NGANG/THUONG": {
+        "n": 420,
+        "brier": 0.6354,
+        "brier_base": 0.6298
+       },
+       "GIAM/CAO": {
+        "n": 240,
+        "brier": 0.641,
+        "brier_base": 0.6127
+       },
+       "GIAM/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.6826,
+        "brier_base": 0.6554
+       },
+       "GIAM/THAP": {
+        "n": 30,
+        "brier": 0.5309,
+        "brier_base": 0.4968
+       },
+       "GIAM/THUONG": {
+        "n": 180,
+        "brier": 0.6517,
+        "brier_base": 0.6949
+       },
+       "TANG/THAP": {
+        "n": 420,
+        "brier": 0.5951,
+        "brier_base": 0.5481
+       },
+       "TANG/THUONG": {
+        "n": 540,
+        "brier": 0.6273,
+        "brier_base": 0.6525
+       },
+       "TANG/THUONG/SUKIEN": {
+        "n": 60,
+        "brier": 0.6309,
+        "brier_base": 0.6247
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.348,
+     "balanced_directional": 0.501,
+     "mean_adverse_pct": -2.8,
+     "worst_adverse_pct": -28.47,
+     "strategy": {
+      "n": 70,
+      "trials": 9,
+      "sharpe_year": -0.347,
+      "ci95_year": [
+       -2.037,
+       1.344
+      ],
+      "sharpe_needed_year": 1.32,
+      "deflated_sharpe_prob": 0.0275,
+      "verdict": "KHONG_DAT",
+      "reason": "Lỗ hoặc hòa ngoài mẫu",
+      "allow_recommendation": false,
+      "total_return_pct": -9.15,
+      "annual_return_pct": -6.88,
+      "max_drawdown_pct": 22.81,
+      "profit_factor_periods": 0.88
+     },
+     "equal_weight": {
+      "total_return_pct": -11.35,
+      "annual_return_pct": -8.56,
+      "max_drawdown_pct": 26.16,
+      "profit_factor_periods": 0.833
+     }
+    },
+    "holdout": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.292,
+       0.236,
+       0.472
+      ],
+      "brier": 0.6449,
+      "brier_base": 0.6443,
+      "brier_diff_ci": [
+       0.0005,
+       -0.0095,
+       0.0076
+      ],
+      "brier_vs_hard_ci": [
+       0.0088,
+       0.0011,
+       0.0152
+      ],
+      "skill": -0.0008,
+      "log_loss": 1.067,
+      "log_loss_base": 1.0693,
+      "accuracy_ci": [
+       0.445,
+       0.404,
+       0.484
+      ],
+      "accuracy_base": 0.464,
+      "precision_up": 0.28,
+      "recall_up": 0.134,
+      "f1_up": 0.181,
+      "f1_macro": 0.272,
+      "ece": 0.0451,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.182,
+        "observed": 0.269,
+        "n": 130
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.309,
+        "observed": 0.293,
+        "n": 1931
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.41,
+        "observed": 0.308,
+        "n": 39
+       }
+      ],
+      "direction": {
+       "n": 2034,
+       "excluded": 66,
+       "accuracy_ci": [
+        0.517,
+        0.479,
+        0.555
+       ],
+       "always_up": 0.54,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 931,
+         "mean_confidence": 0.527,
+         "accuracy": 0.495
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 793,
+         "mean_confidence": 0.572,
+         "accuracy": 0.544
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 233,
+         "mean_confidence": 0.62,
+         "accuracy": 0.541
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 69,
+         "mean_confidence": 0.676,
+         "accuracy": 0.449
+        },
+        {
+         "confidence": "70%-80%",
+         "n": 8,
+         "mean_confidence": 0.708,
+         "accuracy": 0.375
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2034,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.517,
+         0.469,
+         0.569
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.823,
+        0.773,
+        0.866
+       ],
+       "target": 0.8,
+       "verdict": "KHOP",
+       "avg_width_pct": 9.08,
+       "pinball_pct": 0.915,
+       "mae_pct": 2.689,
+       "mae_no_change_pct": 2.679,
+       "rmse_pct": 3.868,
+       "rmse_no_change_pct": 3.865,
+       "strict_success": 0.434
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.0528,
+        -0.019,
+        0.1257
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 240,
+        "brier": 0.6625,
+        "brier_base": 0.6902
+       },
+       "DI_NGANG/CAO/SUKIEN": {
+        "n": 60,
+        "brier": 0.6704,
+        "brier_base": 0.6742
+       },
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.6265,
+        "brier_base": 0.6254
+       },
+       "DI_NGANG/THUONG": {
+        "n": 810,
+        "brier": 0.6335,
+        "brier_base": 0.6246
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6044,
+        "brier_base": 0.5932
+       },
+       "GIAM/THAP": {
+        "n": 60,
+        "brier": 0.6181,
+        "brier_base": 0.6067
+       },
+       "GIAM/THUONG": {
+        "n": 120,
+        "brier": 0.6212,
+        "brier_base": 0.6266
+       },
+       "TANG/CAO": {
+        "n": 30,
+        "brier": 0.6313,
+        "brier_base": 0.7447
+       },
+       "TANG/THAP": {
+        "n": 330,
+        "brier": 0.644,
+        "brier_base": 0.6364
+       },
+       "TANG/THUONG": {
+        "n": 240,
+        "brier": 0.6991,
+        "brier_base": 0.6947
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.333,
+     "balanced_directional": 0.503,
+     "mean_adverse_pct": -2.53,
+     "worst_adverse_pct": -30.65,
+     "strategy": {
+      "n": 70,
+      "trials": 9,
+      "sharpe_year": 0.391,
+      "ci95_year": [
+       -1.3,
+       2.081
+      ],
+      "sharpe_needed_year": 1.32,
+      "deflated_sharpe_prob": 0.1419,
+      "verdict": "CHUA_CHUNG_MINH",
+      "reason": "Có thể chỉ là may mắn sau 9 lần thử",
+      "allow_recommendation": false,
+      "total_return_pct": 8.3,
+      "annual_return_pct": 6.1,
+      "max_drawdown_pct": 13.71,
+      "profit_factor_periods": 1.154
+     },
+     "equal_weight": {
+      "total_return_pct": -8.11,
+      "annual_return_pct": -6.09,
+      "max_drawdown_pct": 19.06,
+      "profit_factor_periods": 0.879
+     }
+    },
+    "errors": {
+     "scored": 2034,
+     "missed": 982,
+     "by_cause": {
+      "NHIEU": 399,
+      "KHAC": 314,
+      "THI_TRUONG": 209,
+      "QUA_TU_TIN": 34,
+      "BAT_THUONG": 26
+     },
+     "meaning": {
+      "DU_LIEU": "dữ liệu đầu vào có cảnh báo lúc phát hành",
+      "BAT_THUONG": "biến động vượt 3 độ lệch chuẩn của kỳ hạn: sự kiện bất thường",
+      "THI_TRUONG": "từ 65% số mã cùng đi ngược hướng dự báo: sai nhận định trạng thái thị trường",
+      "THOI_DIEM": "sai ở kỳ hạn này nhưng đúng hướng ở kỳ hạn dài hơn: sai thời điểm",
+      "QUA_TU_TIN": "tự tin từ 65% mà sai: tín hiệu bị đánh giá quá cao",
+      "NHIEU": "giá chỉ dao động trong vùng đi ngang: nhiễu, không phải lỗi rõ ràng",
+      "KHAC": "chưa phân loại được: cần xem luận điểm và giả định"
+     }
+    },
+    "gap_vs_v4": {
+     "n": 2100,
+     "ci95": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "v41_agents": {
+    "validation": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.272,
+       0.199,
+       0.53
+      ],
+      "brier": 0.619,
+      "brier_base": 0.6122,
+      "brier_diff_ci": [
+       0.0068,
+       -0.0195,
+       0.0327
+      ],
+      "brier_vs_hard_ci": [
+       0.0127,
+       -0.002,
+       0.0267
+      ],
+      "skill": -0.011,
+      "log_loss": 1.0316,
+      "log_loss_base": 1.022,
+      "accuracy_ci": [
+       0.519,
+       0.46,
+       0.581
+      ],
+      "accuracy_base": 0.534,
+      "precision_up": 0.38,
+      "recall_up": 0.091,
+      "f1_up": 0.147,
+      "f1_macro": 0.293,
+      "ece": 0.061,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.172,
+        "observed": 0.198,
+        "n": 111
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.284,
+        "observed": 0.276,
+        "n": 1987
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.402,
+        "observed": 0.0,
+        "n": 2
+       }
+      ],
+      "direction": {
+       "n": 2003,
+       "excluded": 97,
+       "accuracy_ci": [
+        0.502,
+        0.478,
+        0.527
+       ],
+       "always_up": 0.527,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 1540,
+         "mean_confidence": 0.523,
+         "accuracy": 0.505
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 407,
+         "mean_confidence": 0.564,
+         "accuracy": 0.482
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 43,
+         "mean_confidence": 0.624,
+         "accuracy": 0.605
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 13,
+         "mean_confidence": 0.66,
+         "accuracy": 0.462
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2003,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.502,
+         0.472,
+         0.533
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.875,
+        0.837,
+        0.91
+       ],
+       "target": 0.8,
+       "verdict": "QUA_RONG",
+       "avg_width_pct": 11.5,
+       "pinball_pct": 0.967,
+       "mae_pct": 2.84,
+       "mae_no_change_pct": 2.831,
+       "rmse_pct": 4.006,
+       "rmse_no_change_pct": 4.009,
+       "strict_success": 0.51
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.0347,
+        -0.0254,
+        0.095
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.5491,
+        "brier_base": 0.5247
+       },
+       "DI_NGANG/THUONG": {
+        "n": 420,
+        "brier": 0.6354,
+        "brier_base": 0.6298
+       },
+       "GIAM/CAO": {
+        "n": 240,
+        "brier": 0.641,
+        "brier_base": 0.6127
+       },
+       "GIAM/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.6826,
+        "brier_base": 0.6554
+       },
+       "GIAM/THAP": {
+        "n": 30,
+        "brier": 0.5309,
+        "brier_base": 0.4968
+       },
+       "GIAM/THUONG": {
+        "n": 180,
+        "brier": 0.6517,
+        "brier_base": 0.6949
+       },
+       "TANG/THAP": {
+        "n": 420,
+        "brier": 0.5951,
+        "brier_base": 0.5481
+       },
+       "TANG/THUONG": {
+        "n": 540,
+        "brier": 0.6273,
+        "brier_base": 0.6525
+       },
+       "TANG/THUONG/SUKIEN": {
+        "n": 60,
+        "brier": 0.6309,
+        "brier_base": 0.6247
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.348,
+     "balanced_directional": 0.501,
+     "mean_adverse_pct": -2.8,
+     "worst_adverse_pct": -28.47,
+     "strategy": {
+      "n": 70,
+      "trials": 9,
+      "sharpe_year": -0.347,
+      "ci95_year": [
+       -2.037,
+       1.344
+      ],
+      "sharpe_needed_year": 1.32,
+      "deflated_sharpe_prob": 0.0275,
+      "verdict": "KHONG_DAT",
+      "reason": "Lỗ hoặc hòa ngoài mẫu",
+      "allow_recommendation": false,
+      "total_return_pct": -9.15,
+      "annual_return_pct": -6.88,
+      "max_drawdown_pct": 22.81,
+      "profit_factor_periods": 0.88
+     },
+     "equal_weight": {
+      "total_return_pct": -11.35,
+      "annual_return_pct": -8.56,
+      "max_drawdown_pct": 26.16,
+      "profit_factor_periods": 0.833
+     }
+    },
+    "holdout": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.292,
+       0.236,
+       0.472
+      ],
+      "brier": 0.6449,
+      "brier_base": 0.6443,
+      "brier_diff_ci": [
+       0.0005,
+       -0.0095,
+       0.0076
+      ],
+      "brier_vs_hard_ci": [
+       0.0088,
+       0.0011,
+       0.0152
+      ],
+      "skill": -0.0008,
+      "log_loss": 1.067,
+      "log_loss_base": 1.0693,
+      "accuracy_ci": [
+       0.445,
+       0.404,
+       0.484
+      ],
+      "accuracy_base": 0.464,
+      "precision_up": 0.28,
+      "recall_up": 0.134,
+      "f1_up": 0.181,
+      "f1_macro": 0.272,
+      "ece": 0.0451,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.182,
+        "observed": 0.269,
+        "n": 130
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.309,
+        "observed": 0.293,
+        "n": 1931
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.41,
+        "observed": 0.308,
+        "n": 39
+       }
+      ],
+      "direction": {
+       "n": 2034,
+       "excluded": 66,
+       "accuracy_ci": [
+        0.517,
+        0.479,
+        0.555
+       ],
+       "always_up": 0.54,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 931,
+         "mean_confidence": 0.527,
+         "accuracy": 0.495
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 793,
+         "mean_confidence": 0.572,
+         "accuracy": 0.544
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 233,
+         "mean_confidence": 0.62,
+         "accuracy": 0.541
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 69,
+         "mean_confidence": 0.676,
+         "accuracy": 0.449
+        },
+        {
+         "confidence": "70%-80%",
+         "n": 8,
+         "mean_confidence": 0.708,
+         "accuracy": 0.375
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2034,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.517,
+         0.469,
+         0.569
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.823,
+        0.773,
+        0.866
+       ],
+       "target": 0.8,
+       "verdict": "KHOP",
+       "avg_width_pct": 9.08,
+       "pinball_pct": 0.915,
+       "mae_pct": 2.689,
+       "mae_no_change_pct": 2.679,
+       "rmse_pct": 3.868,
+       "rmse_no_change_pct": 3.865,
+       "strict_success": 0.434
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.0528,
+        -0.019,
+        0.1257
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 240,
+        "brier": 0.6625,
+        "brier_base": 0.6902
+       },
+       "DI_NGANG/CAO/SUKIEN": {
+        "n": 60,
+        "brier": 0.6704,
+        "brier_base": 0.6742
+       },
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.6265,
+        "brier_base": 0.6254
+       },
+       "DI_NGANG/THUONG": {
+        "n": 810,
+        "brier": 0.6335,
+        "brier_base": 0.6246
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6044,
+        "brier_base": 0.5932
+       },
+       "GIAM/THAP": {
+        "n": 60,
+        "brier": 0.6181,
+        "brier_base": 0.6067
+       },
+       "GIAM/THUONG": {
+        "n": 120,
+        "brier": 0.6212,
+        "brier_base": 0.6266
+       },
+       "TANG/CAO": {
+        "n": 30,
+        "brier": 0.6313,
+        "brier_base": 0.7447
+       },
+       "TANG/THAP": {
+        "n": 330,
+        "brier": 0.644,
+        "brier_base": 0.6364
+       },
+       "TANG/THUONG": {
+        "n": 240,
+        "brier": 0.6991,
+        "brier_base": 0.6947
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.333,
+     "balanced_directional": 0.503,
+     "mean_adverse_pct": -2.53,
+     "worst_adverse_pct": -30.65,
+     "strategy": {
+      "n": 70,
+      "trials": 9,
+      "sharpe_year": 0.391,
+      "ci95_year": [
+       -1.3,
+       2.081
+      ],
+      "sharpe_needed_year": 1.32,
+      "deflated_sharpe_prob": 0.1419,
+      "verdict": "CHUA_CHUNG_MINH",
+      "reason": "Có thể chỉ là may mắn sau 9 lần thử",
+      "allow_recommendation": false,
+      "total_return_pct": 8.3,
+      "annual_return_pct": 6.1,
+      "max_drawdown_pct": 13.71,
+      "profit_factor_periods": 1.154
+     },
+     "equal_weight": {
+      "total_return_pct": -8.11,
+      "annual_return_pct": -6.09,
+      "max_drawdown_pct": 19.06,
+      "profit_factor_periods": 0.879
+     }
+    },
+    "errors": {
+     "scored": 2034,
+     "missed": 982,
+     "by_cause": {
+      "NHIEU": 399,
+      "KHAC": 314,
+      "THI_TRUONG": 209,
+      "QUA_TU_TIN": 34,
+      "BAT_THUONG": 26
+     },
+     "meaning": {
+      "DU_LIEU": "dữ liệu đầu vào có cảnh báo lúc phát hành",
+      "BAT_THUONG": "biến động vượt 3 độ lệch chuẩn của kỳ hạn: sự kiện bất thường",
+      "THI_TRUONG": "từ 65% số mã cùng đi ngược hướng dự báo: sai nhận định trạng thái thị trường",
+      "THOI_DIEM": "sai ở kỳ hạn này nhưng đúng hướng ở kỳ hạn dài hơn: sai thời điểm",
+      "QUA_TU_TIN": "tự tin từ 65% mà sai: tín hiệu bị đánh giá quá cao",
+      "NHIEU": "giá chỉ dao động trong vùng đi ngang: nhiễu, không phải lỗi rõ ràng",
+      "KHAC": "chưa phân loại được: cần xem luận điểm và giả định"
+     }
+    },
+    "gap_vs_v4": {
+     "n": 2100,
+     "ci95": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "v41_learn": {
+    "validation": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.272,
+       0.199,
+       0.53
+      ],
+      "brier": 0.6181,
+      "brier_base": 0.6122,
+      "brier_diff_ci": [
+       0.0059,
+       -0.0192,
+       0.0318
+      ],
+      "brier_vs_hard_ci": [
+       0.0119,
+       -0.0022,
+       0.0249
+      ],
+      "skill": -0.0097,
+      "log_loss": 1.0302,
+      "log_loss_base": 1.022,
+      "accuracy_ci": [
+       0.526,
+       0.469,
+       0.586
+      ],
+      "accuracy_base": 0.534,
+      "precision_up": 0.381,
+      "recall_up": 0.098,
+      "f1_up": 0.156,
+      "f1_macro": 0.28,
+      "ece": 0.0676,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.187,
+        "observed": 0.067,
+        "n": 15
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.28,
+        "observed": 0.273,
+        "n": 2085
+       }
+      ],
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.875,
+        0.837,
+        0.91
+       ],
+       "target": 0.8,
+       "verdict": "QUA_RONG",
+       "avg_width_pct": 11.5,
+       "pinball_pct": 0.967,
+       "mae_pct": 2.84,
+       "mae_no_change_pct": 2.831,
+       "rmse_pct": 4.006,
+       "rmse_no_change_pct": 4.009,
+       "strict_success": 0.521
+      },
+      "by_regime": {
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.5493,
+        "brier_base": 0.5247
+       },
+       "DI_NGANG/THUONG": {
+        "n": 420,
+        "brier": 0.6355,
+        "brier_base": 0.6298
+       },
+       "GIAM/CAO": {
+        "n": 240,
+        "brier": 0.6431,
+        "brier_base": 0.6127
+       },
+       "GIAM/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.6685,
+        "brier_base": 0.6554
+       },
+       "GIAM/THAP": {
+        "n": 30,
+        "brier": 0.528,
+        "brier_base": 0.4968
+       },
+       "GIAM/THUONG": {
+        "n": 180,
+        "brier": 0.6473,
+        "brier_base": 0.6949
+       },
+       "TANG/THAP": {
+        "n": 420,
+        "brier": 0.5953,
+        "brier_base": 0.5481
+       },
+       "TANG/THUONG": {
+        "n": 540,
+        "brier": 0.6248,
+        "brier_base": 0.6525
+       },
+       "TANG/THUONG/SUKIEN": {
+        "n": 60,
+        "brier": 0.635,
+        "brier_base": 0.6247
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.347,
+     "balanced_directional": null,
+     "mean_adverse_pct": null,
+     "worst_adverse_pct": null,
+     "strategy": {
+      "n": 70,
+      "trials": 9,
+      "sharpe_year": -0.503,
+      "ci95_year": [
+       -2.194,
+       1.189
+      ],
+      "sharpe_needed_year": 1.32,
+      "deflated_sharpe_prob": 0.0181,
+      "verdict": "KHONG_DAT",
+      "reason": "Lỗ hoặc hòa ngoài mẫu",
+      "allow_recommendation": false,
+      "total_return_pct": -11.35,
+      "annual_return_pct": -8.56,
+      "max_drawdown_pct": 26.16,
+      "profit_factor_periods": 0.833
+     },
+     "equal_weight": {
+      "total_return_pct": -11.35,
+      "annual_return_pct": -8.56,
+      "max_drawdown_pct": 26.16,
+      "profit_factor_periods": 0.833
+     }
+    },
+    "holdout": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.292,
+       0.236,
+       0.472
+      ],
+      "brier": 0.6444,
+      "brier_base": 0.6443,
+      "brier_diff_ci": [
+       0.0001,
+       -0.0112,
+       0.0096
+      ],
+      "brier_vs_hard_ci": [
+       0.0084,
+       -0.0022,
+       0.0181
+      ],
+      "skill": -0.0002,
+      "log_loss": 1.0669,
+      "log_loss_base": 1.0693,
+      "accuracy_ci": [
+       0.463,
+       0.418,
+       0.503
+      ],
+      "accuracy_base": 0.464,
+      "precision_up": 0.293,
+      "recall_up": 0.064,
+      "f1_up": 0.105,
+      "f1_macro": 0.245,
+      "ece": 0.046,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.184,
+        "observed": 0.337,
+        "n": 92
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.289,
+        "observed": 0.29,
+        "n": 2008
+       }
+      ],
+      "direction": {
+       "n": 7,
+       "excluded": 2093,
+       "accuracy_ci": [
+        0.429,
+        0.2,
+        0.6
+       ],
+       "always_up": 0.429,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 7,
+         "mean_confidence": 0.506,
+         "accuracy": 0.429
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 7,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.429,
+         0.2,
+         0.6
+        ],
+        "verdict": "CHUA_DU_DU_LIEU"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.823,
+        0.773,
+        0.866
+       ],
+       "target": 0.8,
+       "verdict": "KHOP",
+       "avg_width_pct": 9.08,
+       "pinball_pct": 0.915,
+       "mae_pct": 2.689,
+       "mae_no_change_pct": 2.679,
+       "rmse_pct": 3.868,
+       "rmse_no_change_pct": 3.865,
+       "strict_success": 0.458
+      },
+      "ic": {
+       "n_dates": 7,
+       "mean_ci99": [
+        -0.0751,
+        -0.1523,
+        -0.015
+       ],
+       "verdict": "CHUA_DU_DU_LIEU"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 240,
+        "brier": 0.6653,
+        "brier_base": 0.6902
+       },
+       "DI_NGANG/CAO/SUKIEN": {
+        "n": 60,
+        "brier": 0.6694,
+        "brier_base": 0.6742
+       },
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.6234,
+        "brier_base": 0.6254
+       },
+       "DI_NGANG/THUONG": {
+        "n": 810,
+        "brier": 0.636,
+        "brier_base": 0.6246
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.5925,
+        "brier_base": 0.5932
+       },
+       "GIAM/THAP": {
+        "n": 60,
+        "brier": 0.6196,
+        "brier_base": 0.6067
+       },
+       "GIAM/THUONG": {
+        "n": 120,
+        "brier": 0.6422,
+        "brier_base": 0.6266
+       },
+       "TANG/CAO": {
+        "n": 30,
+        "brier": 0.6496,
+        "brier_base": 0.7447
+       },
+       "TANG/THAP": {
+        "n": 330,
+        "brier": 0.6319,
+        "brier_base": 0.6364
+       },
+       "TANG/THUONG": {
+        "n": 240,
+        "brier": 0.6918,
+        "brier_base": 0.6947
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.335,
+     "balanced_directional": 0.5,
+     "mean_adverse_pct": -1.96,
+     "worst_adverse_pct": -3.7,
+     "strategy": {
+      "n": 70,
+      "trials": 9,
+      "sharpe_year": -0.394,
+      "ci95_year": [
+       -2.084,
+       1.297
+      ],
+      "sharpe_needed_year": 1.32,
+      "deflated_sharpe_prob": 0.024,
+      "verdict": "KHONG_DAT",
+      "reason": "Lỗ hoặc hòa ngoài mẫu",
+      "allow_recommendation": false,
+      "total_return_pct": -9.11,
+      "annual_return_pct": -6.85,
+      "max_drawdown_pct": 19.94,
+      "profit_factor_periods": 0.86
+     },
+     "equal_weight": {
+      "total_return_pct": -8.11,
+      "annual_return_pct": -6.09,
+      "max_drawdown_pct": 19.06,
+      "profit_factor_periods": 0.879
+     }
+    },
+    "errors": {
+     "scored": 7,
+     "missed": 4,
+     "by_cause": {
+      "NHIEU": 3,
+      "KHAC": 1
+     },
+     "meaning": {
+      "DU_LIEU": "dữ liệu đầu vào có cảnh báo lúc phát hành",
+      "BAT_THUONG": "biến động vượt 3 độ lệch chuẩn của kỳ hạn: sự kiện bất thường",
+      "THI_TRUONG": "từ 65% số mã cùng đi ngược hướng dự báo: sai nhận định trạng thái thị trường",
+      "THOI_DIEM": "sai ở kỳ hạn này nhưng đúng hướng ở kỳ hạn dài hơn: sai thời điểm",
+      "QUA_TU_TIN": "tự tin từ 65% mà sai: tín hiệu bị đánh giá quá cao",
+      "NHIEU": "giá chỉ dao động trong vùng đi ngang: nhiễu, không phải lỗi rõ ràng",
+      "KHAC": "chưa phân loại được: cần xem luận điểm và giả định"
+     }
+    },
+    "gap_vs_v4": {
+     "n": 2100,
+     "ci95": [
+      -0.00041,
+      -0.00557,
+      0.00476
+     ]
+    }
+   },
+   "_sample": {
+    "from": "2024-03-22",
+    "to": "2025-08-01",
+    "weeks": 70,
+    "n": 2100,
+    "sessions_in_window": {
+     "5": 65,
+     "4": 3,
+     "2": 1,
+     "3": 1
+    }
+   }
+  },
+  "SES7": {
+   "v4_baseline": {
+    "validation": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.281,
+       0.219,
+       0.5
+      ],
+      "brier": 0.6313,
+      "brier_base": 0.6495,
+      "brier_diff_ci": [
+       -0.0181,
+       -0.0554,
+       0.0178
+      ],
+      "brier_vs_hard_ci": [
+       0.0083,
+       -0.0079,
+       0.0241
+      ],
+      "skill": 0.0279,
+      "log_loss": 1.0484,
+      "log_loss_base": 1.0741,
+      "accuracy_ci": [
+       0.489,
+       0.414,
+       0.571
+      ],
+      "accuracy_base": 0.452,
+      "precision_up": 0.393,
+      "recall_up": 0.149,
+      "f1_up": 0.216,
+      "f1_macro": 0.313,
+      "ece": 0.0541,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.172,
+        "observed": 0.206,
+        "n": 68
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.294,
+        "observed": 0.284,
+        "n": 2024
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.405,
+        "observed": 0.375,
+        "n": 8
+       }
+      ],
+      "direction": {
+       "n": 2026,
+       "excluded": 74,
+       "accuracy_ci": [
+        0.513,
+        0.479,
+        0.553
+       ],
+       "always_up": 0.523,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 1439,
+         "mean_confidence": 0.524,
+         "accuracy": 0.518
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 516,
+         "mean_confidence": 0.568,
+         "accuracy": 0.498
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 63,
+         "mean_confidence": 0.62,
+         "accuracy": 0.492
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 8,
+         "mean_confidence": 0.658,
+         "accuracy": 0.75
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2026,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.513,
+         0.471,
+         0.563
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.862,
+        0.817,
+        0.904
+       ],
+       "target": 0.8,
+       "verdict": "QUA_RONG",
+       "avg_width_pct": 13.99,
+       "pinball_pct": 1.231,
+       "mae_pct": 3.662,
+       "mae_no_change_pct": 3.665,
+       "rmse_pct": 5.124,
+       "rmse_no_change_pct": 5.143,
+       "strict_success": 0.474
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.043,
+        -0.0294,
+        0.1318
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 30,
+        "brier": 0.6795,
+        "brier_base": 0.8143
+       },
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.5736,
+        "brier_base": 0.5869
+       },
+       "DI_NGANG/THUONG": {
+        "n": 450,
+        "brier": 0.6374,
+        "brier_base": 0.6352
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6312,
+        "brier_base": 0.7326
+       },
+       "GIAM/CAO": {
+        "n": 210,
+        "brier": 0.6608,
+        "brier_base": 0.6428
+       },
+       "GIAM/THAP": {
+        "n": 60,
+        "brier": 0.5188,
+        "brier_base": 0.5592
+       },
+       "GIAM/THUONG": {
+        "n": 210,
+        "brier": 0.6627,
+        "brier_base": 0.6997
+       },
+       "TANG/THAP": {
+        "n": 390,
+        "brier": 0.6002,
+        "brier_base": 0.56
+       },
+       "TANG/THUONG": {
+        "n": 480,
+        "brier": 0.653,
+        "brier_base": 0.7367
+       },
+       "TANG/THUONG/SUKIEN": {
+        "n": 60,
+        "brier": 0.6623,
+        "brier_base": 0.6413
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.356,
+     "balanced_directional": 0.51,
+     "mean_adverse_pct": -3.36,
+     "worst_adverse_pct": -28.83,
+     "strategy": null,
+     "equal_weight": null
+    },
+    "holdout": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.314,
+       0.228,
+       0.459
+      ],
+      "brier": 0.6486,
+      "brier_base": 0.6443,
+      "brier_diff_ci": [
+       0.0044,
+       -0.0023,
+       0.0111
+      ],
+      "brier_vs_hard_ci": [
+       0.0092,
+       0.0023,
+       0.0157
+      ],
+      "skill": -0.0068,
+      "log_loss": 1.0725,
+      "log_loss_base": 1.0646,
+      "accuracy_ci": [
+       0.424,
+       0.384,
+       0.46
+      ],
+      "accuracy_base": 0.441,
+      "precision_up": 0.301,
+      "recall_up": 0.225,
+      "f1_up": 0.257,
+      "f1_macro": 0.291,
+      "ece": 0.0439,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.184,
+        "observed": 0.319,
+        "n": 91
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.313,
+        "observed": 0.314,
+        "n": 1846
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.417,
+        "observed": 0.313,
+        "n": 163
+       }
+      ],
+      "direction": {
+       "n": 2037,
+       "excluded": 63,
+       "accuracy_ci": [
+        0.529,
+        0.482,
+        0.576
+       ],
+       "always_up": 0.535,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 904,
+         "mean_confidence": 0.525,
+         "accuracy": 0.537
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 708,
+         "mean_confidence": 0.575,
+         "accuracy": 0.535
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 306,
+         "mean_confidence": 0.619,
+         "accuracy": 0.526
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 67,
+         "mean_confidence": 0.666,
+         "accuracy": 0.388
+        },
+        {
+         "confidence": "70%-80%",
+         "n": 52,
+         "mean_confidence": 0.718,
+         "accuracy": 0.5
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2037,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.529,
+         0.469,
+         0.587
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.827,
+        0.753,
+        0.884
+       ],
+       "target": 0.8,
+       "verdict": "KHOP",
+       "avg_width_pct": 11.14,
+       "pinball_pct": 1.14,
+       "mae_pct": 3.348,
+       "mae_no_change_pct": 3.323,
+       "rmse_pct": 4.742,
+       "rmse_no_change_pct": 4.736,
+       "strict_success": 0.406
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.0506,
+        -0.0307,
+        0.1391
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 210,
+        "brier": 0.6619,
+        "brier_base": 0.6475
+       },
+       "DI_NGANG/THAP": {
+        "n": 300,
+        "brier": 0.6347,
+        "brier_base": 0.6246
+       },
+       "DI_NGANG/THUONG": {
+        "n": 810,
+        "brier": 0.6396,
+        "brier_base": 0.633
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6471,
+        "brier_base": 0.6983
+       },
+       "GIAM/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.7439,
+        "brier_base": 0.7733
+       },
+       "GIAM/THUONG": {
+        "n": 120,
+        "brier": 0.5972,
+        "brier_base": 0.612
+       },
+       "TANG/CAO": {
+        "n": 30,
+        "brier": 0.6181,
+        "brier_base": 0.5244
+       },
+       "TANG/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.6693,
+        "brier_base": 0.6667
+       },
+       "TANG/THAP": {
+        "n": 330,
+        "brier": 0.6657,
+        "brier_base": 0.67
+       },
+       "TANG/THUONG": {
+        "n": 210,
+        "brier": 0.6805,
+        "brier_base": 0.6784
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.335,
+     "balanced_directional": 0.515,
+     "mean_adverse_pct": -3.11,
+     "worst_adverse_pct": -30.53,
+     "strategy": null,
+     "equal_weight": null
+    },
+    "errors": {
+     "scored": 2037,
+     "missed": 960,
+     "by_cause": {
+      "NHIEU": 349,
+      "KHAC": 295,
+      "THI_TRUONG": 230,
+      "QUA_TU_TIN": 53,
+      "BAT_THUONG": 33
+     },
+     "meaning": {
+      "DU_LIEU": "dữ liệu đầu vào có cảnh báo lúc phát hành",
+      "BAT_THUONG": "biến động vượt 3 độ lệch chuẩn của kỳ hạn: sự kiện bất thường",
+      "THI_TRUONG": "từ 65% số mã cùng đi ngược hướng dự báo: sai nhận định trạng thái thị trường",
+      "THOI_DIEM": "sai ở kỳ hạn này nhưng đúng hướng ở kỳ hạn dài hơn: sai thời điểm",
+      "QUA_TU_TIN": "tự tin từ 65% mà sai: tín hiệu bị đánh giá quá cao",
+      "NHIEU": "giá chỉ dao động trong vùng đi ngang: nhiễu, không phải lỗi rõ ràng",
+      "KHAC": "chưa phân loại được: cần xem luận điểm và giả định"
+     }
+    }
+   },
+   "v41_repair": {
+    "validation": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.281,
+       0.219,
+       0.5
+      ],
+      "brier": 0.6313,
+      "brier_base": 0.6495,
+      "brier_diff_ci": [
+       -0.0181,
+       -0.0554,
+       0.0178
+      ],
+      "brier_vs_hard_ci": [
+       0.0083,
+       -0.0079,
+       0.0241
+      ],
+      "skill": 0.0279,
+      "log_loss": 1.0484,
+      "log_loss_base": 1.0741,
+      "accuracy_ci": [
+       0.489,
+       0.414,
+       0.571
+      ],
+      "accuracy_base": 0.452,
+      "precision_up": 0.393,
+      "recall_up": 0.149,
+      "f1_up": 0.216,
+      "f1_macro": 0.313,
+      "ece": 0.0541,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.172,
+        "observed": 0.206,
+        "n": 68
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.294,
+        "observed": 0.284,
+        "n": 2024
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.405,
+        "observed": 0.375,
+        "n": 8
+       }
+      ],
+      "direction": {
+       "n": 2026,
+       "excluded": 74,
+       "accuracy_ci": [
+        0.513,
+        0.479,
+        0.553
+       ],
+       "always_up": 0.523,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 1439,
+         "mean_confidence": 0.524,
+         "accuracy": 0.518
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 516,
+         "mean_confidence": 0.568,
+         "accuracy": 0.498
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 63,
+         "mean_confidence": 0.62,
+         "accuracy": 0.492
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 8,
+         "mean_confidence": 0.658,
+         "accuracy": 0.75
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2026,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.513,
+         0.471,
+         0.563
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.862,
+        0.817,
+        0.904
+       ],
+       "target": 0.8,
+       "verdict": "QUA_RONG",
+       "avg_width_pct": 13.99,
+       "pinball_pct": 1.231,
+       "mae_pct": 3.662,
+       "mae_no_change_pct": 3.665,
+       "rmse_pct": 5.124,
+       "rmse_no_change_pct": 5.143,
+       "strict_success": 0.474
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.043,
+        -0.0294,
+        0.1318
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 30,
+        "brier": 0.6795,
+        "brier_base": 0.8143
+       },
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.5736,
+        "brier_base": 0.5869
+       },
+       "DI_NGANG/THUONG": {
+        "n": 450,
+        "brier": 0.6374,
+        "brier_base": 0.6352
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6312,
+        "brier_base": 0.7326
+       },
+       "GIAM/CAO": {
+        "n": 210,
+        "brier": 0.6608,
+        "brier_base": 0.6428
+       },
+       "GIAM/THAP": {
+        "n": 60,
+        "brier": 0.5188,
+        "brier_base": 0.5592
+       },
+       "GIAM/THUONG": {
+        "n": 210,
+        "brier": 0.6627,
+        "brier_base": 0.6997
+       },
+       "TANG/THAP": {
+        "n": 390,
+        "brier": 0.6002,
+        "brier_base": 0.56
+       },
+       "TANG/THUONG": {
+        "n": 480,
+        "brier": 0.653,
+        "brier_base": 0.7367
+       },
+       "TANG/THUONG/SUKIEN": {
+        "n": 60,
+        "brier": 0.6623,
+        "brier_base": 0.6413
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.356,
+     "balanced_directional": 0.51,
+     "mean_adverse_pct": -3.36,
+     "worst_adverse_pct": -28.83,
+     "strategy": null,
+     "equal_weight": null
+    },
+    "holdout": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.314,
+       0.228,
+       0.459
+      ],
+      "brier": 0.6486,
+      "brier_base": 0.6443,
+      "brier_diff_ci": [
+       0.0044,
+       -0.0023,
+       0.0111
+      ],
+      "brier_vs_hard_ci": [
+       0.0092,
+       0.0023,
+       0.0157
+      ],
+      "skill": -0.0068,
+      "log_loss": 1.0725,
+      "log_loss_base": 1.0646,
+      "accuracy_ci": [
+       0.424,
+       0.384,
+       0.46
+      ],
+      "accuracy_base": 0.441,
+      "precision_up": 0.301,
+      "recall_up": 0.225,
+      "f1_up": 0.257,
+      "f1_macro": 0.291,
+      "ece": 0.0439,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.184,
+        "observed": 0.319,
+        "n": 91
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.313,
+        "observed": 0.314,
+        "n": 1846
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.417,
+        "observed": 0.313,
+        "n": 163
+       }
+      ],
+      "direction": {
+       "n": 2037,
+       "excluded": 63,
+       "accuracy_ci": [
+        0.529,
+        0.482,
+        0.576
+       ],
+       "always_up": 0.535,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 904,
+         "mean_confidence": 0.525,
+         "accuracy": 0.537
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 708,
+         "mean_confidence": 0.575,
+         "accuracy": 0.535
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 306,
+         "mean_confidence": 0.619,
+         "accuracy": 0.526
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 67,
+         "mean_confidence": 0.666,
+         "accuracy": 0.388
+        },
+        {
+         "confidence": "70%-80%",
+         "n": 52,
+         "mean_confidence": 0.718,
+         "accuracy": 0.5
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2037,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.529,
+         0.469,
+         0.587
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.827,
+        0.753,
+        0.884
+       ],
+       "target": 0.8,
+       "verdict": "KHOP",
+       "avg_width_pct": 11.14,
+       "pinball_pct": 1.14,
+       "mae_pct": 3.348,
+       "mae_no_change_pct": 3.323,
+       "rmse_pct": 4.742,
+       "rmse_no_change_pct": 4.736,
+       "strict_success": 0.406
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.0506,
+        -0.0307,
+        0.1391
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 210,
+        "brier": 0.6619,
+        "brier_base": 0.6475
+       },
+       "DI_NGANG/THAP": {
+        "n": 300,
+        "brier": 0.6347,
+        "brier_base": 0.6246
+       },
+       "DI_NGANG/THUONG": {
+        "n": 810,
+        "brier": 0.6396,
+        "brier_base": 0.633
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6471,
+        "brier_base": 0.6983
+       },
+       "GIAM/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.7439,
+        "brier_base": 0.7733
+       },
+       "GIAM/THUONG": {
+        "n": 120,
+        "brier": 0.5972,
+        "brier_base": 0.612
+       },
+       "TANG/CAO": {
+        "n": 30,
+        "brier": 0.6181,
+        "brier_base": 0.5244
+       },
+       "TANG/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.6693,
+        "brier_base": 0.6667
+       },
+       "TANG/THAP": {
+        "n": 330,
+        "brier": 0.6657,
+        "brier_base": 0.67
+       },
+       "TANG/THUONG": {
+        "n": 210,
+        "brier": 0.6805,
+        "brier_base": 0.6784
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.335,
+     "balanced_directional": 0.515,
+     "mean_adverse_pct": -3.11,
+     "worst_adverse_pct": -30.53,
+     "strategy": null,
+     "equal_weight": null
+    },
+    "errors": {
+     "scored": 2037,
+     "missed": 960,
+     "by_cause": {
+      "NHIEU": 349,
+      "KHAC": 295,
+      "THI_TRUONG": 230,
+      "QUA_TU_TIN": 53,
+      "BAT_THUONG": 33
+     },
+     "meaning": {
+      "DU_LIEU": "dữ liệu đầu vào có cảnh báo lúc phát hành",
+      "BAT_THUONG": "biến động vượt 3 độ lệch chuẩn của kỳ hạn: sự kiện bất thường",
+      "THI_TRUONG": "từ 65% số mã cùng đi ngược hướng dự báo: sai nhận định trạng thái thị trường",
+      "THOI_DIEM": "sai ở kỳ hạn này nhưng đúng hướng ở kỳ hạn dài hơn: sai thời điểm",
+      "QUA_TU_TIN": "tự tin từ 65% mà sai: tín hiệu bị đánh giá quá cao",
+      "NHIEU": "giá chỉ dao động trong vùng đi ngang: nhiễu, không phải lỗi rõ ràng",
+      "KHAC": "chưa phân loại được: cần xem luận điểm và giả định"
+     }
+    },
+    "gap_vs_v4": {
+     "n": 2100,
+     "ci95": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "v41_agents": {
+    "validation": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.281,
+       0.219,
+       0.5
+      ],
+      "brier": 0.6313,
+      "brier_base": 0.6495,
+      "brier_diff_ci": [
+       -0.0181,
+       -0.0554,
+       0.0178
+      ],
+      "brier_vs_hard_ci": [
+       0.0083,
+       -0.0079,
+       0.0241
+      ],
+      "skill": 0.0279,
+      "log_loss": 1.0484,
+      "log_loss_base": 1.0741,
+      "accuracy_ci": [
+       0.489,
+       0.414,
+       0.571
+      ],
+      "accuracy_base": 0.452,
+      "precision_up": 0.393,
+      "recall_up": 0.149,
+      "f1_up": 0.216,
+      "f1_macro": 0.313,
+      "ece": 0.0541,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.172,
+        "observed": 0.206,
+        "n": 68
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.294,
+        "observed": 0.284,
+        "n": 2024
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.405,
+        "observed": 0.375,
+        "n": 8
+       }
+      ],
+      "direction": {
+       "n": 2026,
+       "excluded": 74,
+       "accuracy_ci": [
+        0.513,
+        0.479,
+        0.553
+       ],
+       "always_up": 0.523,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 1439,
+         "mean_confidence": 0.524,
+         "accuracy": 0.518
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 516,
+         "mean_confidence": 0.568,
+         "accuracy": 0.498
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 63,
+         "mean_confidence": 0.62,
+         "accuracy": 0.492
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 8,
+         "mean_confidence": 0.658,
+         "accuracy": 0.75
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2026,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.513,
+         0.471,
+         0.563
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.862,
+        0.817,
+        0.904
+       ],
+       "target": 0.8,
+       "verdict": "QUA_RONG",
+       "avg_width_pct": 13.99,
+       "pinball_pct": 1.231,
+       "mae_pct": 3.662,
+       "mae_no_change_pct": 3.665,
+       "rmse_pct": 5.124,
+       "rmse_no_change_pct": 5.143,
+       "strict_success": 0.474
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.043,
+        -0.0294,
+        0.1318
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 30,
+        "brier": 0.6795,
+        "brier_base": 0.8143
+       },
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.5736,
+        "brier_base": 0.5869
+       },
+       "DI_NGANG/THUONG": {
+        "n": 450,
+        "brier": 0.6374,
+        "brier_base": 0.6352
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6312,
+        "brier_base": 0.7326
+       },
+       "GIAM/CAO": {
+        "n": 210,
+        "brier": 0.6608,
+        "brier_base": 0.6428
+       },
+       "GIAM/THAP": {
+        "n": 60,
+        "brier": 0.5188,
+        "brier_base": 0.5592
+       },
+       "GIAM/THUONG": {
+        "n": 210,
+        "brier": 0.6627,
+        "brier_base": 0.6997
+       },
+       "TANG/THAP": {
+        "n": 390,
+        "brier": 0.6002,
+        "brier_base": 0.56
+       },
+       "TANG/THUONG": {
+        "n": 480,
+        "brier": 0.653,
+        "brier_base": 0.7367
+       },
+       "TANG/THUONG/SUKIEN": {
+        "n": 60,
+        "brier": 0.6623,
+        "brier_base": 0.6413
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.356,
+     "balanced_directional": 0.51,
+     "mean_adverse_pct": -3.36,
+     "worst_adverse_pct": -28.83,
+     "strategy": null,
+     "equal_weight": null
+    },
+    "holdout": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.314,
+       0.228,
+       0.459
+      ],
+      "brier": 0.6486,
+      "brier_base": 0.6443,
+      "brier_diff_ci": [
+       0.0044,
+       -0.0023,
+       0.0111
+      ],
+      "brier_vs_hard_ci": [
+       0.0092,
+       0.0023,
+       0.0157
+      ],
+      "skill": -0.0068,
+      "log_loss": 1.0725,
+      "log_loss_base": 1.0646,
+      "accuracy_ci": [
+       0.424,
+       0.384,
+       0.46
+      ],
+      "accuracy_base": 0.441,
+      "precision_up": 0.301,
+      "recall_up": 0.225,
+      "f1_up": 0.257,
+      "f1_macro": 0.291,
+      "ece": 0.0439,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.184,
+        "observed": 0.319,
+        "n": 91
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.313,
+        "observed": 0.314,
+        "n": 1846
+       },
+       {
+        "bin": "40-60%",
+        "predicted": 0.417,
+        "observed": 0.313,
+        "n": 163
+       }
+      ],
+      "direction": {
+       "n": 2037,
+       "excluded": 63,
+       "accuracy_ci": [
+        0.529,
+        0.482,
+        0.576
+       ],
+       "always_up": 0.535,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 904,
+         "mean_confidence": 0.525,
+         "accuracy": 0.537
+        },
+        {
+         "confidence": "55%-60%",
+         "n": 708,
+         "mean_confidence": 0.575,
+         "accuracy": 0.535
+        },
+        {
+         "confidence": "60%-65%",
+         "n": 306,
+         "mean_confidence": 0.619,
+         "accuracy": 0.526
+        },
+        {
+         "confidence": "65%-70%",
+         "n": 67,
+         "mean_confidence": 0.666,
+         "accuracy": 0.388
+        },
+        {
+         "confidence": "70%-80%",
+         "n": 52,
+         "mean_confidence": 0.718,
+         "accuracy": 0.5
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 2037,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.529,
+         0.469,
+         0.587
+        ],
+        "verdict": "KEM_BASELINE"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.827,
+        0.753,
+        0.884
+       ],
+       "target": 0.8,
+       "verdict": "KHOP",
+       "avg_width_pct": 11.14,
+       "pinball_pct": 1.14,
+       "mae_pct": 3.348,
+       "mae_no_change_pct": 3.323,
+       "rmse_pct": 4.742,
+       "rmse_no_change_pct": 4.736,
+       "strict_success": 0.406
+      },
+      "ic": {
+       "n_dates": 70,
+       "mean_ci99": [
+        0.0506,
+        -0.0307,
+        0.1391
+       ],
+       "verdict": "CHUA_THAY"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 210,
+        "brier": 0.6619,
+        "brier_base": 0.6475
+       },
+       "DI_NGANG/THAP": {
+        "n": 300,
+        "brier": 0.6347,
+        "brier_base": 0.6246
+       },
+       "DI_NGANG/THUONG": {
+        "n": 810,
+        "brier": 0.6396,
+        "brier_base": 0.633
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6471,
+        "brier_base": 0.6983
+       },
+       "GIAM/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.7439,
+        "brier_base": 0.7733
+       },
+       "GIAM/THUONG": {
+        "n": 120,
+        "brier": 0.5972,
+        "brier_base": 0.612
+       },
+       "TANG/CAO": {
+        "n": 30,
+        "brier": 0.6181,
+        "brier_base": 0.5244
+       },
+       "TANG/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.6693,
+        "brier_base": 0.6667
+       },
+       "TANG/THAP": {
+        "n": 330,
+        "brier": 0.6657,
+        "brier_base": 0.67
+       },
+       "TANG/THUONG": {
+        "n": 210,
+        "brier": 0.6805,
+        "brier_base": 0.6784
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.335,
+     "balanced_directional": 0.515,
+     "mean_adverse_pct": -3.11,
+     "worst_adverse_pct": -30.53,
+     "strategy": null,
+     "equal_weight": null
+    },
+    "errors": {
+     "scored": 2037,
+     "missed": 960,
+     "by_cause": {
+      "NHIEU": 349,
+      "KHAC": 295,
+      "THI_TRUONG": 230,
+      "QUA_TU_TIN": 53,
+      "BAT_THUONG": 33
+     },
+     "meaning": {
+      "DU_LIEU": "dữ liệu đầu vào có cảnh báo lúc phát hành",
+      "BAT_THUONG": "biến động vượt 3 độ lệch chuẩn của kỳ hạn: sự kiện bất thường",
+      "THI_TRUONG": "từ 65% số mã cùng đi ngược hướng dự báo: sai nhận định trạng thái thị trường",
+      "THOI_DIEM": "sai ở kỳ hạn này nhưng đúng hướng ở kỳ hạn dài hơn: sai thời điểm",
+      "QUA_TU_TIN": "tự tin từ 65% mà sai: tín hiệu bị đánh giá quá cao",
+      "NHIEU": "giá chỉ dao động trong vùng đi ngang: nhiễu, không phải lỗi rõ ràng",
+      "KHAC": "chưa phân loại được: cần xem luận điểm và giả định"
+     }
+    },
+    "gap_vs_v4": {
+     "n": 2100,
+     "ci95": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "v41_learn": {
+    "validation": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.281,
+       0.219,
+       0.5
+      ],
+      "brier": 0.6312,
+      "brier_base": 0.6495,
+      "brier_diff_ci": [
+       -0.0182,
+       -0.0566,
+       0.019
+      ],
+      "brier_vs_hard_ci": [
+       0.0082,
+       -0.0079,
+       0.0239
+      ],
+      "skill": 0.028,
+      "log_loss": 1.0486,
+      "log_loss_base": 1.0741,
+      "accuracy_ci": [
+       0.496,
+       0.42,
+       0.578
+      ],
+      "accuracy_base": 0.452,
+      "precision_up": 0.376,
+      "recall_up": 0.156,
+      "f1_up": 0.22,
+      "f1_macro": 0.291,
+      "ece": 0.0601,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.192,
+        "observed": 0.111,
+        "n": 18
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.289,
+        "observed": 0.283,
+        "n": 2082
+       }
+      ],
+      "direction": {
+       "n": 146,
+       "excluded": 1954,
+       "accuracy_ci": [
+        0.432,
+        0.401,
+        0.466
+       ],
+       "always_up": 0.342,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 146,
+         "mean_confidence": 0.504,
+         "accuracy": 0.432
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 146,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.432,
+         0.385,
+         0.478
+        ],
+        "verdict": "CHUA_DU_DU_LIEU"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.862,
+        0.817,
+        0.904
+       ],
+       "target": 0.8,
+       "verdict": "QUA_RONG",
+       "avg_width_pct": 13.99,
+       "pinball_pct": 1.231,
+       "mae_pct": 3.662,
+       "mae_no_change_pct": 3.665,
+       "rmse_pct": 5.124,
+       "rmse_no_change_pct": 5.143,
+       "strict_success": 0.485
+      },
+      "ic": {
+       "n_dates": 9,
+       "mean_ci99": [
+        0.1119,
+        0.0642,
+        0.1531
+       ],
+       "verdict": "CHUA_DU_DU_LIEU"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 30,
+        "brier": 0.6946,
+        "brier_base": 0.8143
+       },
+       "DI_NGANG/THAP": {
+        "n": 180,
+        "brier": 0.5743,
+        "brier_base": 0.5869
+       },
+       "DI_NGANG/THUONG": {
+        "n": 450,
+        "brier": 0.6378,
+        "brier_base": 0.6352
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6279,
+        "brier_base": 0.7326
+       },
+       "GIAM/CAO": {
+        "n": 210,
+        "brier": 0.67,
+        "brier_base": 0.6428
+       },
+       "GIAM/THAP": {
+        "n": 60,
+        "brier": 0.5253,
+        "brier_base": 0.5592
+       },
+       "GIAM/THUONG": {
+        "n": 210,
+        "brier": 0.6607,
+        "brier_base": 0.6997
+       },
+       "TANG/THAP": {
+        "n": 390,
+        "brier": 0.601,
+        "brier_base": 0.56
+       },
+       "TANG/THUONG": {
+        "n": 480,
+        "brier": 0.6458,
+        "brier_base": 0.7367
+       },
+       "TANG/THUONG/SUKIEN": {
+        "n": 60,
+        "brier": 0.6701,
+        "brier_base": 0.6413
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.353,
+     "balanced_directional": 0.496,
+     "mean_adverse_pct": -3.44,
+     "worst_adverse_pct": -16.48,
+     "strategy": null,
+     "equal_weight": null
+    },
+    "holdout": {
+     "score": {
+      "n": 2100,
+      "open": 0,
+      "overdue": 0,
+      "n_dates": 70,
+      "enough_data": true,
+      "verdict": "KHONG_KHAC_MOC",
+      "base_rates": [
+       0.314,
+       0.228,
+       0.459
+      ],
+      "brier": 0.6488,
+      "brier_base": 0.6443,
+      "brier_diff_ci": [
+       0.0045,
+       -0.0047,
+       0.0132
+      ],
+      "brier_vs_hard_ci": [
+       0.0093,
+       -0.0021,
+       0.0193
+      ],
+      "skill": -0.007,
+      "log_loss": 1.0732,
+      "log_loss_base": 1.0646,
+      "accuracy_ci": [
+       0.44,
+       0.395,
+       0.48
+      ],
+      "accuracy_base": 0.441,
+      "precision_up": 0.29,
+      "recall_up": 0.102,
+      "f1_up": 0.151,
+      "f1_macro": 0.252,
+      "ece": 0.05,
+      "calibration_p_up": [
+       {
+        "bin": "0-20%",
+        "predicted": 0.193,
+        "observed": 0.328,
+        "n": 64
+       },
+       {
+        "bin": "20-40%",
+        "predicted": 0.297,
+        "observed": 0.313,
+        "n": 2036
+       }
+      ],
+      "direction": {
+       "n": 1300,
+       "excluded": 800,
+       "accuracy_ci": [
+        0.519,
+        0.449,
+        0.587
+       ],
+       "always_up": 0.525,
+       "buckets": [
+        {
+         "confidence": "50%-55%",
+         "n": 1300,
+         "mean_confidence": 0.504,
+         "accuracy": 0.519
+        }
+       ],
+       "target": {
+        "target": 0.7,
+        "baseline": 0.6,
+        "min_confidence": 0.0,
+        "n": 1300,
+        "coverage": 1.0,
+        "accuracy_ci99": [
+         0.519,
+         0.43,
+         0.606
+        ],
+        "verdict": "CHUA_DU_DU_LIEU"
+       }
+      },
+      "range": {
+       "n": 2100,
+       "coverage_ci": [
+        0.827,
+        0.753,
+        0.884
+       ],
+       "target": 0.8,
+       "verdict": "KHOP",
+       "avg_width_pct": 11.14,
+       "pinball_pct": 1.14,
+       "mae_pct": 3.348,
+       "mae_no_change_pct": 3.323,
+       "rmse_pct": 4.742,
+       "rmse_no_change_pct": 4.736,
+       "strict_success": 0.431
+      },
+      "ic": {
+       "n_dates": 54,
+       "mean_ci99": [
+        -0.0216,
+        -0.1007,
+        0.0654
+       ],
+       "verdict": "CHUA_DU_DU_LIEU"
+      },
+      "by_regime": {
+       "DI_NGANG/CAO": {
+        "n": 210,
+        "brier": 0.6665,
+        "brier_base": 0.6475
+       },
+       "DI_NGANG/THAP": {
+        "n": 300,
+        "brier": 0.628,
+        "brier_base": 0.6246
+       },
+       "DI_NGANG/THUONG": {
+        "n": 810,
+        "brier": 0.6419,
+        "brier_base": 0.633
+       },
+       "DI_NGANG/THUONG/SUKIEN": {
+        "n": 30,
+        "brier": 0.6659,
+        "brier_base": 0.6983
+       },
+       "GIAM/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.7723,
+        "brier_base": 0.7733
+       },
+       "GIAM/THUONG": {
+        "n": 120,
+        "brier": 0.6314,
+        "brier_base": 0.612
+       },
+       "TANG/CAO": {
+        "n": 30,
+        "brier": 0.6308,
+        "brier_base": 0.5244
+       },
+       "TANG/CAO/SUKIEN": {
+        "n": 30,
+        "brier": 0.6781,
+        "brier_base": 0.6667
+       },
+       "TANG/THAP": {
+        "n": 330,
+        "brier": 0.6506,
+        "brier_base": 0.67
+       },
+       "TANG/THUONG": {
+        "n": 210,
+        "brier": 0.6725,
+        "brier_base": 0.6784
+       }
+      }
+     },
+     "balanced_accuracy_3": 0.33,
+     "balanced_directional": 0.507,
+     "mean_adverse_pct": -3.41,
+     "worst_adverse_pct": -30.53,
+     "strategy": null,
+     "equal_weight": null
+    },
+    "errors": {
+     "scored": 1300,
+     "missed": 625,
+     "by_cause": {
+      "NHIEU": 227,
+      "KHAC": 222,
+      "THI_TRUONG": 146,
+      "BAT_THUONG": 30
+     },
+     "meaning": {
+      "DU_LIEU": "dữ liệu đầu vào có cảnh báo lúc phát hành",
+      "BAT_THUONG": "biến động vượt 3 độ lệch chuẩn của kỳ hạn: sự kiện bất thường",
+      "THI_TRUONG": "từ 65% số mã cùng đi ngược hướng dự báo: sai nhận định trạng thái thị trường",
+      "THOI_DIEM": "sai ở kỳ hạn này nhưng đúng hướng ở kỳ hạn dài hơn: sai thời điểm",
+      "QUA_TU_TIN": "tự tin từ 65% mà sai: tín hiệu bị đánh giá quá cao",
+      "NHIEU": "giá chỉ dao động trong vùng đi ngang: nhiễu, không phải lỗi rõ ràng",
+      "KHAC": "chưa phân loại được: cần xem luận điểm và giả định"
+     }
+    },
+    "gap_vs_v4": {
+     "n": 2100,
+     "ci95": [
+      0.00014,
+      -0.0073,
+      0.0066
+     ]
+    }
+   },
+   "_sample": {
+    "from": "2024-03-20",
+    "to": "2025-08-01",
+    "weeks": 70,
+    "n": 2100,
+    "sessions_in_window": {
+     "7": 70
+    }
+   }
+  }
+ },
+ "seconds": 20.3
+}
